@@ -56,6 +56,14 @@
   window.OU.initialLang = lang;
   window.OU.reducedMotion = !!(motionQuery && motionQuery.matches);
 
+  // Light mode (D-15): phones and other touch-first or narrow screens get the
+  // forest, the frames and the sounds, but no bubble film, no living text, no
+  // turning rims, no particles, no pages rendered ahead and no merged deck;
+  // the clouds stand still. Decided once per page load.
+  var liteQuery = window.matchMedia ? window.matchMedia("(pointer: coarse), (max-width: 767.98px)") : null;
+  window.OU.lite = !!(liteQuery && liteQuery.matches);
+  if (window.OU.lite) root.classList.add("lite");
+
   /* ---- arriving from another page: from which side? */
   // the page that sent us writes "next" or "prev" (frames.js leave)
   function takeEnter() {

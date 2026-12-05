@@ -14,7 +14,8 @@
  *   is one deck, a step into another chapter is an ordinary frame change
  *   (no page load), and the address, the tab title, the menu, the HUD and
  *   the Back button follow the chapter (history.pushState). If a page cannot
- *   be fetched, nothing changes: chapters open as separate pages.
+ *   be fetched, nothing changes: chapters open as separate pages. In light
+ *   mode (phones, D-15) there is no merge at all.
  *
  *   Accessibility: hidden frames are inert; a polite live region announces
  *   "Frame 3 of 20: title"; keyboard moves put focus on the new frame;
@@ -930,6 +931,7 @@
 
   function merge() {
     if (merged || pageIndex < 0 || links.length < 2) return;
+    if (OU.lite) return; // light mode (D-15): chapters stay separate pages on phones
     if (!window.fetch || !window.DOMParser || !window.history || !window.history.pushState) return;
     Promise.all(links.map(function (link, i) {
       return i === pageIndex ? null : fetchPage(link);

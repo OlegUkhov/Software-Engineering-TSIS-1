@@ -16,8 +16,9 @@
  *            firefly cursor (cursor.js).
  *   Small    card tilt, click ripple, language shimmer, the bubble film that
  *            follows the pointer.
- *   Text     the clock of the living text: the phase --t on the frame on
- *            screen, ten times a second (styles.css §21c).
+ *   Text     the clock of the living text: the phase --t on the split
+ *            headings of the frame on screen, ten times a second (styles.css §21c).
+ *   Light mode (OU.lite, D-15): no particles, no film, no living text.
  *
  * Rules: only transform and opacity move; one requestAnimationFrame loop;
  * the loop sleeps when the tab is hidden; under prefers-reduced-motion the
@@ -31,6 +32,7 @@
   var reduced = !!OU.reducedMotion;
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
   var narrow = window.innerWidth < 768;
+  var lite = !!OU.lite; // light mode (D-15): no particles, no film, no living text
 
   var Effects = (OU.effects = { reducedMotion: reduced });
   Effects.shimmer = function () {};
@@ -387,7 +389,7 @@
     buildForestLayer(LAYERS[1], bg);
     make("div", "bg__fog", bg);
     make("div", "fx-light", bg); // the firefly's light falls on the far and middle layers
-    bgCanvas = make("canvas", "bg__particles", bg);
+    if (!lite) bgCanvas = make("canvas", "bg__particles", bg);
     buildForestLayer(LAYERS[2], bg);
     document.body.insertBefore(bg, document.body.firstChild);
     sizeLayers();
@@ -644,15 +646,12 @@
   }
 
   /* ================================================= bubble film follows the pointer
-   * Every picture's film (.film, styles 21d) gets the pointer position: --fx/--fy
-   * from -1 to 1 slide its colours, --hx/--hy (in % of the picture) place the
-   * glint. On the hovered card they follow its tilt (the pointer inside the
-   * card, edge to edge); the others answer quietly to where the pointer is on
-   * screen (in half-screens). Only
-   * the films on screen: the active frame, or the opened card. Written on the
-   * films themselves (not on a parent), so only they restyle: the picture
-   * under the pointer every frame, the others 15 times a second (their colours
-   * move slowly, the steps do not show); unchanged values are not written.
+   * Only the picture under the pointer has a film (styles 21d, BL-53): it gets
+   * the pointer position, --fx/--fy from -1 to 1 slide its colours and follow
+   * the card's tilt, --hx/--hy (in % of the picture) place the glint. Written
+   * on that one film, so nothing else restyles; unchanged values are not
+   * written. Until BL-53 every film on screen was updated 15 times a second
+   * (71 films on the albums frame: most of the style work measured there).
    * Boxes are measured again after 400 ms.
    * The picture under the pointer flows like a liquid (flow()): its colour
    * layer catches up with the pointer on a spring and sways a little after it
@@ -661,12 +660,11 @@
    * speeds over one picture read as a liquid film; once everything has
    * settled the film goes back to the quiet path above. */
   function filmLight() {
-    if (!finePointer) return;
+    if (!finePointer || lite) return;
     var films = [];
     var boxes = [];
     var last = [];
     var measured = 0;
-    var allAt = 0;
     var px = 0;
     var py = 0;
     var hovered = null;
@@ -686,21 +684,13 @@
       });
       measured = performance.now();
     }
-    function write(i, halfW, halfH) {
+    // the hovered card tilts with the pointer: its film follows the tilt,
+    // full swing from one edge of the picture to the other
+    function write(i) {
       var b = boxes[i];
       if (!b.width || films[i].__flow) return;
-      var fx;
-      var fy;
-      if (films[i] === hovered) {
-        // the hovered card tilts with the pointer: its film follows the tilt,
-        // full swing from one edge of the picture to the other
-        fx = clamp(((px - b.left) / b.width) * 2 - 1, -1, 1).toFixed(2);
-        fy = clamp(((py - b.top) / b.height) * 2 - 1, -1, 1).toFixed(2);
-      } else {
-        // the others answer more quietly, to where the pointer is on screen
-        fx = (clamp((px - b.left - b.width / 2) / halfW, -1, 1) * 0.85).toFixed(2);
-        fy = (clamp((py - b.top - b.height / 2) / halfH, -1, 1) * 0.85).toFixed(2);
-      }
+      var fx = clamp(((px - b.left) / b.width) * 2 - 1, -1, 1).toFixed(2);
+      var fy = clamp(((py - b.top) / b.height) * 2 - 1, -1, 1).toFixed(2);
       var hx = clamp(((px - b.left) / b.width) * 100, -60, 160).toFixed(0);
       var hy = clamp(((py - b.top) / b.height) * 100, -60, 160).toFixed(0);
       var key = fx + fy + hx + hy;
@@ -714,14 +704,10 @@
     }
     function apply(now) {
       queued = false;
+      if (!hovered) return;
       if (now - measured > 400) measure();
-      var halfW = window.innerWidth / 2;
-      var halfH = window.innerHeight / 2;
-      var all = now - allAt > 66;
-      if (all) allAt = now;
-      for (var i = 0; i < films.length; i++) {
-        if (all || films[i] === hovered) write(i, halfW, halfH);
-      }
+      var i = films.indexOf(hovered);
+      if (i >= 0) write(i);
     }
     /* ---- the liquid: springs per film, stepped in frame units (16.7 ms) */
     var flowing = [];
@@ -880,19 +866,31 @@
   }
 
   /* ============================================================ text light */
-  // One clock for the colour wave in the headings and the shine in the text.
-  // CSS derives both from --t, so only the active frame restyles, and only
-  // ten times a second. Paused while the tab is hidden or the viewer is open.
+  // One clock for the colour wave in the headings (styles 21c). The phase --t
+  // is written on the split headings of the frame on screen only, so only
+  // their letters restyle, ten times a second. (Until BL-53 it was written on
+  // the whole frame and also drove a shine across all body text.) Paused
+  // while the tab is hidden or the viewer is open. Not in light mode.
   function textLight() {
+    if (lite) return;
+    root.classList.add("fx-text");
     var period = 8000;
-    var frame = document.querySelector(".frame.is-active");
-    document.addEventListener("ou:frame", function (event) {
-      frame = event.detail.frame;
+    var heads = null;
+    function find() {
+      var frame = document.querySelector(".frame.is-active");
+      heads = frame ? Array.prototype.slice.call(frame.querySelectorAll(".letters")) : [];
+    }
+    document.addEventListener("ou:frame", function () {
+      heads = null;
+    });
+    document.addEventListener("ou:langchange", function () {
+      heads = null; // the letters are split again
     });
     window.setInterval(function () {
-      frame = frame || document.querySelector(".frame.is-active");
-      if (!frame || document.hidden || root.classList.contains("viewer-open")) return;
-      frame.style.setProperty("--t", ((performance.now() % period) / period).toFixed(3));
+      if (document.hidden || root.classList.contains("viewer-open")) return;
+      if (!heads || (heads.length && !heads[0].isConnected)) find();
+      var t = ((performance.now() % period) / period).toFixed(3);
+      for (var i = 0; i < heads.length; i++) heads[i].style.setProperty("--t", t);
     }, 100);
   }
 

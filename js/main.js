@@ -125,9 +125,11 @@
    * when the pointer rests on them. Browsers without speculation rules only
    * download the page (rel=prefetch). A changed language or sound setting
    * throws the rendered pages away and renders them again, so a page never
-   * opens with an old choice. Not on "save data" connections. */
+   * opens with an old choice. Not on "save data" connections, not in light
+   * mode (D-15). */
   (function ahead() {
     if (!OU.frames || !OU.frames.neighbours) return;
+    if (OU.lite) return; // light mode (D-15): a phone does not render pages in the background
     var conn = navigator.connection;
     if (conn && conn.saveData) return;
     var rules = null;

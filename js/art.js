@@ -270,7 +270,7 @@
   /* A soap-bubble film over a picture (styles: section 21d). Each one gets
      its own phase, so neighbouring pictures do not shimmer in step. */
   function film(box) {
-    if (!box || box.querySelector(".film")) return;
+    if (!box || OU.lite || box.querySelector(".film")) return; // light mode: no film (D-15)
     var el = document.createElement("span");
     el.className = "film";
     el.setAttribute("aria-hidden", "true");
