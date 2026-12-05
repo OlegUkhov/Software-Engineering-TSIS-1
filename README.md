@@ -37,7 +37,7 @@ css/styles.css        Design tokens, layout, components, effects, reduced-motion
 js/boot.js            Early language and motion flags (runs in <head>)
 js/i18n.js            Prefs (localStorage) + I18n engine
 js/sound.js           Web Audio interface sounds + mute
-js/effects.js         Forest and clouds, camera pan between frames, particles, tilt, ripple, coin
+js/effects.js         Forest and clouds, camera pan between frames, particles, tilt, ripple, bubble film
 js/frames.js          Frame navigation: buttons, keys, edge zones, drag/swipe, HUD, fitting
 js/cursor.js          Firefly cursor and letters that react to it
 js/ui.js              Card viewer, tiles, flip cards, book shelf

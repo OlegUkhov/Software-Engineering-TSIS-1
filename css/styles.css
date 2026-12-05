@@ -508,7 +508,14 @@ cite {
   height: 620px;
   margin: -310px 0 0 -310px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(170, 230, 255, 0.16), rgba(90, 170, 255, 0.06) 45%, transparent);
+  /* a rainbow halo: a pale core, the film's colours around it (cursor.js turns
+     it towards the movement); screen blending lights the forest behind */
+  background:
+    radial-gradient(closest-side, rgba(210, 238, 255, 0.3), rgba(210, 238, 255, 0) 38%),
+    conic-gradient(rgba(111, 214, 255, 0.5), rgba(127, 156, 255, 0.46), rgba(184, 160, 255, 0.46), rgba(255, 159, 214, 0.5), rgba(143, 240, 228, 0.42), rgba(111, 214, 255, 0.5));
+  -webkit-mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.6) 34%, rgba(0, 0, 0, 0.22) 62%, transparent);
+  mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.6) 34%, rgba(0, 0, 0, 0.22) 62%, transparent);
+  mix-blend-mode: screen;
   transform: translate3d(50vw, 40vh, 0);
   will-change: transform;
 }
@@ -1786,80 +1793,6 @@ html.i18n-pending .frame-hud {
   font-size: 0.78rem;
   line-height: 1.45;
   color: var(--c-ink-muted);
-}
-
-/*
- * The coin: a thick 3D medallion (effects.js turns it; the edge is a stack
- * of discs). Decorative: it repeats the monogram, so it is aria-hidden.
- */
-.coin {
-  --coin: 52px;
-  position: absolute;
-  left: 76px;
-  top: -10px;
-  z-index: 3;
-  width: var(--coin);
-  height: var(--coin);
-  perspective: 700px;
-  cursor: pointer;
-}
-
-.coin__body {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateY(-18deg);
-}
-
-.coin__face,
-.coin__slice {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-
-.coin__face {
-  display: grid;
-  place-items: center;
-  backface-visibility: hidden;
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.9), transparent 22%),
-    radial-gradient(circle at 50% 50%, #cfe2ff, #8fb2ff 48%, #4b5fd6 78%, #2a3290);
-  box-shadow:
-    inset 0 0 0 calc(var(--coin) * 0.05) rgba(255, 255, 255, 0.35),
-    inset 0 0 0 calc(var(--coin) * 0.09) rgba(40, 52, 150, 0.6),
-    inset 0 0 calc(var(--coin) * 0.2) rgba(20, 30, 100, 0.55),
-    0 0 calc(var(--coin) * 0.35) rgba(140, 180, 255, 0.55);
-  transform: translateZ(5px);
-}
-
-.coin__face--back {
-  transform: rotateY(180deg) translateZ(5px);
-  background:
-    radial-gradient(circle at 66% 28%, rgba(255, 255, 255, 0.85), transparent 22%),
-    radial-gradient(circle at 50% 50%, #e6f6ff, #9fd4ff 48%, #3f7fd0 80%, #22408a);
-}
-
-.coin__slice {
-  inset: 1px;
-  background: linear-gradient(90deg, #232c7a, #5b6fe0 50%, #232c7a);
-  transform: translateZ(calc(var(--z) * 1px));
-}
-
-.coin__mark {
-  width: 56%;
-  height: 56%;
-  fill: none;
-  stroke: #0b1238;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.coin__face--back .coin__mark {
-  fill: rgba(11, 18, 56, 0.85);
-  stroke: none;
 }
 
 /* Chapter select */
@@ -3758,6 +3691,36 @@ html.i18n-pending .frame-hud {
   cursor: none;
 }
 
+/* the rainbow that trails the light: ten soft drops in the film's colours
+   (cursor.js sets --c and --d), overlapping into a tapering ribbon */
+.rainbow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+}
+
+:root:not(.firefly-on) .rainbow {
+  visibility: hidden;
+}
+
+.rainbow__drop {
+  --size: calc(38px - var(--d, 0) * 2.2px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c, #8fe3ff) 0 22%, color-mix(in srgb, var(--c, #8fe3ff) 55%, transparent) 50%, transparent);
+  mix-blend-mode: screen;
+  opacity: calc(1 - var(--d, 0) * 0.06);
+  will-change: transform;
+}
+
 /* 21b. Glass and iridescence (after the components, so it wins) ------------
    Every card is a pane of tinted glass: a light sheen from the top left,
    a faint pink and cyan tint in the corners, a lit upper edge. Its rim is
@@ -4089,10 +4052,22 @@ html.i18n-pending .frame-hud {
     #c4a8ff 70%,
     #8ff0e4 84%,
     #6fd6ff 100%;
-  /* clamped: past 0..100% the stretched gradient would not cover the picture */
+  /* the same film, saturated: the hue layer takes its colour from here */
+  --film-deep:
+    #2fc4ff 0%,
+    #4a6cff 20%,
+    #9a5cff 38%,
+    #ff4fb8 56%,
+    #a070ff 70%,
+    #2fe0c4 84%,
+    #2fc4ff 100%;
+  /* clamped: past 0..100% the stretched layers would not cover the picture */
   --fpos:
-    clamp(0%, 50% + var(--fx) * 44% + (var(--fd, 0) - 9) * 1.5%, 100%)
-    clamp(0%, 50% + var(--fy) * 44%, 100%);
+    clamp(0%, 50% + var(--fx) * 50% + (var(--fd, 0) - 9) * 1.5%, 100%)
+    clamp(0%, 50% + var(--fy) * 50%, 100%);
+  --fpos2:
+    clamp(0%, 50% - var(--fx) * 50%, 100%)
+    clamp(0%, 50% - var(--fy) * 50% + (var(--fd, 0) - 9) * 1.5%, 100%);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -4109,33 +4084,44 @@ html.i18n-pending .frame-hud {
   transition: opacity 0.35s;
 }
 
-/* the film's hue in the picture */
+/* the film's hue in the picture: a gradient stretched less than twice the
+   picture, so its corners lean to different colours, and soft pink and cyan
+   pools that slide the other way */
 .film::before {
   mix-blend-mode: color;
-  opacity: 0.24;
-  background-image: linear-gradient(118deg, var(--film));
-  background-size: 320% 320%;
-  background-position: var(--fpos);
+  opacity: 0.16;
+  background-image:
+    radial-gradient(28% 24% at 30% 34%, rgba(255, 90, 190, 0.9), transparent),
+    radial-gradient(30% 26% at 70% 64%, rgba(40, 200, 255, 0.9), transparent),
+    linear-gradient(118deg, var(--film-deep));
+  background-size: 200% 200%, 200% 200%, 170% 170%;
+  background-position: var(--fpos2), var(--fpos2), var(--fpos);
 }
 
 /* the film as light, and the glint where the pointer looks at it */
 .film::after {
   mix-blend-mode: screen;
-  opacity: 0.2;
+  opacity: 0.12;
   background-image:
-    radial-gradient(circle at var(--hx) var(--hy), rgba(255, 255, 255, 0.5), rgba(190, 230, 255, 0.18) 22%, transparent 48%),
+    radial-gradient(circle at var(--hx) var(--hy), rgba(255, 255, 255, 0.55), rgba(190, 230, 255, 0.2) 22%, transparent 48%),
     linear-gradient(118deg, var(--film));
-  background-size: 100% 100%, 320% 320%;
+  background-size: 100% 100%, 170% 170%;
   background-position: 0 0, var(--fpos);
 }
 
-/* hover or press: the film comes alive */
+/* hover or press: a saturated film that follows the tilt (effects.js
+   filmLight reads the pointer inside the hovered card) */
 :is(.card, .tile, .preview, .portrait, .viewer__art-page):is(:hover, :active, :focus-within) .film::before {
-  opacity: 0.4;
+  opacity: 0.6;
 }
 
+/* the light layer stays low: more of it would wash the colour out */
 :is(.card, .tile, .preview, .portrait, .viewer__art-page):is(:hover, :active, :focus-within) .film::after {
-  opacity: 0.38;
+  opacity: 0.24;
+}
+
+:is(.card, .tile, .preview, .viewer__art-page):is(:hover, :active) .pixel {
+  filter: saturate(1.3) contrast(1.06);
 }
 
 /* no pointer to follow: the film drifts slowly on the text clock */
@@ -4161,16 +4147,6 @@ html.i18n-pending .frame-hud {
   }
 }
 
-/* the opened card leans to the pointer like the cards (effects.js tilt) */
-.viewer__sheet {
-  transition: transform 0.25s var(--ease-out);
-}
-
-.viewer__sheet.is-tilting {
-  transform-origin: 50% 50%;
-  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.1s linear;
-}
 
 /* the portrait keeps its cut corners as a whole (brackets 6 px outside
    included), so the film can blend with the photo without its own clip */
@@ -4192,24 +4168,61 @@ html.i18n-pending .frame-hud {
   border-radius: calc(var(--radius-sm) - 2px);
 }
 
-/* the opened picture rocks slowly, like it hangs on a thread */
+/* the opened picture rocks slowly, like it hangs on a thread, and leans to
+   the pointer like the cards (effects.js tilt writes --rx/--ry on it). The
+   sway and the tilt are separate values in one transform; they are registered
+   so the sway can animate them and the tilt can ease. */
+@property --rx {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --ry {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --sway-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sway-r {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.viewer__art-page {
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--sway-y)) rotate(var(--sway-r));
+}
+
 .fx .viewer__art-page {
   animation: art-sway 7s ease-in-out infinite;
+}
+
+.viewer__art-page.is-tilting {
+  transition: --rx 0.12s linear, --ry 0.12s linear, scale 0.35s var(--ease-out);
 }
 
 @keyframes art-sway {
   0%,
   100% {
-    transform: translateY(0) rotate(-1.6deg);
+    --sway-y: 0px;
+    --sway-r: -1.6deg;
   }
   50% {
-    transform: translateY(-5px) rotate(1.6deg);
+    --sway-y: -5px;
+    --sway-r: 1.6deg;
   }
 }
 
 /* hover or press on the opened picture: it comes forward and glows more */
 .viewer__art-page {
-  transition: scale 0.35s var(--ease-out);
+  transition: --rx 0.4s var(--ease-out), --ry 0.4s var(--ease-out), scale 0.35s var(--ease-out);
 }
 
 .viewer__art {
@@ -4369,13 +4382,6 @@ html.i18n-pending .frame-hud {
 
   .portrait__caption {
     margin-top: var(--s-3);
-  }
-
-  .coin {
-    --coin: 96px;
-    left: -48px;
-    top: auto;
-    bottom: 68px;
   }
 
   .preview-grid {
@@ -4978,8 +4984,7 @@ html.i18n-pending .frame-hud {
 /* 25. No JavaScript: plain, fully readable Russian site ---------------------- */
 .no-js .menu-toggle,
 .no-js .site-nav__tools,
-.no-js .hero__langs,
-.no-js .coin {
+.no-js .hero__langs {
   display: none;
 }
 

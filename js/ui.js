@@ -117,6 +117,7 @@
     var dialog;
     var sheet;
     var artBox;
+    var artPage;
     var canvas;
     var info;
     var count;
@@ -137,8 +138,8 @@
       dialog.setAttribute("aria-labelledby", "viewer-title");
       var scrim = make("div", "viewer__scrim", dialog);
       sheet = make("div", "viewer__sheet", dialog);
-      sheet.setAttribute("data-tilt", "0.6"); // leans to the pointer like the cards (effects.js)
-      var artPage = make("div", "viewer__art-page", sheet);
+      artPage = make("div", "viewer__art-page", sheet);
+      artPage.setAttribute("data-tilt", "1.5"); // the picture leans to the pointer, more than a card (effects.js)
       artBox = make("div", "viewer__art", artPage);
       canvas = make("canvas", "pixel", artBox);
       canvas.setAttribute("aria-hidden", "true");
@@ -343,7 +344,10 @@
       if (!state || closing || !dialog.open) return;
       closing = true;
       var item = state.group.items[state.index];
-      sheet.classList.remove("is-tilting"); // the fold-back starts from a flat sheet
+      // the fold-back starts from a flat picture
+      artPage.classList.remove("is-tilting");
+      artPage.style.setProperty("--rx", "0deg");
+      artPage.style.setProperty("--ry", "0deg");
       play("pop");
       if (reduced) {
         finish();

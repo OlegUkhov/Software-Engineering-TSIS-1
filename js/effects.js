@@ -14,8 +14,8 @@
  *            walking through the forest.
  *   Particles dust and wisps on one canvas; they brighten and swirl around the
  *            firefly cursor (cursor.js).
- *   Small    card tilt, click ripple, language shimmer, the spinning coin on
- *            the home page.
+ *   Small    card tilt, click ripple, language shimmer, the bubble film that
+ *            follows the pointer.
  *   Text     the clock of the living text: the phase --t on the frame on
  *            screen, ten times a second (styles.css §21c).
  *
@@ -582,7 +582,6 @@
       lastDraw = now;
       field.draw(now);
     }
-    if (coin) coin.step(now);
     if (document.hidden || (reduced && !moving && now > stillUntil)) {
       running = false;
       return;
@@ -635,8 +634,10 @@
 
   /* ================================================= bubble film follows the pointer
    * Every picture's film (.film, styles 21d) gets the pointer position: --fx/--fy
-   * from -1 to 1 (where the pointer is, seen from the picture, in half-screens)
-   * slide its colours, --hx/--hy (in % of the picture) place the glint. Only
+   * from -1 to 1 slide its colours, --hx/--hy (in % of the picture) place the
+   * glint. On the hovered card they follow its tilt (the pointer inside the
+   * card, edge to edge); the others answer quietly to where the pointer is on
+   * screen (in half-screens). Only
    * the films on screen: the active frame, or the opened card. Written on the
    * films themselves (not on a parent), so only they restyle: the picture
    * under the pointer every frame, the others 15 times a second (their colours
@@ -652,6 +653,7 @@
     var px = 0;
     var py = 0;
     var hovered = null;
+    var hoveredHost = null;
     var queued = false;
     function clamp(v, lo, hi) {
       return v < lo ? lo : v > hi ? hi : v;
@@ -670,8 +672,18 @@
     function write(i, halfW, halfH) {
       var b = boxes[i];
       if (!b.width) return;
-      var fx = clamp((px - b.left - b.width / 2) / halfW, -1, 1).toFixed(2);
-      var fy = clamp((py - b.top - b.height / 2) / halfH, -1, 1).toFixed(2);
+      var fx;
+      var fy;
+      if (films[i] === hovered) {
+        // the hovered card tilts with the pointer: its film follows the tilt,
+        // full swing from one edge of the picture to the other
+        fx = clamp(((px - b.left) / b.width) * 2 - 1, -1, 1).toFixed(2);
+        fy = clamp(((py - b.top) / b.height) * 2 - 1, -1, 1).toFixed(2);
+      } else {
+        // the others answer more quietly, to where the pointer is on screen
+        fx = (clamp((px - b.left - b.width / 2) / halfW, -1, 1) * 0.6).toFixed(2);
+        fy = (clamp((py - b.top - b.height / 2) / halfH, -1, 1) * 0.6).toFixed(2);
+      }
       var hx = clamp(((px - b.left) / b.width) * 100, -60, 160).toFixed(0);
       var hy = clamp(((py - b.top) / b.height) * 100, -60, 160).toFixed(0);
       var key = fx + fy + hx + hy;
@@ -698,7 +710,10 @@
       px = event.clientX;
       py = event.clientY;
       var host = event.target.closest && event.target.closest(".card, .tile, .preview, .portrait, .viewer__art-page");
-      hovered = host ? host.querySelector(".film") : null;
+      if (host !== hoveredHost) {
+        hoveredHost = host;
+        hovered = host ? host.querySelector(".film") : null;
+      }
       if (!queued) {
         queued = true;
         window.requestAnimationFrame(apply);
@@ -739,76 +754,6 @@
     shimmerEl.classList.add("is-active");
   }
 
-  /* ====================================================== the coin (home) */
-  /*
-   * A thick 3D medallion with the OU monogram. It turns slowly on its own,
-   * leans towards the cursor and spins up when the cursor comes close;
-   * a click flips it with a burst of speed. The edge is a stack of thin
-   * discs, so the coin has real thickness while it turns.
-   */
-  var coin = null;
-  function buildCoin() {
-    var el = document.querySelector(".coin");
-    if (!el) return;
-    var body = el.querySelector(".coin__body");
-    for (var i = 0; i < 10; i++) {
-      var slice = make("span", "coin__slice", body);
-      slice.style.setProperty("--z", (i - 4.5).toFixed(1));
-    }
-    if (reduced) return;
-    var angle = -18;
-    var speed = 28; // degrees per second at rest
-    var boost = 0;
-    var tiltX = 0;
-    var tiltTarget = 0;
-    var last = 0;
-    var visible = true;
-    var rect = null;
-    var rectAt = 0;
-    coin = {
-      step: function (now) {
-        if (!visible) {
-          last = now;
-          return;
-        }
-        var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-        last = now;
-        var c = OU.cursor && OU.cursor.active ? OU.cursor : null;
-        // the coin's box is read at most twice a second, never in every frame
-        if (c && now - rectAt > 500) {
-          rect = el.getBoundingClientRect();
-          rectAt = now;
-        }
-        var near = 0;
-        if (c && rect && rect.width) {
-          var dx = c.x - (rect.left + rect.width / 2);
-          var dy = c.y - (rect.top + rect.height / 2);
-          near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 320);
-          tiltTarget = Math.max(-25, Math.min(25, (-dy / 320) * 30 * near));
-        } else {
-          tiltTarget = 0;
-        }
-        boost *= Math.pow(0.18, dt); // a flip burst decays in about a second
-        var spin = speed + near * 160 + boost;
-        angle = (angle + spin * dt) % 360;
-        tiltX += (tiltTarget - tiltX) * Math.min(1, dt * 6);
-        body.style.transform = "rotateX(" + tiltX.toFixed(2) + "deg) rotateY(" + angle.toFixed(2) + "deg)";
-      },
-      flip: function () {
-        boost = 1100;
-      }
-    };
-    el.parentNode.addEventListener("click", function (event) {
-      if (event.target.closest(".coin")) coin.flip();
-    });
-    el.addEventListener("pointerdown", function () {
-      if (OU.sound) OU.sound.play("unfold");
-    });
-    document.addEventListener("ou:frame", function (event) {
-      visible = !!event.detail.frame.querySelector(".coin");
-    });
-  }
-
   /* ============================================================ text light */
   // One clock for the colour wave in the headings and the shine in the text.
   // CSS derives both from --t, so only the active frame restyles, and only
@@ -828,7 +773,6 @@
 
   /* ================================================================ start */
   buildBackground();
-  buildCoin();
   if (bgCanvas && bgCanvas.getContext) field = new Field(bgCanvas);
 
   window.addEventListener("resize", function () {
