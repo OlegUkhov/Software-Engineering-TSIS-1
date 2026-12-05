@@ -25,7 +25,7 @@ mkdirSync(DIST, { recursive: true });
 
 const commit = execSync("git rev-parse --short HEAD", { cwd: ROOT }).toString().trim();
 const tag = execSync("git describe --tags --always", { cwd: ROOT }).toString().trim();
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date().toLocaleDateString("sv-SE"); // local date (Asia/Almaty), not UTC
 const SITE = "https://24b032091.freedev.app";
 const REPO = "https://github.com/OlegUkhov/Software-Engineering-TSIS-1";
 
