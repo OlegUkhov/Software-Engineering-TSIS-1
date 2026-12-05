@@ -234,13 +234,19 @@ for (let i = 0, ready; i < 240 && ready !== true; i++) {
   await sleep(250);
   ready = (await send("Runtime.evaluate", { expression: "window.__ready", returnByValue: true })).result?.result?.value;
 }
-const boxes = (await send("Runtime.evaluate", { returnByValue: true, expression: "[...document.querySelectorAll('.mermaid[data-key]')].map(d => { const r = d.querySelector('svg').getBoundingClientRect(); return { key: d.dataset.key, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; })" })).result.result.value;
+// Each diagram is shown alone at the top-left corner of an empty page and
+// captured there (capturing it in place gave shifted crops: the long page
+// reflows when it is captured beyond the viewport).
+const diagramKeys = (await send("Runtime.evaluate", { returnByValue: true, expression: "window.__svgs = [...document.querySelectorAll('.mermaid[data-key]')].map(d => ({ key: d.dataset.key, svg: d.innerHTML })); document.body.innerHTML = '<div id=\"solo\" style=\"position:absolute;left:0;top:0;background:#fff;padding:8px\"></div>'; document.body.style.margin = '0'; window.__svgs.map(s => s.key)" })).result.result.value;
 const manifest = {};
-for (const b of boxes) {
-  if (manifest[b.key]) continue;
-  const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: b.x, y: b.y, width: b.w, height: b.h, scale: 1 } });
-  writeFileSync(join(DIAG, b.key + ".png"), Buffer.from(shot.result.data, "base64"));
-  manifest[b.key] = { file: b.key + ".png", width: Math.round(b.w), height: Math.round(b.h) };
+for (const [i, key] of diagramKeys.entries()) {
+  if (manifest[key]) continue;
+  const b = (await send("Runtime.evaluate", { returnByValue: true, expression: `(() => { const s = document.getElementById('solo'); s.innerHTML = window.__svgs[${i}].svg; const svg = s.querySelector('svg'); svg.style.maxWidth = '860px'; const r = s.getBoundingClientRect(); return { w: Math.ceil(r.width), h: Math.ceil(r.height) }; })()` })).result.result.value;
+  await send("Emulation.setDeviceMetricsOverride", { width: Math.max(900, b.w), height: Math.max(600, b.h), deviceScaleFactor: 2, mobile: false });
+  await sleep(300);
+  const shot = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: b.w, height: b.h, scale: 1 } });
+  writeFileSync(join(DIAG, key + ".png"), Buffer.from(shot.result.data, "base64"));
+  manifest[key] = { file: key + ".png", width: b.w, height: b.h };
 }
 writeFileSync(join(DIAG, "manifest.json"), JSON.stringify(manifest, null, 1));
 console.log("dist/diagrams: " + Object.keys(manifest).length + " PNG");
