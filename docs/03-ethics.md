@@ -49,7 +49,7 @@ Status values: `planned` (phase 1), `drafted` (phase 3, 2026-12-05: text written
 | All | Page `<title>` and meta description ×5 (+404) | written for the site | student | as above | n/a | drafted | drafted | drafted |
 | All | Alt texts and ARIA labels | written for the site | student | as above | n/a | drafted | drafted | drafted |
 | Home | Name, one-line intro, section previews | SD 3.1 | student | as above | student | drafted | drafted | drafted |
-| Home | Portrait (A-01) with caption "AI-stylised portrait" | student | student | see A-01 | student | drafted | drafted | drafted |
+| Home | Portrait (A-01); its alt text says "portrait stylised by AI from my photo" (the visible caption was removed on 2026-12-05 at the student's request) | student | student | see A-01 | student | drafted | drafted | drafted |
 | Education | KBTU, major, year, enrolment | SD 3.1 | student | text | student | drafted | drafted | drafted |
 | Education | School timeline (4 periods, Shymkent) | SD 3.1 | student | text | student | drafted | drafted | drafted |
 | Education | Subject groups and short descriptions | SD 3.2 | student | text | student | drafted | drafted | drafted |
@@ -112,7 +112,7 @@ Rules that keep the register short:
 | FC-1 | AI adds plausible but invented facts (extra skills, certificates, dates) | Every factual sentence is traced to a row in the student's data block. Facts without a source are removed, not guessed. |
 | FC-2 | Inflating the sysadmin courses into a certification | Wording: "self-paced system administration courses based on Red Hat material, summer 2026". No certificate is claimed. |
 | FC-3 | Approximate numbers presented as exact | "About 100 albums", "about 2 years of journaling" keep the word "about". |
-| FC-4 | Stylised portrait presented as a real photograph | Caption and alt text say it is an AI-stylised portrait. |
+| FC-4 | Stylised portrait presented as a real photograph | The alt text in all three languages says the portrait was stylised by AI from the student's photo (the visible caption was removed on 2026-12-05 at the student's request); this record and the asset table name the tool. |
 | FC-5 | The salary joke read as a claim | Marked as a joke and followed by the real career goal (P-12). |
 | — | Verification | The student reads every page in all three languages and signs off; sign-off recorded in `07-test-report.md`. |
 

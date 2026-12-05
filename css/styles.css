@@ -1727,9 +1727,8 @@ html.i18n-pending .frame-hud {
 .hero__portrait {
   position: relative;
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  align-items: end;
-  gap: var(--s-3);
+  grid-template-columns: 104px;
+  justify-content: start;
   margin: 0;
   order: -1;
 }
@@ -1777,15 +1776,6 @@ html.i18n-pending .frame-hud {
     linear-gradient(var(--kc), var(--kc)) 100% 100% / 1px var(--k);
   background-repeat: no-repeat;
   opacity: 0.8;
-}
-
-.portrait__caption {
-  margin: 0;
-  padding-left: var(--s-3);
-  border-left: 1px solid var(--c-line-2);
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--c-ink-muted);
 }
 
 /* Chapter select */
@@ -3933,7 +3923,6 @@ html.i18n-pending .frame-hud {
 .exp p,
 .duo__item p,
 .lang-levels__level,
-.portrait__caption,
 .preview__text,
 .now-strip__text,
 .contact-form__hint,
@@ -4341,10 +4330,6 @@ html.i18n-pending .frame-hud {
   .portrait img,
   .portrait::before {
     clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 34px, 100% 100%, 34px 100%, 0 calc(100% - 34px));
-  }
-
-  .portrait__caption {
-    margin-top: var(--s-3);
   }
 
   .preview-grid {
