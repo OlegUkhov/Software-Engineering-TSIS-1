@@ -152,3 +152,41 @@ Every meaningful exchange with an AI tool is recorded here. Full responses that 
   - Reduced motion and no-JS modes checked by screenshots: no firefly or letter splitting under reduced motion; without JS the frames are ordinary stacked sections and flip cards show both sides.
   - Not yet checked: real phones (iOS Safari, Android Chrome) and a second person; these remain T-10 and T-16.
 - **AI-style pass (§7.2 p.8):** yes for EN and RU (script). The shortened Kazakh texts need the student's proofreading.
+
+---
+
+### Exchange #5 · debugging and refactoring (performance, cursor in the card viewer, palette)
+- **Date:** 2026-12-05
+- **Tool / model (as shown in the interface):** Claude Code (CLI), model `claude-opus-5-5` (Opus 5.5), auto mode
+- **Context given:** the state after exchange #4 (commit `4a4170c`), `css/styles.css`, `js/effects.js`, `js/cursor.js`, `js/ui.js`.
+- **Exact prompt (Russian, original):**
+  > Если нажать на какую-то игру, то там будет карусель без видного курсора. И еще очень хромает производительность, нужно оптимизровать. Добавь чуть цвета - возможно более ярко синего - голубоватого, чтобы было не так мрачно
+- **Response (summary):** The agent measured before changing anything (Chrome DevTools Protocol: compositing layers, frame rate, main-thread time, style-invalidation trace, CPU profile), then fixed the causes it found and measured again.
+- **Problems found:**
+  1. **Cursor hidden in the card viewer:** the viewer is a modal `<dialog>`, drawn in the browser's top layer above everything in `<body>`, including the firefly; the system cursor was switched off. Fix: the firefly moves into the open dialog and back when it closes (a `MutationObserver` on the root class).
+  2. **Performance**, by measurement (headless Chrome, 1440 × 900):
+     - composited layers covered 38 megapixels for a 1.3-megapixel screen. The three forest layers were live SVG with CSS `drop-shadow` filters (about 22 Mp together), so revealed parts had to be re-rasterised while the camera moved;
+     - the cloud bands were 2 and 3 screens wide with CSS masks;
+     - the cursor light and the firefly used `mix-blend-mode: screen`; the viewer used a live `backdrop-filter` blur over the animated background;
+     - the active navigation dot animated `box-shadow` (a repaint every frame); the firefly ring animated `width`/`height` (layout every frame);
+     - all 20 frames had `will-change`, and every card had a resting 3D transform (one GPU layer each);
+     - the particle canvas was redrawn at 1.5× resolution 60 times a second;
+     - the cloud texture (about 0.5 s of computation) was rebuilt on every page.
+- **Changes made:**
+  - forest layers became pictures drawn once (SVG data URL with the rim and glow baked in) and moved with transforms only; decision D-10;
+  - the cloud bands are two tiles wide without masks;
+  - no blend modes and no live blur; the grain, shade and vignette are merged into one static layer;
+  - no `box-shadow` animation and no rotating rays;
+  - the firefly changes state with transforms only;
+  - GPU layers exist only for moving frames and tilted cards;
+  - particles are drawn at 1× resolution and 30 fps, and pause behind an open card;
+  - the cloud texture is cached in `sessionStorage` for the visit;
+  - transforms are written only when a layer really moves.
+  - Palette: a brighter blue and cyan night (background, aurora, forest, clouds, panels, glow); the light blue was lightened to `#80cfff` and the shade behind text raised for contrast.
+- **Verification:**
+  - Composited area 38.0 → 19.2–20.1 Mp. Headless frame rate during mouse movement went from 7–19 to 101–119 fps. These are relative numbers from a software-rendered headless browser, not from the student's laptop.
+  - Style-invalidation trace: no per-frame layout from the cursor any more.
+  - Screenshots: the firefly is visible over the open card (as a ring over its buttons) and comes back after the card closes.
+  - Contrast measured from screenshot pixels behind the text: muted text 5.05:1, light-blue labels 5.19:1 (both above 4.5:1).
+  - `check_i18n`, `html-validate` and `node --check` all OK. Fit check in kk/ru/en at 1440 × 900, 1280 × 720 and 360 × 740: no frame overflows.
+- **AI-style pass (§7.2 p.8):** no new site text in this exchange.

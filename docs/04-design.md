@@ -473,6 +473,7 @@ No purple-blue gradient hero, no three equal feature cards, no emoji icons, no s
 | D-7 | Works shown with original code-generated artwork | Official covers and posters | No copyright risk, consistent visual style, near-zero weight | Visitors do not see the real cover; each card links to a legitimate page instead | FR-08, CR-1 |
 | D-8 | Every section is a full-screen frame; navigation by buttons, keys, edge zones, drag and swipe (iteration 2) | Long scrolling pages (iterations 0–1) | Feels like a game, one thought per screen, a clear 05/20 position; texts had to become shorter | Content must fit a frame: frames scale down to 84 % at most, below that the frame scrolls by itself (large text zoom, WCAG 1.4.4) instead of hiding anything; without JS the frames are plain stacked sections | FR-01, FR-02, NFR-01, NFR-02 |
 | D-9 | Frames inside the existing five pages (global route of 20 frames, the last frame leads to the next page) | One single-page app with all frames | Keeps D-3: real URLs, a `<title>` per page, no-JS fallback, `#frame-id` links | Crossing a page boundary is a page load, softened by an exit slide and an entry slide | FR-01, D-3 |
+| D-10 | Background layers are pictures drawn once (SVG data URL as a repeating background) and moved with transforms only | Live inline SVG with CSS filters; canvas redrawn each frame | The browser rasterises each layer once; moving it is cheap compositing. Measured: composited area 38 → 20 megapixels per screen | Changing the forest needs a rebuild of the picture (only on load and resize) | NFR-06, FR-12 |
 
 ## 10. Reused components and licences
 
@@ -502,3 +503,4 @@ Development tools (not shipped with the site): Mermaid CLI and PlantUML for diag
 | 2026-12-05 | 1.0 | First design for checkpoint #02 | Phase 2 |
 | 2026-12-05 | 1.1 | Fonts confirmed (no fallback), implementation notes §10.1 | Phase 3 |
 | 2026-12-05 | 1.2 | Frame navigation (D-8, D-9), firefly cursor, letter reactions, looping clouds without joins, rim-lit forest, books removed | Student redesign request, see `02-backlog.md` §5 |
+| 2026-12-05 | 1.3 | Brighter blue/cyan palette; performance pass: forest layers drawn once into cached pictures, no blend modes or live blur, layers only for moving frames and tilted cards (D-10) | Student feedback: "slow, too gloomy" |

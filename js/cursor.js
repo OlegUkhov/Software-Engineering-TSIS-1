@@ -4,11 +4,13 @@
  *   Firefly  replaces the system pointer on mouse/trackpad screens. A small
  *            bright core sits exactly at the pointer (so aiming stays
  *            precise); a soft glow follows it with inertia. Over links,
- *            buttons and cards the glow opens into a ring; near the screen
- *            edges it becomes an arrow; it squashes on press and stretches
- *            while a frame is dragged. Its position is shared with
- *            effects.js (OU.cursor), which lights up the particles near it.
- *            Text fields keep the normal text cursor.
+ *            buttons and cards the glow opens into a ring; over the edge
+ *            zones it becomes an arrow; it squashes on press. While a card
+ *            is open (a modal <dialog> sits in the browser's top layer) the
+ *            firefly moves into the dialog, otherwise it would be hidden
+ *            under it. Its position is shared with effects.js (OU.cursor),
+ *            which lights up the particles near it. Text fields keep the
+ *            normal text cursor.
  *            Off on touch screens and under prefers-reduced-motion.
  *
  *   Letters  headings and navigation labels marked with data-letters are
@@ -172,14 +174,12 @@
       if (mode) fly.classList.add("is-" + mode);
     }
 
-    function classify(target, cx) {
+    function classify(target) {
       if (!target || !target.closest) return "";
       if (target.closest("input, textarea, select, [contenteditable]")) return "text";
-      if (root.classList.contains("is-dragging")) return "drag";
       var edge = target.closest(".frame-edge");
       if (edge && !edge.classList.contains("is-off")) return edge.classList.contains("frame-edge--prev") ? "prev" : "next";
       if (target.closest(INTERACTIVE)) return "link";
-      if (target.closest(".stage") && (cx < 80 || cx > window.innerWidth - 80)) return "near-edge";
       return "";
     }
 
@@ -221,7 +221,7 @@
       }
       core.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       OU.cursor.active = true;
-      setMode(classify(event.target, x));
+      setMode(classify(event.target));
       if (Math.abs(x - lx) + Math.abs(y - ly) > 0) kick();
       lx = x;
       ly = y;
@@ -230,11 +230,9 @@
     document.addEventListener("pointerdown", function (event) {
       if (event.pointerType !== "mouse") return;
       fly.classList.add("is-pressed");
-      core.classList.add("is-pressed");
     });
     document.addEventListener("pointerup", function () {
       fly.classList.remove("is-pressed");
-      core.classList.remove("is-pressed");
     });
     document.documentElement.addEventListener("pointerleave", function () {
       OU.cursor.active = false;
@@ -252,6 +250,16 @@
     document.addEventListener("ou:frame", function () {
       setMode("");
     });
+
+    // A modal dialog is drawn in the top layer, above everything in <body>:
+    // the firefly follows it there and comes back when it closes.
+    new MutationObserver(function () {
+      var host = document.querySelector("dialog[open]") || document.body;
+      if (fly.parentNode !== host) {
+        host.appendChild(fly);
+        host.appendChild(core);
+      }
+    }).observe(root, { attributes: true, attributeFilter: ["class"] });
   }
 
   letters();

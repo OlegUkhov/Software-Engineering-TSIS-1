@@ -28,7 +28,6 @@
   var root = document.documentElement;
   var reduced = !!OU.reducedMotion;
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var SVG_NS = "http://www.w3.org/2000/svg";
   var narrow = window.innerWidth < 768;
 
   var Effects = (OU.effects = { reducedMotion: reduced });
@@ -44,15 +43,6 @@
   function make(tag, cls, parent) {
     var node = document.createElement(tag);
     if (cls) node.className = cls;
-    if (parent) parent.appendChild(node);
-    return node;
-  }
-
-  function svgEl(tag, attrs, parent) {
-    var node = document.createElementNS(SVG_NS, tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      node.setAttribute(k, attrs[k]);
-    });
     if (parent) parent.appendChild(node);
     return node;
   }
@@ -109,8 +99,8 @@
         var v = Math.max(0, Math.min(1, (n * band - 0.32) / 0.38));
         v = v * v * (3 - 2 * v);
         var k = (y * w + x) * 4;
-        data[k] = 214 + 30 * v;
-        data[k + 1] = 226 + 24 * v;
+        data[k] = 176 + 64 * v; // pale sky blue, lighter in the thick parts
+        data[k + 1] = 214 + 36 * v;
         data[k + 2] = 255;
         data[k + 3] = Math.round(v * 235);
       }
@@ -322,50 +312,54 @@
 
   var LAYERS = [
     // depth: screen pixels the layer moves per frame of the route
-    { kind: "far", tile: 1500, depth: 14, cls: "bg__forest bg__forest--far" },
-    { kind: "mid", tile: 1700, depth: 46, cls: "bg__forest bg__forest--mid" },
-    { kind: "near", tile: 2100, depth: 120, cls: "bg__forest bg__forest--near" }
+    { kind: "far", tile: 1500, depth: 14, cls: "bg__forest bg__forest--far", body: "#1f3f9c", rim: "rgba(150,210,255,0.35)" },
+    { kind: "mid", tile: 1700, depth: 46, cls: "bg__forest bg__forest--mid", body: "#0d2470", rim: "rgba(170,225,255,0.45)", halo: "rgba(110,190,255,0.5)", glow: 7 },
+    { kind: "near", tile: 2100, depth: 120, cls: "bg__forest bg__forest--near", body: "#030a2a", rim: "rgba(200,238,255,0.7)", halo: "rgba(110,200,255,0.55)", glow: 9 }
   ];
+
+  /*
+   * Each forest layer is drawn ONCE into an SVG picture (body, a pale rim copy
+   * shifted up-left and a blurred glow behind the rim) and used as a repeating
+   * background image. The browser rasterises it once per size; moving the
+   * layer is then a plain transform of a bitmap. Live SVG with filters had to
+   * be re-rasterised whenever the camera revealed a new part of it.
+   */
+  function forestPicture(spec) {
+    var paths = forestTile(spec.kind, spec.tile).map(function (d) {
+      return '<path d="' + d + '"/>';
+    }).join("");
+    var w = spec.tile;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 1000" width="' + w + '" height="1000" preserveAspectRatio="none">' +
+      '<defs><g id="t">' + paths + '</g>' +
+      (spec.glow ? '<filter id="b" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="' + spec.glow + '"/></filter>' : "") +
+      "</defs>" +
+      (spec.glow ? '<use href="#t" x="-3" y="-3" fill="' + spec.halo + '" filter="url(#b)"/>' : "") +
+      '<use href="#t" x="-2.5" y="-2" fill="' + spec.rim + '"/>' +
+      '<use href="#t" fill="' + spec.body + '"/></svg>';
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  }
 
   function buildForestLayer(spec, parent) {
     var wrap = make("div", spec.cls, parent);
-    var svg = svgEl("svg", { "aria-hidden": "true", focusable: "false", preserveAspectRatio: "xMinYMax meet" }, wrap);
-    var defs = svgEl("defs", {}, svg);
-    var id = "forest-" + spec.kind;
-    var g = svgEl("g", { id: id }, defs);
-    forestTile(spec.kind, spec.tile).forEach(function (d) {
-      svgEl("path", { d: d }, g);
-    });
-    var rim = svgEl("g", { class: "bg__rim" }, svg);
-    var body = svgEl("g", { class: "bg__body" }, svg);
-    var layer = { spec: spec, wrap: wrap, svg: svg, rim: rim, body: body, id: id, copies: 0, scale: 1, pos: 0, from: 0, to: 0, t0: 0 };
+    wrap.style.setProperty("background-image", forestPicture(spec));
+    var layer = { spec: spec, wrap: wrap, scale: 1, pos: 0, from: 0, to: 0, t0: 0, x: null };
     layers.push(layer);
     return layer;
   }
 
-  // Size each layer to the window: height = window height, width = enough tiles to cover it
+  // Size each layer to the window: height = window height, width = window + one tile
   function sizeLayers() {
     var h = window.innerHeight;
     var w = window.innerWidth;
     layers.forEach(function (layer) {
       var s = Math.max(0.42, h / 1000);
-      var tilePx = layer.spec.tile * s;
-      var copies = Math.ceil(w / tilePx) + 2;
+      var tilePx = Math.round(layer.spec.tile * s);
       layer.scale = s;
       layer.tilePx = tilePx;
-      if (copies !== layer.copies) {
-        layer.copies = copies;
-        layer.rim.textContent = "";
-        layer.body.textContent = "";
-        for (var i = 0; i < copies; i++) {
-          // a pale copy shifted up-left gives every silhouette a lit edge
-          svgEl("use", { href: "#" + layer.id, x: String(i * layer.spec.tile - 2.5), y: "-2" }, layer.rim);
-          svgEl("use", { href: "#" + layer.id, x: String(i * layer.spec.tile) }, layer.body);
-        }
-      }
-      layer.svg.setAttribute("viewBox", "0 0 " + layer.spec.tile * copies + " 1000");
-      layer.svg.setAttribute("width", String(Math.ceil(tilePx * copies)));
-      layer.svg.setAttribute("height", String(Math.ceil(1000 * s)));
+      layer.wrap.style.setProperty("width", w + tilePx + 2 + "px");
+      layer.wrap.style.setProperty("height", Math.ceil(1000 * s) + "px");
+      layer.wrap.style.setProperty("background-size", tilePx + "px 100%");
+      layer.x = null;
     });
   }
 
@@ -382,14 +376,31 @@
     make("div", "fx-light", bg); // the firefly's light falls on the far and middle layers
     bgCanvas = make("canvas", "bg__particles", bg);
     buildForestLayer(LAYERS[2], bg);
-    make("div", "bg__vignette", bg);
     document.body.insertBefore(bg, document.body.firstChild);
     sizeLayers();
 
     // The cloud texture is made after the first paint, then all bands share it
+    // The texture takes a few hundred ms to compute, so it is kept for the
+    // whole visit (sessionStorage): the next pages only read it.
     var paintClouds = function () {
-      var url = cloudTexture(narrow ? 256 : 512, narrow ? 112 : 200, 9);
-      if (!url) return;
+      var w = narrow ? 256 : 512;
+      var h = narrow ? 112 : 200;
+      var key = "ou.clouds.2." + w;
+      var url = null;
+      try {
+        url = window.sessionStorage.getItem(key);
+      } catch (e) {
+        url = null; // storage blocked: just compute it
+      }
+      if (!url) {
+        url = cloudTexture(w, h, 9);
+        if (!url) return;
+        try {
+          window.sessionStorage.setItem(key, url);
+        } catch (e) {
+          /* full or blocked: fine, it is only a cache */
+        }
+      }
       var value = 'url("' + url + '")';
       [cloudsFar, cloudsNear, bg.querySelector(".bg__fog")].forEach(function (band) {
         band.style.setProperty("background-image", value);
@@ -421,8 +432,11 @@
       }
       var shift = layer.pos + cam.nudge * depth * 2.2 - cam.px * depth * 0.5;
       var wrapW = layer.tilePx || 1;
-      var x = -(((shift % wrapW) + wrapW) % wrapW);
-      layer.wrap.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+      var x = Math.round(-(((shift % wrapW) + wrapW) % wrapW) * 2) / 2;
+      if (x !== layer.x) {
+        layer.x = x; // only touch the style when the layer really moves
+        layer.wrap.style.transform = "translate3d(" + x + "px,0,0)";
+      }
     }
     return moving;
   }
@@ -497,7 +511,7 @@
   }
 
   Field.prototype.resize = function () {
-    var dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1 : 1.5);
+    var dpr = 1; // soft dots: full resolution would only cost fill rate
     this.w = this.canvas.clientWidth;
     this.h = this.canvas.clientHeight;
     this.canvas.width = Math.max(1, Math.round(this.w * dpr));
@@ -557,10 +571,15 @@
   var running = false;
   var stillUntil = 0;
 
+  var lastDraw = 0;
   function loop(now) {
     if (!running) return;
     var moving = placeLayers(now);
-    if (field) field.draw(now);
+    // the dust is slow: 30 redraws a second are enough; nothing behind an open card
+    if (field && now - lastDraw > 30 && !root.classList.contains("viewer-open")) {
+      lastDraw = now;
+      field.draw(now);
+    }
     if (coin) coin.step(now);
     if (document.hidden || (reduced && !moving && now > stillUntil)) {
       running = false;
