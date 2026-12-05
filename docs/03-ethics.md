@@ -143,7 +143,7 @@ Rules that keep the register short:
 
 ## 8. Privacy statement (English text; kk/ru versions are `privacy.text` in `i18n/kk.json`, `ru.json`)
 
-> **Privacy.** This site shows only what I chose to share: my studies, projects, hobbies and plans. My grades, phone number and address are not here on purpose. The site itself sets no cookies and uses no analytics or trackers. Your browser stores two small settings, the language and whether sound is on, plus a couple of technical values while the tab is open (which side the next page slides in from, a cached cloud picture); none of it leaves your device. The contact form does not send anything by itself; it opens your own mail app with a draft that you decide whether to send.
+> **Privacy.** This site shows only what I chose to share: my studies, projects, hobbies and plans. My grades, phone number and address are not here on purpose. The site itself sets no cookies and uses no analytics or trackers; only the free host (InfinityFree) adds one technical cookie of its own (`__test`, against bots; found on the deployed site in T-12). Your browser stores two small settings, the language and whether sound is on, plus a couple of technical values while the tab is open (which side the next page slides in from, a cached cloud picture); none of it leaves your device. The contact form does not send anything by itself; it opens your own mail app with a draft that you decide whether to send.
 
 ## 9. Open items for the student
 
