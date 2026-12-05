@@ -12,8 +12,10 @@ ErrorDocument 404 /404.html
 # No directory listings
 Options -Indexes
 
-# Development files are not part of the site even if uploaded by mistake
-RedirectMatch 404 ^/(docs|tools|\.git|\.tmp)(/|$)
+# Development and instruction files are not part of the site even if uploaded
+# by mistake (agentic review, finding 2)
+RedirectMatch 404 ^/(docs|tools|\.git|\.tmp|\.claude)(/|$)
+RedirectMatch 404 ^/(CLAUDE|AGENTS|README)\.md$
 
 # HTTP -> HTTPS (NFR-05, BL-22). The host terminates TLS in front of Apache,
 # so both the HTTPS flag and the forwarded protocol are checked to avoid loops.
@@ -29,4 +31,8 @@ RedirectMatch 404 ^/(docs|tools|\.git|\.tmp)(/|$)
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set X-Frame-Options "DENY"
+  # HSTS: one day, no includeSubDomains/preload (agentic review, finding 5).
+  # TLS is run by the free host, and freedev.app is not our domain. Browsers
+  # ignore this header on plain HTTP (RFC 6797 8.1), so no condition is needed.
+  Header set Strict-Transport-Security "max-age=86400"
 </IfModule>

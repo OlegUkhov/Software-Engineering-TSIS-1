@@ -251,7 +251,7 @@
   "form.ok": "A draft should now open in your mail app. If nothing happened, write to oleguh123@gmail.com.",
   "form.subject": "Message from the website, from {name}",
   "privacy.h": "Privacy",
-  "privacy.text": "Only what I chose to share is here. No grades, phone number or address, on purpose. No cookies, analytics or trackers: your browser keeps just the language and sound settings, and they never leave your device. The form sends nothing by itself.",
+  "privacy.text": "Only what I chose to share is here. No grades, phone number or address, on purpose. The site sets no cookies and has no analytics or trackers. Your browser keeps the language and sound settings, plus a couple of technical values while the tab is open; none of it leaves your device. The form sends nothing by itself.",
 
   "nf.h1": "No such page",
   "nf.text": "Maybe it wandered into the forest after the fireflies. Everything else is still here.",

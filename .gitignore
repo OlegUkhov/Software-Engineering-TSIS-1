@@ -19,8 +19,9 @@ node_modules/
 __pycache__/
 *.log
 
-# Claude Code local settings
+# Claude Code local settings and worktrees
 .claude/settings.local.json
+.claude/worktrees/
 
 # Build outputs for the submission package (built from docs/)
 dist/

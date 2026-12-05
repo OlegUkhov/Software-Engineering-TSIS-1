@@ -5,7 +5,7 @@ Personal site of Oleg Ukhov, a third-year Information Systems student at KBTU. B
 - **Languages:** Қазақша · Русский · English (switch on every page, choice remembered)
 - **Stack:** semantic HTML, one CSS file, vanilla JavaScript. No frameworks, no build step, no runtime dependencies.
 - **Hosting:** InfinityFree free subdomain over HTTPS (see `docs/09-launch.md` after deployment)
-- **Status:** iteration 1 prototype (checkpoint #03)
+- **Status:** iteration 2 (frame navigation), agentic review done; tests (phase 4) and deployment (phase 6) pending
 
 ## Run locally
 
