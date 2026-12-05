@@ -2285,16 +2285,38 @@ html.i18n-pending .frame-hud {
   border-color: var(--c-line-2);
 }
 
-.flip__card.is-flipped .flip__back::after {
+/* A pinned card (clicked, not only hovered) shows a small light in its top
+   right corner. It lives on the card, not on the turning face: the face's
+   ::after is its rainbow rim (styles 21), and the two used to mix into a
+   skewed ring. */
+.flip__card.is-flipped::before {
   content: "";
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 6px;
-  height: 6px;
+  top: 7px;
+  right: 7px;
+  z-index: 4;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--c-glow);
-  box-shadow: 0 0 8px var(--c-blue);
+  box-shadow: 0 0 0 2px rgba(128, 207, 255, 0.28), 0 0 10px 1px var(--c-blue);
+  pointer-events: none;
+}
+
+/* room for the light, so the text on the back never runs under it */
+.flip__face.flip__back {
+  padding-right: 20px;
+}
+
+.fx .flip__card.is-flipped::before {
+  animation: pin-in 0.45s 0.25s var(--ease-out) both;
+}
+
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
 }
 
 .subj-group--1 {
