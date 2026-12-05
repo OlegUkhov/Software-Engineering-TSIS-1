@@ -1,0 +1,50 @@
+@startuml use-case
+' Use-case diagram of the personal website (PlantUML)
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Visitor" as V
+actor "Course teacher" as T
+actor "Internship reviewer" as R
+actor "Classmate" as CM
+actor "Author (student)" as S
+actor "InfinityFree host" as Host <<system>>
+
+T --|> V
+R --|> V
+CM --|> V
+
+rectangle "Personal website" {
+  usecase "Browse pages\n(FR-01, FR-02)" as UC1
+  usecase "Switch language kk/ru/en\n(FR-03, FR-04)" as UC2
+  usecase "Read education & subjects\n(FR-06)" as UC3
+  usecase "Inspect projects\n(FR-07)" as UC4
+  usecase "Explore hobbies & achievements\n(FR-08)" as UC5
+  usecase "Contact the author\n(FR-10)" as UC6
+  usecase "Validate form input" as UC6a
+  usecase "Open mail draft" as UC6b
+  usecase "Toggle interface sound\n(FR-11)" as UC7
+  usecase "Get 404 page\n(FR-13)" as UC8
+  usecase "Edit content in i18n JSON" as UC9
+  usecase "Proofread translations" as UC10
+  usecase "Deploy release via FTP / File Manager" as UC11
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC4
+V --> UC5
+V --> UC6
+V --> UC7
+V --> UC8
+UC6 ..> UC6a : <<include>>
+UC6 ..> UC6b : <<include>>
+UC1 <.. UC8 : <<extend>>
+
+S --> UC9
+S --> UC10
+S --> UC11
+UC11 --> Host
+@enduml

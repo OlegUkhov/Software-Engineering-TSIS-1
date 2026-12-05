@@ -1,0 +1,23 @@
+%% Sequence: visitor submits the contact form (FR-10, AC-10..AC-12)
+sequenceDiagram
+    autonumber
+    actor V as Visitor
+    participant F as ContactForm (js/main.js)
+    participant I as I18n
+    participant D as DOM
+    participant MC as Visitor's mail app
+
+    V->>F: submit (button or Enter)
+    F->>F: preventDefault()
+    F->>F: validate(name, email, message)
+    alt one or more fields invalid
+        F->>I: t("form.error.required" / "form.error.email" / "form.error.length")
+        I-->>F: message in current language
+        F->>D: error text via textContent, aria-invalid="true", aria-describedby
+        F->>D: focus first invalid field (announced by aria-live)
+    else all fields valid
+        F->>F: build mailto: URL with encodeURIComponent(subject, body)
+        F->>MC: location.href = mailto URL
+        F->>D: status: "Your mail app should open. If not, write to the address above."
+    end
+    Note over F: No data is stored or sent to any server (NFR-04)

@@ -1,0 +1,25 @@
+%% Sitemap of the personal website (Mermaid flowchart)
+flowchart TD
+    H["index.html<br/>01 Home"]
+    E["education.html<br/>02 Education"]
+    P["projects.html<br/>03 Projects"]
+    A["activities.html<br/>04 Activities"]
+    C["plans-contact.html<br/>05 Plans & Contact"]
+    N["404.html<br/>Not found"]
+    X(["External: GitHub, legitimate pages about works"])
+    M(["mailto: draft in the visitor's mail app"])
+
+    H --> E & P & A & C
+    E -. "next" .-> P
+    P -. "next" .-> A
+    A -. "next" .-> C
+    N --> H
+    P --> X
+    A --> X
+    C --> X
+    C --> M
+
+    subgraph Shared["Shared on every page"]
+      HDR["Header: monogram · nav · language selector · sound toggle · menu button"]
+      FTR["Footer: nav · privacy link · credits"]
+    end

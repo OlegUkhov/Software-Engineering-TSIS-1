@@ -1,0 +1,70 @@
+%% Class diagram of the vanilla JS modules (Mermaid)
+classDiagram
+    direction LR
+    class Prefs {
+        -prefix : string
+        +get(key, fallback) string
+        +set(key, value) void
+    }
+    class I18n {
+        +supported : string[]
+        +lang : string
+        -cache : Map
+        +init() Promise
+        +detectInitial() string
+        +setLang(code) Promise
+        +t(key) string
+        -load(code) Promise~object~
+        -apply(root) void
+        -applyMeta() void
+    }
+    class Sound {
+        +enabled : boolean
+        +volume : number
+        -ctx : AudioContext
+        +unlock() void
+        +play(name) void
+        +toggle() void
+        -tone(type, freq, duration, gain) void
+        -noise(duration, filterFreq) void
+    }
+    class Effects {
+        +reducedMotion : boolean
+        +init() void
+        -parallax() void
+        -cursorLight() void
+        -tilt(card) void
+        -reveal() void
+        -ripple(event) void
+        +shimmer() void
+    }
+    class Art {
+        +renderAll(root) void
+        -render(el) void
+    }
+    class Nav {
+        +init() void
+        +open() void
+        +close() void
+        -trapFocus(event) void
+    }
+    class ContactForm {
+        +init(form) void
+        +validate() FieldError[]
+        +submit(event) void
+        -showErrors(errors) void
+        -buildMailto() string
+    }
+    class FieldError {
+        +field : string
+        +key : string
+    }
+
+    I18n --> Prefs : stores lang
+    Sound --> Prefs : stores mute
+    ContactForm --> I18n : t(key)
+    ContactForm ..> FieldError : creates
+    Nav ..> Sound : play pop
+    Effects ..> Sound : play tick, blip
+    I18n ..> Effects : langchange event
+    Art ..> Effects : cards get tilt

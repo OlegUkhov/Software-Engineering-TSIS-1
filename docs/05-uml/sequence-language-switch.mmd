@@ -1,0 +1,37 @@
+%% Sequence: visitor switches language (FR-03, FR-04, AC-01, AC-02)
+sequenceDiagram
+    autonumber
+    actor V as Visitor
+    participant LS as Language selector (header)
+    participant I as I18n (js/i18n.js)
+    participant Pr as Prefs (localStorage wrapper)
+    participant Srv as Host (static files)
+    participant D as DOM
+    participant So as Sound (js/sound.js)
+    participant Ef as Effects (js/effects.js)
+
+    V->>LS: click "Қаз"
+    LS->>I: setLang("kk")
+    alt dictionary not cached
+        I->>Srv: fetch /i18n/kk.json
+        Srv-->>I: 200 JSON (UTF-8)
+    else cached in memory
+        I->>I: use cached dictionary
+    end
+    I->>D: [data-i18n] -> textContent
+    I->>D: [data-i18n-attr] -> alt, aria-label, placeholder, content
+    I->>D: document.title, meta description, html lang="kk"
+    I->>LS: aria-pressed on "Қаз"
+    I->>Pr: set("lang", "kk")
+    I-)D: dispatch "langchange" event
+    D-)So: play("whoosh") if sound is on
+    D-)Ef: palette shimmer (skipped under reduced motion)
+    D-)D: contact form re-renders visible errors in kk
+
+    opt fetch fails (offline / host error)
+        Srv--xI: network error
+        I->>D: keep current language, show short notice in current language
+        I->>I: console.warn, no exception escapes
+    end
+
+    Note over V,D: Next page load: boot.js reads Prefs "lang" = "kk" and I18n applies kk before revealing text (AC-02)

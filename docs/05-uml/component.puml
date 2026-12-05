@@ -1,0 +1,56 @@
+@startuml component
+' Component diagram: static site in the browser and on the host (PlantUML)
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+node "Developer machine" as Dev {
+  [Git repository\n(GitHub)] as Repo
+  [FTP client /\nFile Manager upload] as Upload
+}
+
+node "InfinityFree (Apache, free plan)" as Host {
+  artifact ".htaccess\n(ErrorDocument 404,\nHTTPS redirect, UTF-8)" as HT
+  folder "Static files" {
+    artifact "*.html (5 pages + 404)" as Pages
+    artifact "css/styles.css" as CSS
+    artifact "js/*.js" as JSF
+    artifact "i18n/kk.json\ni18n/ru.json\ni18n/en.json" as Dict
+    artifact "assets/fonts, assets/img" as Assets
+  }
+}
+
+node "Visitor's browser" as B {
+  component "Page DOM" as DOM
+  component "boot.js\n(early language + motion flags)" as Boot
+  component "I18n\n(i18n.js)" as I18n
+  component "Prefs\n(localStorage wrapper)" as Prefs
+  component "Nav + ContactForm\n(main.js)" as Main
+  component "Effects\n(effects.js)" as FX
+  component "Art\n(art.js, generated artwork)" as Art
+  component "Sound\n(sound.js)" as Snd
+  database "localStorage\nou.lang, ou.sound" as LS
+  interface "Web Audio API" as WA
+  interface "fetch()" as Fetch
+}
+
+Repo --> Upload
+Upload --> Host : FTP / HTTPS upload
+Pages --> DOM : HTTPS GET
+CSS --> DOM
+Assets --> DOM
+JSF --> Boot
+Boot --> Prefs
+I18n --> Fetch
+Fetch --> Dict : same-origin GET
+I18n --> DOM : apply text, attributes, meta
+I18n --> Prefs
+Prefs --> LS
+Main --> I18n : t(key) for messages
+Main --> DOM
+FX --> DOM
+Art --> DOM : SVG / canvas artwork
+Snd --> WA
+Snd --> Prefs
+Main ..> Snd : play(name)
+I18n ..> Snd : "langchange" event
+@enduml

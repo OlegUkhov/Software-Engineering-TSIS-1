@@ -1,0 +1,490 @@
+# 04 · Software design
+
+Version: 1.0 (for checkpoint #02) · Date: 2026-12-05
+Inputs: `01-requirements.md` (FR/NFR/AC IDs), `03-ethics.md` (privacy and asset rules), `CLAUDE.md` §5–§7 (stack, visual concept).
+Diagram sources: `docs/05-uml/` (Mermaid `.mmd`, PlantUML `.puml`). The Mermaid diagrams are also embedded below so GitHub renders them.
+
+---
+
+## 1. Glossary of key terms (kk / ru / en)
+
+Used by all three dictionaries so the translations do not drift. Kazakh column: **to be proofread by the student** before release (risk BG-2).
+
+| Concept | kk | ru | en |
+|---|---|---|---|
+| Home | Басты бет | Главная | Home |
+| Education | Білім | Образование | Education |
+| Projects | Жобалар | Проекты | Projects |
+| Activities (hobbies + extracurricular) | Қызығушылықтар | Увлечения | Activities |
+| Plans & Contact | Жоспарлар мен байланыс | Планы и контакты | Plans & Contact |
+| Major (programme) | Мамандық | Направление | Major |
+| Information Systems | Ақпараттық жүйелер | Информационные системы | Information Systems |
+| Year of study | курс (3-курс) | курс (3 курс) | year (3rd year) |
+| Subject | Пән | Дисциплина | Subject |
+| Semester | Семестр | Семестр | Semester |
+| School | Мектеп | Школа | School |
+| Achievement | Жетістік | Достижение | Achievement |
+| In progress / Done | Әзірленуде / Аяқталды | В работе / Готово | In progress / Done |
+| Contact | Байланыс | Контакты | Contact |
+| Privacy | Құпиялылық | Конфиденциальность | Privacy |
+| Language | Тіл | Язык | Language |
+| Sound on / off | Дыбысты қосу / өшіру | Включить / выключить звук | Sound on / off |
+| Send | Жіберу | Отправить | Send |
+| Required field | Міндетті өріс | Обязательное поле | Required field |
+| AI-stylised portrait | ЖИ арқылы стильдендірілген портрет | Портрет, стилизованный ИИ | AI-stylised portrait |
+| Language selector labels | Қаз · Рус · Eng | Қаз · Рус · Eng | Қаз · Рус · Eng |
+
+Rule: titles of albums, games, films and books stay in their original form (or the commonly used Russian title in ru), never translated word for word.
+
+## 2. Sitemap
+
+Source: [`05-uml/sitemap.mmd`](05-uml/sitemap.mmd)
+
+```mermaid
+flowchart TD
+    H["index.html<br/>01 Home"]
+    E["education.html<br/>02 Education"]
+    P["projects.html<br/>03 Projects"]
+    A["activities.html<br/>04 Activities"]
+    C["plans-contact.html<br/>05 Plans & Contact"]
+    N["404.html<br/>Not found"]
+    X(["External: GitHub, legitimate pages about works"])
+    M(["mailto: draft in the visitor's mail app"])
+
+    H --> E & P & A & C
+    E -. "next" .-> P
+    P -. "next" .-> A
+    A -. "next" .-> C
+    N --> H
+    P --> X
+    A --> X
+    C --> X
+    C --> M
+```
+
+Depth is one level: every page is one click from Home and one click from any other page through the header (NFR-03). Each inner page ends with a "next section" link, so the site can also be read in order like a short story: school → university → what I build → what I love → where I go next.
+
+| Page | Sections (editorial numbering) | Requirements |
+|---|---|---|
+| `index.html` | Hero (name, one line, portrait, language selector) · 01–04 section previews · short "now" strip (current semester, Go pet project) | FR-05 |
+| `education.html` | 01 KBTU · 02 School timeline · 03 Subjects in five groups · 04 Project experience · 05 Languages | FR-06 |
+| `projects.html` | 01 In progress (Go calendar) · 02 Done (bot, OOP solo, Django + Angular, Obsidian plugins) · 03 For fun (Cakewalk sketches) | FR-07 |
+| `activities.html` | 01 Obsidian journal + plugins · 02 Music (guitar, albums, favourites) · 03 Games · 04 Screen and books · 05 Cooking · 06 System administration · 07 Achievements · 08 Next hobbies | FR-08 |
+| `plans-contact.html` | 01 Study plans · 02 Career (serious goal + the joke) · 03 Small personal goals · 04 Contact (links + form) · 05 Privacy statement | FR-09, FR-10 |
+| `404.html` | Message, link home, header and language selector | FR-13 |
+
+## 3. Wireframes (low fidelity)
+
+Legend: `[ ]` button/link, `( )` image/art, `···` text, `▒` effect layer. Sizes are indicative.
+
+### 3.1 Home, desktop (1440 px)
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ (OU)  Home  Education  Projects  Activities  Plans & Contact   [Қаз|Рус|Eng] [♪]│  ← sticky header, blur on scroll
+├──────────────────────────────────────────────────────────────────────────────┤
+│ ▒▒ parallax forest layers + fireflies + cursor light ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ │
+│                                                                              │
+│   OLEG UKHOV                                         ┌──────────────┐        │
+│   ··· one line: IS student at KBTU, 3rd year,        │  (portrait)  │        │
+│   ··· building things in Go, playing guitar          │  glow edge,  │        │
+│                                                      │  dark fade   │        │
+│   Read in: [Қазақша] [Русский] [English]             └──────────────┘        │
+│                                                      AI-stylised portrait    │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ 01 Education ─────────────┐  02 Projects ──────────────────────────┐         │
+│ ··· KBTU, IS, school path │  ··· Go calendar in progress, bot,     │         │
+│ [→]                       │  ··· plugins            [→]            │         │
+│                           │  (taller card, tilt)                   │         │
+│ 03 Activities ─────────────────────────┐  04 Plans & Contact ──────┐        │
+│ ··· guitar, ~100 albums, games         │  ··· DevSecOps, contact   │        │
+│ [→]  (art strip)                       │  [→]                      │        │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Now: Software Engineering · Go · pet project in Go + Docker                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ footer: nav · Privacy · Credits · © 2026 Oleg Ukhov                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+Cards have different widths and heights on purpose (no three identical columns, `CLAUDE.md` §6.5).
+
+### 3.2 Home, mobile (360 px)
+
+```
+┌──────────────────────────┐
+│ (OU)          [♪] [☰]    │ ← menu button opens overlay
+├──────────────────────────┤
+│ ▒ soft gradient + drift ▒│ ← no heavy blur/parallax on mobile
+│ ( portrait, 60% width )  │
+│ OLEG UKHOV               │
+│ ··· one line intro       │
+│ [Қаз] [Рус] [Eng]        │ ← selector visible in the first screen
+├──────────────────────────┤
+│ 01 Education         [→] │
+│ ··· short                │
+├──────────────────────────┤
+│ 02 Projects          [→] │
+├──────────────────────────┤
+│ 03 Activities        [→] │
+├──────────────────────────┤
+│ 04 Plans & Contact   [→] │
+├──────────────────────────┤
+│ footer (stacked)         │
+└──────────────────────────┘
+
+Menu open:
+┌──────────────────────────┐
+│ (OU)              [✕]    │
+│ ░ dimmed page behind ░░░ │
+│  Home                    │
+│  Education               │
+│  Projects                │
+│  Activities              │
+│  Plans & Contact         │
+│  [Қаз] [Рус] [Eng]       │
+│  [♪ Sound off]           │
+└──────────────────────────┘
+```
+
+### 3.3 Education, desktop
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ header                                                                       │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ 02 / EDUCATION   (big heading, word-by-word reveal)                          │
+│ 01 KBTU ── Information Systems · 3rd year · since 2024                        │
+│ 02 School path (vertical timeline, glowing line grows on scroll)             │
+│    ● 1–3  School-lyceum No. 40, Shymkent                                      │
+│    ● 4–5  School No. 12                                                       │
+│    ● 6–8  Private school "Arofat"                                             │
+│    ● 9–11 Back to school No. 12                                               │
+│ 03 Subjects                                                                  │
+│   ┌ Programming basics ───────┐ ┌ Languages & web ──┐ ┌ Infrastructure ─────┐ │
+│   │ PP1 · PP2 · ADS · OOP · DB │ │ Go · Web Dev      │ │ ICT · Arch · Net ·  │ │
+│   │ ··· one line each         │ │ (Django+Angular)  │ │ Cybersecurity       │ │
+│   └───────────────────────────┘ └───────────────────┘ └─────────────────────┘ │
+│   ┌ Mathematics ──────────────────────┐ ┌ This semester ───────────────────┐   │
+│   │ Statistics · Calc 1–2 · LinAlg ·  │ │ SE · Basics of IS · Business for │   │
+│   │ Discrete structures               │ │ IS                               │   │
+│   └───────────────────────────────────┘ └──────────────────────────────────┘   │
+│ 04 Project experience: OOP solo · Django+Angular team                         │
+│ 05 Languages: Русский (native) · Қазақша (A2) · English (B1+)                 │
+│                                         [next: 03 Projects →]                │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ footer                                                                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+Mobile: same order in one column; subject groups become collapsible `<details>` blocks (work without JS); timeline line on the left edge.
+
+### 3.4 Projects and Activities, desktop (card grid)
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 03 / PROJECTS                                                                │
+│ ┌──────────── IN PROGRESS (wide card) ─────────────────────────────────────┐ │
+│ │ Personal calendar in Go     Go · Docker      status: in progress        │ │
+│ │ ··· what it does / why                                                   │ │
+│ └──────────────────────────────────────────────────────────────────────────┘ │
+│ ┌ Telegram bot ───────┐ ┌ OOP project (solo) ──────────┐ ┌ Django+Angular ┐  │
+│ │ ··· local → Railway │ │ ··· done alone, max result   │ │ ··· team       │  │
+│ │ no public link      │ │                              │ │                │  │
+│ └─────────────────────┘ └──────────────────────────────┘ └────────────────┘  │
+│ ┌ Obsidian plugins ─────────────┐ ┌ Cakewalk sketches (for fun) ┐            │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+04 / ACTIVITIES — album shelf:
+ ( art KSG: smoke/green ) ( art: aeroplane ) ( art: RAM ) ( art: Currents ) …
+   title · artist · 10/10          each card = generated artwork + link
+```
+
+### 3.5 Plans & Contact, mobile
+
+```
+┌──────────────────────────┐
+│ 05 / PLANS & CONTACT     │
+│ 01 Study ···             │
+│ 02 Career ··· (joke, then│
+│    the serious goal)     │
+│ 03 Small goals: bonsai,  │
+│    synthesizer, LinkedIn │
+│ 04 Contact               │
+│  [✉ email] [GitHub]      │
+│  Name     [__________]   │
+│  Email    [__________]   │
+│  ! error text (aria-live)│
+│  Message  [__________]   │
+│  [ Send ]                │
+│ 05 Privacy ···           │
+└──────────────────────────┘
+```
+
+## 4. Architecture
+
+A static multi-page site. There is no server code: the host only serves files.
+
+| Layer | Files | Responsibility |
+|---|---|---|
+| Structure | `index.html`, `education.html`, `projects.html`, `activities.html`, `plans-contact.html`, `404.html` | Semantic markup, landmarks, Russian fallback text, `data-i18n` keys |
+| Presentation | `css/styles.css` | Design tokens (custom properties), layout, components, effect styles, reduced-motion overrides |
+| Content | `i18n/kk.json`, `i18n/ru.json`, `i18n/en.json` | All localized text, alt texts, metadata, form messages; identical key sets |
+| Behaviour | `js/boot.js`, `js/i18n.js`, `js/sound.js`, `js/effects.js`, `js/art.js`, `js/main.js` | See section 5 |
+| Assets | `assets/fonts/`, `assets/img/` | Self-hosted OFL fonts with licence files, portrait, favicon |
+| Host config | `.htaccess` | `ErrorDocument 404 /404.html`, UTF-8 charset, HTTP → HTTPS redirect if allowed |
+
+### 4.1 Component diagram
+
+Source: [`05-uml/component.puml`](05-uml/component.puml) (PlantUML). Summary of the same structure in Mermaid for GitHub rendering:
+
+```mermaid
+flowchart LR
+  subgraph Dev["Developer machine"]
+    Repo["Git repo (GitHub)"] --> Up["FTP / File Manager upload"]
+  end
+  subgraph Host["InfinityFree (Apache)"]
+    HT[".htaccess"]
+    Pages["*.html"]
+    CSS["css/styles.css"]
+    JSF["js/*.js"]
+    Dict["i18n/*.json"]
+    Assets["assets/"]
+  end
+  subgraph Browser["Visitor's browser"]
+    DOM["Page DOM"]
+    Boot["boot.js"]
+    I18n["I18n"]
+    Prefs["Prefs"]
+    LS[("localStorage<br/>ou.lang, ou.sound")]
+    Main["Nav + ContactForm"]
+    FX["Effects"]
+    Art["Art"]
+    Snd["Sound"]
+    WA{{"Web Audio API"}}
+  end
+  Up --> Host
+  Pages --> DOM
+  CSS --> DOM
+  Assets --> DOM
+  JSF --> Boot
+  Boot --> Prefs
+  I18n -- "fetch same-origin" --> Dict
+  I18n --> DOM
+  I18n --> Prefs --> LS
+  Main --> I18n
+  Main --> DOM
+  FX --> DOM
+  Art --> DOM
+  Snd --> WA
+  Snd --> Prefs
+```
+
+### 4.2 JavaScript modules (class diagram)
+
+Source: [`05-uml/class-js-modules.mmd`](05-uml/class-js-modules.mmd)
+
+```mermaid
+classDiagram
+    direction LR
+    class Prefs {
+        +get(key, fallback) string
+        +set(key, value) void
+    }
+    class I18n {
+        +supported
+        +lang
+        +init() Promise
+        +setLang(code) Promise
+        +t(key) string
+        -load(code) Promise
+        -apply(root) void
+        -applyMeta() void
+    }
+    class Sound {
+        +enabled
+        +unlock() void
+        +play(name) void
+        +toggle() void
+    }
+    class Effects {
+        +reducedMotion
+        +init() void
+        +shimmer() void
+    }
+    class Art {
+        +renderAll(root) void
+    }
+    class Nav {
+        +init() void
+        +open() void
+        +close() void
+    }
+    class ContactForm {
+        +init(form) void
+        +validate() FieldError[]
+        +submit(event) void
+    }
+    class FieldError {
+        +field
+        +key
+    }
+    I18n --> Prefs
+    Sound --> Prefs
+    ContactForm --> I18n
+    ContactForm ..> FieldError
+    Nav ..> Sound
+    Effects ..> Sound
+    I18n ..> Effects
+```
+
+| Module | File | Responsibility | Requirements |
+|---|---|---|---|
+| boot | `js/boot.js` (loaded in `<head>`, tiny, synchronous) | Reads `ou.lang`; if it is not `ru`, adds `i18n-pending` to `<html>` so the Russian fallback does not flash before the stored language is applied (fail-safe timeout 1.5 s); sets `reduced-motion` / `no-js` → `js` classes | FR-04, NFR-02 |
+| Prefs | `js/i18n.js` (shared helper) | `localStorage` wrapper with `try/catch` (private mode, disabled storage), key prefix `ou.` | FR-04, FR-11 |
+| I18n | `js/i18n.js` | Detect initial language (`?lang=` → stored → browser → `ru`), fetch and cache dictionaries, apply text/attributes/meta, update selector state, fire `langchange` | FR-03, FR-04 |
+| Sound | `js/sound.js` | Web Audio synth: create `AudioContext` on first gesture, five named sounds, mute toggle | FR-11 |
+| Effects | `js/effects.js` | Parallax, cursor light, tilt, reveal, ripple, shimmer; one `requestAnimationFrame` loop; off under reduced motion | FR-12, NFR-06 |
+| Art | `js/art.js` | Draws original SVG artwork for album/game/film cards from `data-art` parameters (palette, motif) | FR-08, AC-21 |
+| Nav, ContactForm | `js/main.js` | Mobile menu (Esc, focus return, `aria-expanded`), form validation and `mailto:` | FR-02, FR-10 |
+
+Scripts are classic `defer` scripts sharing one namespace (`window.OU`), loaded in order `i18n → sound → effects → art → main`. No inline scripts, which lets the Content-Security-Policy forbid them.
+
+### 4.3 Sequence: language switch
+
+Source: [`05-uml/sequence-language-switch.mmd`](05-uml/sequence-language-switch.mmd)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor V as Visitor
+    participant LS as Language selector
+    participant I as I18n
+    participant Pr as Prefs
+    participant Srv as Host
+    participant D as DOM
+
+    V->>LS: click "Қаз"
+    LS->>I: setLang("kk")
+    alt not cached
+        I->>Srv: fetch /i18n/kk.json
+        Srv-->>I: 200 JSON
+    else cached
+        I->>I: use cache
+    end
+    I->>D: text, attributes, title, meta, html lang
+    I->>Pr: set("lang","kk")
+    I-)D: dispatch "langchange"
+    opt fetch fails
+        Srv--xI: error
+        I->>D: keep language, short notice
+    end
+```
+
+A second sequence diagram covers the contact form: [`05-uml/sequence-contact-form.mmd`](05-uml/sequence-contact-form.mmd). The use-case diagram is in [`05-uml/use-case.puml`](05-uml/use-case.puml).
+
+## 5. Language switching mechanism
+
+1. **Markup.** Text nodes carry `data-i18n="key"`; attributes carry `data-i18n-attr="alt:key; aria-label:key2"`. `<title>` has `data-i18n`, `<meta name="description">` uses `data-i18n-attr="content:…"`. The HTML ships with Russian text inside these elements, so the page is complete without JavaScript (FR-04, NFR-08).
+2. **Keys.** Dot notation by page and section: `nav.home`, `meta.education.title`, `edu.timeline.school40`, `form.error.email`. The three JSON files must have identical key sets; a small script compares them (NFR-07).
+3. **Initial language.** `?lang=kk|ru|en` in the URL (useful for testing and sharing a link) → stored `ou.lang` → `navigator.languages` match → `ru`.
+4. **Applying.** Text is set only with `textContent`, never `innerHTML` (decision D-6). Where a sentence needs a link or emphasis inside, the HTML keeps the element and each part has its own key.
+5. **After switching.** `<html lang>` is set (screen readers and hyphenation depend on it), the selector buttons get `aria-pressed`, the scroll position is untouched because nothing reloads, and a `langchange` event lets the form, sound and effects react.
+6. **Failure.** If a dictionary cannot be loaded, the current language stays, a one-line notice appears, and nothing throws (T-11).
+7. **Local testing.** `fetch()` does not work from `file://`, so the site is opened through `python -m http.server 8000`. Opened as a file, it still shows the Russian fallback.
+
+## 6. Data storage
+
+| Data | Where | Why |
+|---|---|---|
+| Page structure | HTML files | Static host, readable without JS |
+| All localized text | `i18n/*.json` | One source per language; content separated from presentation |
+| Artwork parameters | `data-art` attributes in HTML | Small, no extra requests |
+| Preferences | `localStorage` keys `ou.lang`, `ou.sound` | Survive reloads; no cookies; nothing leaves the device |
+| Contact messages | Not stored | `mailto:` hands the draft to the visitor's mail app |
+
+## 7. Visual design
+
+### 7.1 Tokens (initial values; tuned in phase 3 and checked for contrast)
+
+| Token | Value | Use |
+|---|---|---|
+| `--c-bg` | `#07090c` | Near-black base with a green-indigo undertone |
+| `--c-bg-2` | `#0d1418` | Raised surfaces |
+| `--c-ink` | `#e7efe9` | Body text (contrast with `--c-bg` well above 4.5:1) |
+| `--c-ink-muted` | `#9db0a8` | Secondary text; must stay ≥ 4.5:1 on `--c-bg-2` |
+| `--c-glow` | `#b8ff5a` | Single glowing accent (Ori-like light) |
+| `--c-gold` | `#ffcf6b` | Warm highlight, used sparingly |
+| `--c-iris-1…3` | `#5be0c8`, `#7a6cff`, `#ff6fd8` | Narrow iridescent range for KSG-style shimmer, never for text |
+| Type scale | `clamp()` fluid sizes, ratio ≈ 1.25 on mobile, 1.333 on desktop | Strong contrast between headings and body |
+| Spacing | 4 px base: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 72 · 112 | Generous whitespace |
+| Breakpoints | mobile-first, 768 px, 1200 px | NFR-01 |
+
+### 7.2 Fonts
+
+Two families, both SIL OFL, self-hosted, must contain the Kazakh letters ә ғ қ ң ө ұ ү һ і:
+- Display (headings): **Cormorant Garamond** (serif with character, works with glow). Fallback choice: **Literata**.
+- Text: **Onest** (neutral sans, made with Cyrillic in mind). Fallback choice: **IBM Plex Sans**.
+
+Phase 3 checks glyph coverage before the files are committed; if a font fails, the fallback choice is used and the change is recorded here.
+
+### 7.3 Effects per page (budget: max two heavy effects on screen)
+
+| Page | Heavy effect(s) | Light effects |
+|---|---|---|
+| Home | parallax forest + fireflies (canvas) | cursor light, glitch accent on the name only, card tilt |
+| Education | glowing timeline line grows on scroll | reveal by words, card tilt on subject groups |
+| Projects | smoke filter (`feTurbulence`) behind the "in progress" card | tilt, iridescent border on hover |
+| Activities | generated album/game artwork with shimmer | tilt, ripple |
+| Plans & Contact | none heavy (form must stay calm) | reveal, focus glow on fields |
+| All | — | blurred header on scroll, click ripple, dimmed overlay for the menu, palette shimmer on language change |
+
+Under `prefers-reduced-motion: reduce`: no parallax, tilt, reveal, glitch, smoke animation or fireflies; colour, light hover states and focus styles stay. On narrow screens: no full-screen `backdrop-filter`, canvas particles halved, parallax replaced by a static layered gradient.
+
+### 7.4 Sound map (Web Audio, synthesized)
+
+| Event | Sound | Recipe (initial) |
+|---|---|---|
+| Hover on card/link | tick | sine 1800 Hz, 40 ms, fast decay, very low gain |
+| Click / button | blip | triangle 660 → 990 Hz glide, 80 ms |
+| Language change | whoosh | filtered noise, band-pass sweep 400 → 2400 Hz, 300 ms |
+| Page navigation | swish | short noise burst, high-pass, 150 ms |
+| Menu close | pop | sine 220 Hz, 60 ms, pitch drop |
+
+Global gain 0.3, no sound before the first gesture, mute persisted (FR-11). `prefers-reduced-data` or a missing `AudioContext` switch sound off silently.
+
+### 7.5 Anti-template rules followed
+
+No purple-blue gradient hero, no three equal feature cards, no emoji icons, no stock photos, not a single default font, no marketing tone (`CLAUDE.md` §6.5). The reference sites (mihaileric.com, lexfridman.com, karpathy.ai) gave principles only: a compact identity statement, short navigation with grouped topics, chronological storytelling and plain project links. Their layout and wording are not reused.
+
+## 8. Hosting notes that shape the design
+
+- InfinityFree serves static files through Apache, so `.htaccess` provides the custom 404 page and the UTF-8 charset.
+- The free plan uses a browser check (a JavaScript challenge page) against bots. Real browsers pass it; command-line link checkers may receive the challenge page instead of the site. Automated link checks therefore run locally, and the deployed site is tested in real browsers (T-12). To be confirmed and recorded in `09-launch.md`.
+- Total size is kept small (NFR-06) because the free plan is slow on the first request.
+
+## 9. Design decisions and trade-offs
+
+| ID | Decision | Alternative considered | Benefit | Cost | Requirements |
+|---|---|---|---|---|---|
+| D-1 | i18n with JSON dictionaries and one HTML file per page | Separate `/kk/`, `/ru/`, `/en/` folders with copied HTML | One source of content per language; switching keeps the scroll position; translations cannot get out of sync structurally | Needs JavaScript; metadata is updated at runtime, so search engines index the Russian fallback first | FR-03, FR-04, NFR-07 |
+| D-2 | Vanilla CSS with custom properties | Bootstrap / Tailwind | Full control over an unusual visual concept; no unused framework code to remove later | More manual layout and component work | NFR-06, NFR-07 |
+| D-3 | Multi-page site (5 pages + 404) with repeated header markup | Single page with anchors | Real navigation to test, meaningful `<title>` per page, works without JS | Header and footer markup repeated in six files; any change must be made six times (mitigated by a check script in phase 4) | FR-01, FR-02, NFR-03 |
+| D-4 | Authentication left out of scope | Real login with access control | No cosmetic login (worth 0 points), smaller attack surface | No private areas, so every published item must be classified public | EX-1, NFR-04 |
+| D-5 | Six small classic scripts in one namespace instead of one `main.js` | Single `main.js`; ES modules | Each file has one job and can be explained separately at the defence; classic `defer` scripts work on any host without MIME issues | A few more requests (small files, cached) | NFR-07 |
+| D-6 | Dictionaries contain plain text only, applied with `textContent` | HTML inside translations applied with `innerHTML` | No HTML injection path, CSP can stay strict, translators cannot break markup | Sentences with inline links need several keys | NFR-05 |
+| D-7 | Works shown with original code-generated artwork | Official covers and posters | No copyright risk, consistent visual style, near-zero weight | Visitors do not see the real cover; each card links to a legitimate page instead | FR-08, CR-1 |
+
+## 10. Reused components and licences
+
+| Component | Origin | Licence | Notes |
+|---|---|---|---|
+| Cormorant Garamond (or Literata) | Google Fonts repository | SIL OFL 1.1 | Self-hosted, licence file shipped |
+| Onest (or IBM Plex Sans) | Google Fonts repository | SIL OFL 1.1 | Self-hosted, licence file shipped |
+| Portrait | Generated by the student with Google Gemini from own photo | Google generative AI terms | See `03-ethics.md` A-01 |
+| Everything else (HTML, CSS, JS, SVG icons, artwork, sounds) | Written for this project | MIT | No third-party libraries or icon packs |
+
+Development tools (not shipped with the site): Mermaid CLI and PlantUML for diagrams, `html-validate` for markup checks.
+
+## 11. Change log
+
+| Date | Version | Change | Reason |
+|---|---|---|---|
+| 2026-12-05 | 1.0 | First design for checkpoint #02 | Phase 2 |
