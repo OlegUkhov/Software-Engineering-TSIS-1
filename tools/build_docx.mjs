@@ -113,8 +113,12 @@ function table(t) {
 function codeBlock(text, lang) {
   if (lang === "mermaid") {
     const m = manifest[diagramKey(text)];
-    // the PNG has twice the pixels (deviceScaleFactor 2): placed at its CSS size it stays sharp
-    if (m) return image(join(diagramDir, m.file), "png", m.width, m.height, null);
+    // the PNG has twice the pixels of its CSS size (deviceScaleFactor 2): stretched to
+    // the text width (at most 8.5 in tall) it stays about 1:1 and readable
+    if (m) {
+      const s = Math.min(MAX_IMG_PX / m.width, 816 / m.height);
+      return image(join(diagramDir, m.file), "png", Math.round(m.width * s), Math.round(m.height * s), null);
+    }
     missingDiagrams++;
   }
   return text.split("\n").map((line, i, all) => new Paragraph({
