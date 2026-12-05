@@ -1,0 +1,32 @@
+# Apache settings for the InfinityFree free plan (static files only).
+
+# UTF-8 for every text response (Kazakh letters, T-13)
+AddDefaultCharset UTF-8
+AddType application/json .json
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+
+# Custom not-found page (FR-13, AC-19)
+ErrorDocument 404 /404.html
+
+# No directory listings
+Options -Indexes
+
+# Development files are not part of the site even if uploaded by mistake
+RedirectMatch 404 ^/(docs|tools|\.git|\.tmp)(/|$)
+
+# HTTP -> HTTPS (NFR-05, BL-22). The host terminates TLS in front of Apache,
+# so both the HTTPS flag and the forwarded protocol are checked to avoid loops.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Basic hardening headers, if the plan allows mod_headers
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "DENY"
+</IfModule>

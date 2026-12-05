@@ -26,3 +26,9 @@ __pycache__/
 dist/
 *.pdf
 !docs/**/*.pdf
+
+# Local scratch (venv, downloads)
+.tmp/
+
+# Original portrait upload (the published, processed copy is assets/img/avatar.jpg)
+assets/img/photo_*.jpg
