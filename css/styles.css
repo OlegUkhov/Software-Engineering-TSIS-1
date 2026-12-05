@@ -3818,13 +3818,18 @@ html.i18n-pending .frame-hud {
 }
 
 .card:hover,
+.card:active,
 .tile:hover,
+.tile:active,
 .tile:focus-visible,
 .flip__card:hover,
+.flip__card:active,
 .flip__card:focus-visible,
 .timeline__item:hover,
 .medal:hover,
+.medal:active,
 .contact-link:hover,
+.contact-link:active,
 .lang-levels li:hover,
 .facts__item:hover {
   z-index: 5;
@@ -3833,9 +3838,12 @@ html.i18n-pending .frame-hud {
 }
 
 .card:hover::after,
+.card:active::after,
 .tile:hover::after,
+.tile:active::after,
 .tile:focus-visible::after,
 .flip__card:hover .flip__face::after,
+.flip__card:active .flip__face::after,
 .flip__card:focus-visible .flip__face::after,
 .timeline__item:hover::after,
 .medal:hover::after,
@@ -3849,6 +3857,72 @@ html.i18n-pending .frame-hud {
 @keyframes iri-turn {
   to {
     --iri-a: 360deg;
+  }
+}
+
+/* The opened card (the viewer) gets the same glass and light, all the time.
+   The sheet scrolls inside on small screens and would clip or scroll away a
+   rim drawn by a pseudo-element, so the rim is the sheet's own background:
+   glass in the padding box, the iridescent ring in the border box. It turns
+   in steps (20 repaints a second) and only while the viewer is open. */
+.viewer__sheet {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 38%) padding-box,
+    radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--accent, #8fc4ff) 18%, transparent), transparent 70%) padding-box,
+    radial-gradient(90% 70% at 100% 100%, rgba(255, 140, 210, 0.09), transparent 60%) padding-box,
+    linear-gradient(165deg, rgba(18, 40, 104, 0.98), rgba(5, 15, 46, 0.99)) padding-box,
+    conic-gradient(from var(--iri-a), var(--iri-stops)) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 30px -4px rgba(80, 200, 255, 0.45),
+    -30px 20px 90px -20px rgba(80, 160, 255, 0.5),
+    30px -20px 90px -20px rgba(255, 110, 200, 0.42),
+    0 40px 120px -30px var(--c-shade);
+  animation: iri-turn 6s steps(120) infinite;
+}
+
+.viewer__art {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--c-bg-2), var(--c-bg-2)) padding-box,
+    conic-gradient(from var(--iri-a), var(--iri-stops)) border-box;
+  box-shadow:
+    0 0 26px -2px rgba(80, 200, 255, 0.55),
+    0 0 60px -14px var(--accent, var(--c-blue)),
+    18px -10px 50px -12px rgba(255, 120, 200, 0.45),
+    0 24px 50px -20px var(--c-shade);
+  animation: iri-turn 4s steps(80) infinite reverse;
+}
+
+/* the title of the opened card shines like the text in the frames
+   (one element, so a plain stepped animation is cheap here) */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) and (color: color-mix(in srgb, red, blue)) {
+  @media (forced-colors: none) {
+    .fx .viewer__title {
+      background-image: linear-gradient(100deg,
+        var(--c-ink) 0% 32%,
+        color-mix(in srgb, var(--c-ink) 20%, #7fe4ff) 39%,
+        color-mix(in srgb, var(--c-ink) 20%, #c6baff) 45%,
+        color-mix(in srgb, var(--c-ink) 20%, #ffb0dc) 51%,
+        color-mix(in srgb, var(--c-ink) 20%, #96ecff) 57%,
+        var(--c-ink) 64% 100%);
+      background-size: 300% 100%;
+      background-repeat: no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: iri-sweep 6s steps(90) infinite;
+    }
+  }
+}
+
+@keyframes iri-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
   }
 }
 
