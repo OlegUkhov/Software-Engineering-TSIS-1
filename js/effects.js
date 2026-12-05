@@ -8,7 +8,7 @@
  *            top and bottom of a band fade out through a mask.
  *   Forest   three silhouette layers of generated trees (far pines, middle
  *            canopies, a near giant with roots and low bushes) with a pale
- *            rim light. Each layer is a seamless tile repeated side by side.
+ *            rim light; the near layer is slightly out of focus. Each layer is a seamless tile repeated side by side.
  *            The "camera" pans with the frame number (frames.js): near layers
  *            move more than far ones, so walking between frames feels like
  *            walking through the forest.
@@ -246,21 +246,24 @@
     this.add(d);
   };
 
-  Forest.prototype.hill = function (width, ground, amp, bumps) {
+  // ext: points past both tile edges (the blurred near layer needs the hill
+  // to go on behind the seam, or the blur would fade its ends)
+  Forest.prototype.hill = function (width, ground, amp, bumps, ext) {
     var r = this.r;
     var pts = [];
     var n = bumps * 4;
+    var more = ext ? 2 : 0;
     var phase = [];
     for (var b = 0; b < 3; b++) phase.push(r() * Math.PI * 2);
-    for (var i = 0; i <= n; i++) {
+    for (var i = -more; i <= n + more; i++) {
       var x = (width * i) / n;
       var u = (Math.PI * 2 * i) / n; // periodic, so the hill tiles too
       var y = ground - amp * (0.5 + 0.3 * Math.sin(u * bumps * 0.5 + phase[0]) + 0.2 * Math.sin(u * bumps + phase[1]));
       pts.push([x, y]);
     }
-    var d = "M0 1000L" + pts.map(function (p) {
+    var d = "M" + f1(pts[0][0]) + " 1000L" + pts.map(function (p) {
       return f1(p[0]) + " " + f1(p[1]);
-    }).join("L") + "L" + width + " 1000Z";
+    }).join("L") + "L" + f1(pts[pts.length - 1][0]) + " 1000Z";
     this.add(d);
   };
 
@@ -280,7 +283,7 @@
       f.hill(width, 975, 60, 2);
       for (var j = 0; j < 9; j++) plants.push({ x: (j + 0.2 + r() * 0.6) * (width / 9), type: r() > 0.25 ? "tree" : "pine", h: 420 + r() * 380, w: 22 + r() * 18 });
     } else {
-      f.hill(width, 1010, 70, 2);
+      f.hill(width, 1010, 70, 2, true);
       // one giant per tile: its crown is above the frame, the trunk and roots frame the scene
       plants.push({ x: width * 0.1, type: "giant", h: 1300, w: 120 });
       // low bushes along the ground, so the foreground is dark at the bottom only
@@ -288,14 +291,17 @@
     }
     plants.forEach(function (p) {
       var copies = [p.x];
-      var reach = p.type === "giant" ? 520 : p.h * 0.55;
+      // + 40: room for the blur of the near layer at the seam
+      var reach = (p.type === "giant" ? 520 : p.h * 0.55) + 40;
       if (p.x < reach) copies.push(p.x + width);
       if (p.x > width - reach) copies.push(p.x - width);
       copies.forEach(function (x) {
         // the same tree on both sides of the seam: replay the same random stream
         var saved = f.r;
         f.r = rng(Math.floor(p.x * 1000 + p.h));
-        if (p.type === "pine") f.pine(x, ground - 20, p.h, p.w);
+        // a spruce is about a third as wide as it is tall (p.w is a trunk width,
+        // which made the pines needle-thin)
+        if (p.type === "pine") f.pine(x, ground - 20, p.h, p.h * 0.3);
         else if (p.type === "giant") {
           f.tree(x, ground + 30, p.h, p.w, true);
         } else if (p.type === "bush") {
@@ -316,7 +322,7 @@
     // depth: screen pixels the layer moves per frame of the route
     { kind: "far", tile: 1500, depth: 14, cls: "bg__forest bg__forest--far", body: "#1f3f9c", rim: "rgba(150,210,255,0.35)" },
     { kind: "mid", tile: 1700, depth: 46, cls: "bg__forest bg__forest--mid", body: "#0d2470", rim: "rgba(170,225,255,0.45)", halo: "rgba(110,190,255,0.5)", glow: 7 },
-    { kind: "near", tile: 2100, depth: 120, cls: "bg__forest bg__forest--near", body: "#030a2a", rim: "rgba(200,238,255,0.7)", halo: "rgba(110,200,255,0.55)", glow: 9 }
+    { kind: "near", tile: 2100, depth: 120, cls: "bg__forest bg__forest--near", body: "#030a2a", rim: "rgba(200,238,255,0.7)", halo: "rgba(110,200,255,0.55)", glow: 9, blur: 4 }
   ];
 
   /*
@@ -334,10 +340,15 @@
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' 1000" width="' + w + '" height="1000" preserveAspectRatio="none">' +
       '<defs><g id="t">' + paths + '</g>' +
       (spec.glow ? '<filter id="b" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="' + spec.glow + '"/></filter>' : "") +
+      (spec.blur ? '<filter id="d" x="-3%" y="-3%" width="106%" height="106%"><feGaussianBlur stdDeviation="' + spec.blur + '"/></filter>' : "") +
       "</defs>" +
+      // the nearest layer is out of focus: the blur is baked into the picture,
+      // so it costs nothing per frame (a CSS filter on the moving layer would)
+      (spec.blur ? '<g filter="url(#d)">' : "") +
       (spec.glow ? '<use href="#t" x="-3" y="-3" fill="' + spec.halo + '" filter="url(#b)"/>' : "") +
       '<use href="#t" x="-2.5" y="-2" fill="' + spec.rim + '"/>' +
-      '<use href="#t" fill="' + spec.body + '"/></svg>';
+      '<use href="#t" fill="' + spec.body + '"/>' +
+      (spec.blur ? "</g>" : "") + "</svg>";
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
 
