@@ -8,7 +8,11 @@
  *   blip   click / button                        triangle glide, 80 ms
  *   whoosh language change                       band-passed noise sweep, 300 ms
  *   swish  moving to another page (main.js)     high-passed noise, 150 ms
- *   pop    menu closes (main.js)                sine drop, 60 ms
+ *   pop    menu / card viewer closes             sine drop, 60 ms
+ *   unfold card opens into the viewer (ui.js)     filtered noise swell + soft sine, 220 ms
+ *   flip   previous / next card (ui.js)           short high noise click, 60 ms
+ *   notch  shelf arrows (ui.js)                   quiet square tick, 30 ms
+ * Elements with data-sfx play their own sound, so the generic blip skips them.
  */
 (function () {
   "use strict";
@@ -102,7 +106,13 @@
     blip: function () { tone("triangle", 660, 990, 0.08, 0.16); },
     whoosh: function () { noise("bandpass", 400, 2400, 0.3, 0.3, 1.2); },
     swish: function () { noise("highpass", 1200, 3200, 0.15, 0.16, 0.8); },
-    pop: function () { tone("sine", 220, 110, 0.06, 0.25); }
+    pop: function () { tone("sine", 220, 110, 0.06, 0.25); },
+    unfold: function () {
+      noise("bandpass", 300, 1600, 0.22, 0.2, 1.4);
+      tone("sine", 520, 780, 0.16, 0.07);
+    },
+    flip: function () { noise("highpass", 2600, 5200, 0.06, 0.14, 0.7); },
+    notch: function () { tone("square", 1400, 1100, 0.03, 0.025); }
   };
 
   Sound.play = function (name) {
@@ -165,7 +175,7 @@
     }
     var el = event.target.closest(INTERACTIVE);
     // Language buttons get "whoosh", page links "swish", the menu button its own sounds.
-    if (!el || el.hasAttribute("data-lang") || el.classList.contains("menu-toggle") || isInternalPageLink(el)) return;
+    if (!el || el.hasAttribute("data-lang") || el.hasAttribute("data-sfx") || el.classList.contains("menu-toggle") || isInternalPageLink(el)) return;
     Sound.play("blip");
   });
 

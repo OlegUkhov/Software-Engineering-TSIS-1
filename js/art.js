@@ -1,191 +1,275 @@
 /*
- * art.js: original artwork generated in the browser (FR-08, AC-21, decision D-7).
- * Album, game and project cards never show a real cover, poster or screenshot.
- * Each card declares a motif and a palette:
+ * art.js: original pixel artwork generated in the browser (FR-08, AC-21, decision D-7).
+ * Album, game, film and project cards never show a real cover, poster or screenshot.
+ *
+ * Every picture uses ONE scene template, so all cards read as a single series:
+ *   a Bayer-dithered night sky, a glowing wisp (Ori-like light), two hard-edged
+ *   horizon layers and a few stars, drawn on a tiny canvas and scaled up with
+ *   image-rendering: pixelated.
+ * What changes per work is only the colour accent (taken from data-palette and
+ * pulled towards the site's blue range) and a seeded layout, so the same work
+ * always gets the same picture in every language.
+ *
  *   <div class="art" data-art="smoke" data-palette="#bg,#mid,#light"></div>
- * and this file draws an abstract SVG "in the spirit" of that palette.
- * SVG is built with DOM methods and presentation attributes only (no inline
- * styles), which keeps the strict Content-Security-Policy intact.
+ *
+ * Canvas pixels are written with putImageData: no inline styles, so the strict
+ * Content-Security-Policy stays intact.
  */
 (function () {
   "use strict";
 
   var OU = (window.OU = window.OU || {});
-  var NS = "http://www.w3.org/2000/svg";
-  var animate = !OU.reducedMotion;
-  var uid = 0;
 
-  function el(name, attrs, parent) {
-    var node = document.createElementNS(NS, name);
-    Object.keys(attrs || {}).forEach(function (key) {
-      node.setAttribute(key, attrs[key]);
-    });
-    if (parent) parent.appendChild(node);
-    return node;
-  }
-
-  function seeded(text) {
+  /* ---------- helpers */
+  function hash(text) {
     var h = 2166136261;
     for (var i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-    var seed = (h >>> 0) % 2147483647 || 1;
+    return (h >>> 0) % 2147483647 || 1;
+  }
+
+  function rng(seed) {
     return function () {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
   }
 
-  function linear(defs, id, stops, x2, y2) {
-    var g = el("linearGradient", { id: id, x1: "0", y1: "0", x2: x2 || "1", y2: y2 || "1" }, defs);
-    stops.forEach(function (s) {
-      el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] === undefined ? 1 : s[2] }, g);
+  function rgb(hex) {
+    var v = parseInt(String(hex).replace("#", "").slice(0, 6), 16);
+    if (isNaN(v)) v = 0x8fc4ff;
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+
+  function mix(a, b, t) {
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
+
+  function toHex(c) {
+    return "#" + c.map(function (v) {
+      var s = Math.round(Math.max(0, Math.min(255, v))).toString(16);
+      return s.length === 1 ? "0" + s : s;
+    }).join("");
+  }
+
+  /* 4x4 ordered-dither matrix, values 0..1 */
+  var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) {
+    return (v + 0.5) / 16;
+  });
+  function bayer(x, y) {
+    return BAYER[(y & 3) * 4 + (x & 3)];
+  }
+
+  /* Fixed part of the palette: the site's indigo night */
+  var SKY_TOP = rgb("#040616");
+  var SKY_MID = rgb("#0d1640");
+  var FAR = rgb("#0a1236");
+  var NEAR = rgb("#02030c");
+  var STAR = rgb("#cfe3ff");
+  var CORE = rgb("#f4f9ff");
+  var BLUE = rgb("#8fc4ff");
+
+  /* Accents for items without their own palette: blue range plus one warm note */
+  var ACCENTS = ["#8fc4ff", "#a8b4ff", "#c4b0ff", "#7fe0ee", "#9ad8ff", "#d6c2ff", "#ffcf8a"];
+
+  /* Pick the most vivid colour of a palette, then pull it towards our blue */
+  function accentFrom(palette) {
+    var best = null;
+    var bestScore = -1;
+    palette.forEach(function (hex) {
+      var c = rgb(hex);
+      var max = Math.max(c[0], c[1], c[2]);
+      var min = Math.min(c[0], c[1], c[2]);
+      var score = (max - min) * 1.4 + max * 0.6; // saturation, then brightness
+      if (score > bestScore) {
+        bestScore = score;
+        best = c;
+      }
     });
-    return "url(#" + id + ")";
+    var lifted = mix(coolGreen(best || BLUE), [255, 255, 255], 0.18);
+    return mix(lifted, BLUE, 0.3);
   }
 
-  function radial(defs, id, stops, cx, cy, r) {
-    var g = el("radialGradient", { id: id, cx: cx || "50%", cy: cy || "50%", r: r || "50%" }, defs);
-    stops.forEach(function (s) {
-      el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] === undefined ? 1 : s[2] }, g);
-    });
-    return "url(#" + id + ")";
+  /* No green on this site: yellow-green..green hues are turned into cyan */
+  function coolGreen(c) {
+    var r = c[0] / 255;
+    var g = c[1] / 255;
+    var b = c[2] / 255;
+    var max = Math.max(r, g, b);
+    var min = Math.min(r, g, b);
+    var d = max - min;
+    if (d < 0.08) return c; // almost grey: nothing to shift
+    var h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    if (h < 70 || h > 170) return c;
+    h = 188 + (h - 70) * 0.12;
+    var l = (max + min) / 2;
+    var sat = d / (1 - Math.abs(2 * l - 1));
+    var k = function (n) {
+      var a = sat * Math.min(l, 1 - l);
+      var x = (n + h / 30) % 12;
+      return 255 * (l - a * Math.max(-1, Math.min(x - 3, 9 - x, 1)));
+    };
+    return [k(0), k(8), k(4)];
   }
 
-  function blur(defs, id, amount) {
-    var f = el("filter", { id: id, x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
-    el("feGaussianBlur", { stdDeviation: amount }, f);
-    return "url(#" + id + ")";
-  }
-
-  var MOTIFS = {
-    /* KIDS SEE GHOSTS spirit: drifting smoke over a dark field */
-    smoke: function (svg, defs, p, r, id) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      var f = el("filter", { id: id + "s", x: "-20%", y: "-20%", width: "140%", height: "140%" }, defs);
-      var turb = el("feTurbulence", { type: "fractalNoise", baseFrequency: "0.012 0.03", numOctaves: 3, seed: Math.floor(r() * 100) }, f);
-      if (animate) el("animate", { attributeName: "baseFrequency", dur: "24s", values: "0.012 0.03;0.02 0.045;0.012 0.03", repeatCount: "indefinite" }, turb);
-      el("feDisplacementMap", { in: "SourceGraphic", scale: 28 }, f);
-      el("feGaussianBlur", { stdDeviation: 2.5 }, f);
-      var g = el("g", { filter: "url(#" + id + "s)" }, svg);
-      for (var i = 0; i < 7; i++) {
-        el("ellipse", {
-          cx: 15 + r() * 70, cy: 30 + r() * 60, rx: 18 + r() * 20, ry: 8 + r() * 12,
-          fill: i % 2 ? p[1] : p[2], "fill-opacity": 0.25 + r() * 0.35
-        }, g);
+  /* ---------- horizon profiles: hard geometry only */
+  function profile(kind, w, base, amp, r) {
+    var out = new Array(w);
+    var x;
+    if (kind === "steps") {
+      x = 0;
+      while (x < w) {
+        var bw = 2 + Math.floor(r() * 5);
+        var bh = base - Math.floor(r() * amp);
+        for (var i = 0; i < bw && x < w; i++, x++) out[x] = bh;
       }
-    },
-    stripes: function (svg, defs, p, r) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      var g = el("g", { transform: "rotate(-24 50 50)" }, svg);
-      var y = -40;
-      while (y < 140) {
-        var h = 3 + r() * 12;
-        el("rect", { x: -40, y: y, width: 180, height: h, fill: r() > 0.5 ? p[1] : p[2], "fill-opacity": 0.5 + r() * 0.5 }, g);
-        y += h + 2 + r() * 8;
-      }
-    },
-    sea: function (svg, defs, p, r, id) {
-      el("rect", { width: 100, height: 100, fill: linear(defs, id + "g", [["0", p[2]], ["1", p[1]]], "0", "1") }, svg);
-      el("circle", { cx: 70, cy: 28, r: 11, fill: p[2], "fill-opacity": 0.9 }, svg);
-      for (var i = 0; i < 6; i++) {
-        var y = 52 + i * 8;
-        var amp = 2 + r() * 3;
-        var d = "M0 " + y;
-        for (var x = 0; x <= 100; x += 10) d += " Q" + (x + 5) + " " + (y + (x % 20 ? amp : -amp)) + " " + (x + 10) + " " + y;
-        d += " V100 H0 Z";
-        el("path", { d: d, fill: p[0], "fill-opacity": 0.18 + i * 0.1 }, svg);
-      }
-    },
-    chrome: function (svg, defs, p, r, id) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      el("circle", { cx: 50, cy: 50, r: 34, fill: radial(defs, id + "m", [["0", p[2]], ["0.55", p[1]], ["1", p[0]]], "38%", "32%", "70%") }, svg);
-      for (var y = 8; y < 100; y += 4) el("line", { x1: 0, y1: y, x2: 100, y2: y, stroke: p[2], "stroke-opacity": 0.05 + (y % 12 ? 0 : 0.08), "stroke-width": 0.6 }, svg);
-      el("rect", { x: 26, y: 47, width: 48, height: 6, rx: 3, fill: p[0], "fill-opacity": 0.75 }, svg);
-    },
-    flow: function (svg, defs, p, r, id) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      var stroke = linear(defs, id + "f", [["0", p[1]], ["1", p[2]]]);
-      for (var i = 0; i < 14; i++) {
-        var rad = 6 + i * 4.2;
-        var d = "";
-        for (var a = 0; a <= 360; a += 15) {
-          var rr = rad + Math.sin((a * Math.PI) / 45 + i) * 1.6;
-          var x = 40 + rr * Math.cos((a * Math.PI) / 180);
-          var y = 60 + rr * Math.sin((a * Math.PI) / 180);
-          d += (a ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+    } else if (kind === "peaks") {
+      var px = -Math.floor(r() * 6);
+      var py = base - Math.floor(r() * amp);
+      while (px < w) {
+        var nx = px + 4 + Math.floor(r() * 8);
+        var ny = base - Math.floor(r() * amp);
+        for (x = Math.max(0, px); x < Math.min(w, nx); x++) {
+          // ridge goes up to a sharp tip in the middle of each span
+          var mid = (px + nx) / 2;
+          var tip = Math.min(py, ny) - Math.floor(amp * 0.35);
+          var t = x < mid ? (x - px) / (mid - px) : (nx - x) / (nx - mid);
+          out[x] = Math.round((x < mid ? py : ny) + (tip - (x < mid ? py : ny)) * t);
         }
-        el("path", { d: d + "Z", fill: "none", stroke: stroke, "stroke-width": 1.4, "stroke-opacity": 0.35 + (i % 3) * 0.2 }, svg);
+        px = nx;
+        py = ny;
       }
-    },
-    grid: function (svg, defs, p, r) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      for (var y = 0; y < 100; y += 10) {
-        for (var x = 0; x < 100; x += 10) {
-          var v = r();
-          if (v < 0.55) continue;
-          el("rect", { x: x + 1, y: y + 1, width: 8, height: 8, fill: v > 0.85 ? p[1] : p[2], "fill-opacity": 0.25 + r() * 0.6 }, svg);
+    } else if (kind === "spires") {
+      for (x = 0; x < w; x++) out[x] = base - Math.floor(r() * 2);
+      var n = 2 + Math.floor(r() * 3);
+      for (var s = 0; s < n; s++) {
+        var sx = Math.floor(r() * w);
+        var sh = Math.floor(amp * (0.8 + r() * 0.9));
+        for (var k = -1; k <= 1; k++) {
+          if (sx + k >= 0 && sx + k < w) out[sx + k] = Math.min(out[sx + k], base - sh + Math.abs(k) * 3);
         }
       }
-    },
-    disc: function (svg, defs, p, r, id) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      el("circle", { cx: 50, cy: 52, r: 30, fill: p[1], filter: blur(defs, id + "b", 8), "fill-opacity": 0.7 }, svg);
-      el("circle", { cx: 50, cy: 52, r: 24, fill: radial(defs, id + "d", [["0", p[2]], ["0.6", p[1]], ["1", p[0], 0.2]], "40%", "35%") }, svg);
-      for (var i = 0; i < 3; i++) el("circle", { cx: 50, cy: 52, r: 32 + i * 6, fill: "none", stroke: p[2], "stroke-opacity": 0.25 - i * 0.06, "stroke-width": 0.6 }, svg);
-    },
-    chevrons: function (svg, defs, p, r) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      for (var y = -10; y < 110; y += 14) {
-        el("path", { d: "M10 " + (y + 10) + " L50 " + y + " L90 " + (y + 10), fill: "none", stroke: p[1], "stroke-width": 5, "stroke-opacity": 0.85 }, svg);
+    } else {
+      // terraces: wide flat plateaus with one-pixel steps
+      var level = base - Math.floor(r() * amp);
+      for (x = 0; x < w; x++) {
+        if (r() < 0.18) level = Math.max(base - amp, Math.min(base, level + (r() < 0.5 ? -1 : 1) * (1 + Math.floor(r() * 2))));
+        out[x] = level;
       }
-      el("rect", { x: 0, y: 0, width: 100, height: 100, fill: p[2], "fill-opacity": 0.12 }, svg);
-    },
-    /* Ori spirit: glowing orb in a dark forest */
-    glow: function (svg, defs, p, r, id) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      el("circle", { cx: 58, cy: 46, r: 26, fill: p[1], "fill-opacity": 0.55, filter: blur(defs, id + "g", 10) }, svg);
-      el("path", { d: "M18 100 L22 40 Q10 30 24 22 Q30 8 40 22 Q52 28 30 42 L28 100 Z", fill: "#020606" }, svg);
-      el("circle", { cx: 58, cy: 46, r: 5, fill: p[2] }, svg);
-      for (var i = 0; i < 14; i++) el("circle", { cx: r() * 100, cy: 20 + r() * 80, r: 0.4 + r() * 1.2, fill: p[2], "fill-opacity": 0.4 + r() * 0.6 }, svg);
-    },
-    arches: function (svg, defs, p, r) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      el("circle", { cx: 50, cy: 30, r: 12, fill: p[2], "fill-opacity": 0.85 }, svg);
-      for (var i = 0; i < 4; i++) {
-        var w = 90 - i * 18;
-        el("path", { d: "M" + (50 - w / 2) + " 100 V" + (55 + i * 8) + " A" + w / 2 + " " + w / 2.4 + " 0 0 1 " + (50 + w / 2) + " " + (55 + i * 8) + " V100", fill: "none", stroke: p[1], "stroke-width": 3, "stroke-opacity": 0.4 + i * 0.15 }, svg);
-      }
-    },
-    threads: function (svg, defs, p, r) {
-      el("rect", { width: 100, height: 100, fill: p[0] }, svg);
-      for (var i = 0; i < 9; i++) {
-        var y1 = r() * 100;
-        var y2 = r() * 100;
-        el("path", { d: "M-5 " + y1.toFixed(1) + " C30 " + (r() * 100).toFixed(1) + " 70 " + (r() * 100).toFixed(1) + " 105 " + y2.toFixed(1), fill: "none", stroke: i % 3 ? p[1] : p[2], "stroke-width": 0.8 + r() * 1.6, "stroke-opacity": 0.6 }, svg);
-      }
-      el("circle", { cx: 50, cy: 50, r: 3, fill: p[2] }, svg);
-    },
-    peaks: function (svg, defs, p, r, id) {
-      el("rect", { width: 100, height: 100, fill: linear(defs, id + "p", [["0", p[0]], ["1", p[1]]], "0", "1") }, svg);
-      for (var i = 0; i < 18; i++) el("circle", { cx: r() * 100, cy: r() * 45, r: 0.3 + r() * 0.7, fill: "#ffffff", "fill-opacity": 0.8 }, svg);
-      el("path", { d: "M0 100 L22 58 L36 72 L58 30 L78 62 L90 50 L100 64 V100 Z", fill: p[2], "fill-opacity": 0.55 }, svg);
-      el("path", { d: "M0 100 L18 76 L40 88 L62 64 L84 84 L100 78 V100 Z", fill: p[0], "fill-opacity": 0.85 }, svg);
     }
-  };
+    return out;
+  }
 
-  function render(box) {
-    var motif = MOTIFS[box.getAttribute("data-art")];
-    if (!motif || box.querySelector("svg")) return;
-    var palette = (box.getAttribute("data-palette") || "#07090c,#1f3b2c,#b8ff5a").split(",");
-    var id = "art" + uid++;
-    var svg = el("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "xMidYMid slice", "aria-hidden": "true", focusable: "false" });
-    var defs = el("defs", {}, svg);
-    motif(svg, defs, palette, seeded(box.getAttribute("data-art") + palette.join()), id); // same picture in every language
-    box.appendChild(svg);
+  var KINDS = ["steps", "peaks", "spires", "terraces"];
+
+  /*
+   * paint(canvas, key, palette, w, h)
+   *   key      seed text (same key = same picture)
+   *   palette  array of hex colours, or null for a seeded accent
+   */
+  function paint(canvas, key, palette, w, h) {
+    w = w || 32;
+    h = h || 32;
+    var r = rng(hash(key));
+    var accent = palette && palette.length ? accentFrom(palette) : accentFrom([ACCENTS[hash(key + "#") % ACCENTS.length]]);
+    var skyLow = mix(SKY_MID, accent, 0.42);
+    var levels = [SKY_TOP, mix(SKY_TOP, SKY_MID, 0.55), SKY_MID, mix(SKY_MID, skyLow, 0.5), skyLow];
+    var far = mix(FAR, accent, 0.16);
+    var halo = mix(skyLow, accent, 0.6);
+    var rim = mix(accent, CORE, 0.35);
+
+    var size = Math.min(w, h);
+    var horizon = Math.round(h * (0.62 + r() * 0.08));
+    var orb = {
+      x: Math.round(w * (0.22 + r() * 0.56)),
+      y: Math.round(h * (0.2 + r() * 0.18)),
+      r: Math.max(2, Math.round(size * (0.1 + r() * 0.06)))
+    };
+    var farLine = profile(KINDS[Math.floor(r() * KINDS.length)], w, horizon, Math.round(h * 0.22), r);
+    var nearLine = profile(KINDS[Math.floor(r() * KINDS.length)], w, Math.round(h * 0.86), Math.round(h * 0.16), r);
+    var stars = [];
+    var starCount = Math.round((w * h) / 70);
+    for (var s = 0; s < starCount; s++) stars.push([Math.floor(r() * w), Math.floor(r() * horizon * 0.9)]);
+
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return accent;
+    var img = ctx.createImageData(w, h);
+    var data = img.data;
+
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var c;
+        var d = Math.sqrt((x - orb.x) * (x - orb.x) + (y - orb.y) * (y - orb.y));
+        if (y >= nearLine[x]) {
+          c = y === nearLine[x] && Math.abs(x - orb.x) < w * 0.45 && bayer(x, y) > 0.35 ? mix(NEAR, accent, 0.35) : NEAR;
+        } else if (y >= farLine[x]) {
+          // far layer fades into the night with dithering
+          var depth = (y - farLine[x]) / Math.max(1, nearLine[x] - farLine[x]);
+          c = depth < 0.5 && bayer(x, y) < 0.5 - depth ? mix(far, accent, 0.25) : far;
+          if (y === farLine[x]) c = mix(far, rim, 0.45);
+        } else if (d <= orb.r) {
+          c = d > orb.r - 1 ? rim : CORE;
+        } else {
+          var t = y / horizon;
+          var v = t * (levels.length - 1);
+          var i = Math.floor(v);
+          if (v - i > bayer(x, y)) i++;
+          c = levels[Math.min(levels.length - 1, i)];
+          var glow = 1 - (d - orb.r) / (orb.r * 2.4);
+          if (glow > 0 && glow * 0.85 > bayer(x, y)) c = mix(c, halo, 0.35 + glow * 0.5);
+        }
+        var o = (y * w + x) * 4;
+        data[o] = c[0];
+        data[o + 1] = c[1];
+        data[o + 2] = c[2];
+        data[o + 3] = 255;
+      }
+    }
+
+    stars.forEach(function (p) {
+      var sx = p[0];
+      var sy = p[1];
+      if (sy >= farLine[sx]) return;
+      var dist = Math.sqrt((sx - orb.x) * (sx - orb.x) + (sy - orb.y) * (sy - orb.y));
+      if (dist < orb.r * 2.6) return;
+      var o = (sy * w + sx) * 4;
+      var bright = r() > 0.75 ? CORE : mix(STAR, accent, 0.3);
+      data[o] = bright[0];
+      data[o + 1] = bright[1];
+      data[o + 2] = bright[2];
+    });
+
+    ctx.putImageData(img, 0, 0);
+    return accent;
+  }
+
+  /* Render one .art box (or any element that should hold a canvas) */
+  function render(box, opts) {
+    if (!box || box.querySelector("canvas")) return;
+    opts = opts || {};
+    var palette = box.getAttribute("data-palette");
+    var key = opts.key || box.getAttribute("data-art-key") || (box.getAttribute("data-art") || "") + (palette || "");
+    var canvas = document.createElement("canvas");
+    canvas.className = "pixel";
+    canvas.setAttribute("aria-hidden", "true");
+    var accent = paint(canvas, key, palette ? palette.split(",") : null, opts.w, opts.h);
+    box.appendChild(canvas);
+    var host = box.closest(".card, .tile-item, .preview") || box;
+    host.style.setProperty("--accent", toHex(accent));
+    return canvas;
   }
 
   OU.art = {
+    paint: paint,
+    render: render,
+    toHex: toHex,
     renderAll: function (scope) {
-      (scope || document).querySelectorAll(".art[data-art]").forEach(render);
+      (scope || document).querySelectorAll(".art[data-art]").forEach(function (box) {
+        var wide = box.classList.contains("art--bg");
+        render(box, wide ? { w: 48, h: 28 } : null);
+      });
     }
   };
 

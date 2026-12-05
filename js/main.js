@@ -90,18 +90,12 @@
     });
   }
 
-  // Header gets a blurred background once the page is scrolled.
-  var scrolledTicking = false;
-  function onScroll() {
-    if (scrolledTicking || !header) return;
-    scrolledTicking = true;
-    window.requestAnimationFrame(function () {
-      header.classList.toggle("is-scrolled", window.scrollY > 8);
-      scrolledTicking = false;
+  // Header gets a solid, blurred background once the page is scrolled (shared frame loop).
+  if (header) {
+    OU.onScroll(function (y) {
+      header.classList.toggle("is-scrolled", y > 8);
     });
   }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
 
   // Leaving the page: short fade into darkness + "swish", then navigate.
   document.addEventListener("click", function (event) {
