@@ -137,6 +137,7 @@
       dialog.setAttribute("aria-labelledby", "viewer-title");
       var scrim = make("div", "viewer__scrim", dialog);
       sheet = make("div", "viewer__sheet", dialog);
+      sheet.setAttribute("data-tilt", "0.6"); // leans to the pointer like the cards (effects.js)
       var artPage = make("div", "viewer__art-page", sheet);
       artBox = make("div", "viewer__art", artPage);
       canvas = make("canvas", "pixel", artBox);
@@ -342,6 +343,7 @@
       if (!state || closing || !dialog.open) return;
       closing = true;
       var item = state.group.items[state.index];
+      sheet.classList.remove("is-tilting"); // the fold-back starts from a flat sheet
       play("pop");
       if (reduced) {
         finish();

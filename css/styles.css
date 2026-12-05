@@ -1522,7 +1522,8 @@ html.i18n-pending .frame-hud {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(420px circle at var(--cx, 50%) var(--cy, 0%), rgba(150, 215, 255, 0.12), transparent 60%);
+  /* a soft film of light: blue at the centre, violet and pink at the edge */
+  background: radial-gradient(420px circle at var(--cx, 50%) var(--cy, 0%), rgba(150, 215, 255, 0.13), rgba(185, 165, 255, 0.08) 32%, rgba(255, 160, 220, 0.06) 46%, transparent 62%);
   opacity: 0;
   transition: opacity 0.35s;
   pointer-events: none;
@@ -4030,25 +4031,42 @@ html.i18n-pending .frame-hud {
   -webkit-text-fill-color: var(--c-bg);
 }
 
-/* 21d. Soap-bubble film on pictures; the opened picture sways --------------
- * .film (added by art.js, and by hand to the portrait) holds two sets of
- * Newton-ring bands whose centres lie outside the picture, so their arcs cross
- * into a marbled pattern. ::before paints rainbow hues into the picture's own
- * colours (blend "color" keeps its brightness); ::after adds light (blend
- * "screen") so the arcs also show on dark pixels, plus a glint. The two drift
- * round small circles in opposite directions (--fa), so every point cycles
- * through the colours like the skin of a bubble. Hover or press makes the
- * film stronger.
- * Cost: no layers (translate is set, not animated). In the frames --fa follows
- * the 10 Hz text clock (--t, D-11), so only the active frame repaints its
- * small films; the opened picture in the viewer has its own stepped
- * animation. --fd (art.js) gives each film its own phase. Reduced motion: no
- * clock, the film stands still.
+/* 21d. Soap-bubble film on pictures; the opened card leans and sways ---------
+ * .film (added by art.js, and by hand to the portrait) is one even, dense
+ * film, not stripes: a wide, soft gradient of blue, violet, pink and mint.
+ * ::before paints its hue into the picture's own colours (blend "color" keeps
+ * the brightness), ::after lays the same film as light (blend "screen") with
+ * a glint. Like a real film it changes colour with the angle of view: the
+ * pointer position (--fx/--fy, -1..1, and --hx/--hy for the glint, written
+ * on each film by effects.js filmLight) slides the gradient. No transitions
+ * here: animating these values cost twice the style work (measured), the
+ * script writes them often enough. Hover or press makes it stronger.
+ * Touch screens have no pointer: there the film drifts on the 10 Hz text clock
+ * (--t, D-11). --fd (art.js) gives every film its own phase.
+ * Reduced motion: no pointer, no clock, the film stands still.
  */
-@property --fa {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
+@property --fx {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --fy {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --hx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 30%;
+}
+
+@property --hy {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 22%;
 }
 
 .art,
@@ -4063,6 +4081,18 @@ html.i18n-pending .frame-hud {
 }
 
 .film {
+  --film:
+    #6fd6ff 0%,
+    #7f9cff 20%,
+    #b8a0ff 38%,
+    #ff9fd6 56%,
+    #c4a8ff 70%,
+    #8ff0e4 84%,
+    #6fd6ff 100%;
+  /* clamped: past 0..100% the stretched gradient would not cover the picture */
+  --fpos:
+    clamp(0%, 50% + var(--fx) * 44% + (var(--fd, 0) - 9) * 1.5%, 100%)
+    clamp(0%, 50% + var(--fy) * 44%, 100%);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -4074,82 +4104,72 @@ html.i18n-pending .frame-hud {
 .film::after {
   content: "";
   position: absolute;
-  inset: -10%;
-  --fa: calc(var(--fd, 0) * 20deg);
+  inset: 0;
+  background-repeat: no-repeat;
   transition: opacity 0.35s;
 }
 
-/* rainbow hues painted into the picture's own colours (brightness is kept) */
+/* the film's hue in the picture */
 .film::before {
   mix-blend-mode: color;
-  opacity: 0.5;
-  background:
-    repeating-radial-gradient(circle at 120% 100%,
-      rgba(255, 124, 207, 0) 0,
-      rgba(255, 124, 207, 0.7) 5%,
-      rgba(125, 255, 200, 0) 10%,
-      rgba(110, 139, 255, 0.7) 15%,
-      rgba(255, 124, 207, 0) 20%),
-    repeating-radial-gradient(circle at -13% -3%,
-      #5be3ff 0,
-      #6e8bff 3%,
-      #b98cff 6%,
-      #ff7ccf 9%,
-      #ffd88a 11.5%,
-      #7dffc8 14%,
-      #5be3ff 16.3%);
+  opacity: 0.24;
+  background-image: linear-gradient(118deg, var(--film));
+  background-size: 320% 320%;
+  background-position: var(--fpos);
 }
 
-/* light on the film: bright arcs that also show on dark pixels, a glint */
+/* the film as light, and the glint where the pointer looks at it */
 .film::after {
   mix-blend-mode: screen;
-  opacity: 0.5;
-  background:
-    radial-gradient(18% 12% at 30% 25%, rgba(255, 255, 255, 0.6), transparent 70%),
-    radial-gradient(50% 42% at 75% 83%, rgba(255, 150, 220, 0.35), transparent 70%),
-    repeating-radial-gradient(circle at -13% -3%,
-      transparent 0,
-      rgba(127, 224, 255, 0.55) 2.9%,
-      transparent 6%,
-      rgba(255, 140, 210, 0.55) 9.5%,
-      transparent 13%,
-      rgba(150, 255, 210, 0.4) 14.6%,
-      transparent 16.3%);
+  opacity: 0.2;
+  background-image:
+    radial-gradient(circle at var(--hx) var(--hy), rgba(255, 255, 255, 0.5), rgba(190, 230, 255, 0.18) 22%, transparent 48%),
+    linear-gradient(118deg, var(--film));
+  background-size: 100% 100%, 320% 320%;
+  background-position: 0 0, var(--fpos);
 }
 
 /* hover or press: the film comes alive */
 :is(.card, .tile, .preview, .portrait, .viewer__art-page):is(:hover, :active, :focus-within) .film::before {
-  opacity: 0.85;
+  opacity: 0.4;
 }
 
 :is(.card, .tile, .preview, .portrait, .viewer__art-page):is(:hover, :active, :focus-within) .film::after {
-  opacity: 0.8;
+  opacity: 0.38;
 }
 
+/* no pointer to follow: the film drifts slowly on the text clock */
 @supports (top: calc(sin(1deg) * 1px)) {
-  .film::before {
-    translate: calc(cos(var(--fa)) * 4%) calc(sin(var(--fa)) * 4%);
+  .fx-touch .frame.is-active .film {
+    --fx: calc(cos(var(--t, 0) * 360deg + var(--fd, 0) * 20deg) * 0.8);
+    --fy: calc(sin(var(--t, 0) * 360deg + var(--fd, 0) * 20deg) * 0.8);
   }
+}
 
-  .film::after {
-    translate: calc(cos(var(--fa)) * -4%) calc(sin(var(--fa)) * 4%);
-  }
-
-  .fx .frame.is-active .film::before,
-  .fx .frame.is-active .film::after {
-    --fa: calc(var(--t, 0) * 360deg + var(--fd, 0) * 20deg);
-  }
-
-  .fx .viewer .film::before,
-  .fx .viewer .film::after {
-    animation: film-drift 8s steps(160) infinite;
-  }
+.fx-touch .viewer .film {
+  animation: film-drift 8s steps(80) infinite alternate;
 }
 
 @keyframes film-drift {
-  to {
-    --fa: 360deg;
+  from {
+    --fx: -0.8;
+    --fy: -0.5;
   }
+  to {
+    --fx: 0.8;
+    --fy: 0.5;
+  }
+}
+
+/* the opened card leans to the pointer like the cards (effects.js tilt) */
+.viewer__sheet {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.viewer__sheet.is-tilting {
+  transform-origin: 50% 50%;
+  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.1s linear;
 }
 
 /* the portrait keeps its cut corners as a whole (brackets 6 px outside
@@ -4160,9 +4180,12 @@ html.i18n-pending .frame-hud {
     var(--cut) 100%, 0 calc(100% - var(--cut)), -6px calc(100% - var(--cut) - 6px));
 }
 
-.portrait .film::before,
+.portrait .film::before {
+  opacity: 0.18;
+}
+
 .portrait .film::after {
-  opacity: 0.3;
+  opacity: 0.24;
 }
 
 .viewer__art .film {

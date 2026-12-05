@@ -616,7 +616,8 @@
       var rect = card.getBoundingClientRect();
       var px = (event.clientX - rect.left) / rect.width;
       var py = (event.clientY - rect.top) / rect.height;
-      var scale = rect.width > 600 ? 0.35 : 1; // large blocks tilt less, text stays readable
+      // large blocks tilt less, text stays readable; data-tilt="0.6" sets it by hand
+      var scale = parseFloat(card.getAttribute("data-tilt")) || (rect.width > 600 ? 0.35 : 1);
       card.classList.add("is-tilting");
       card.style.setProperty("--ry", ((px - 0.5) * 2 * MAX * scale).toFixed(2) + "deg");
       card.style.setProperty("--rx", ((0.5 - py) * 2 * MAX * scale).toFixed(2) + "deg");
@@ -630,6 +631,84 @@
       card.style.setProperty("--rx", "0deg");
       card.style.setProperty("--ry", "0deg");
     }, true);
+  }
+
+  /* ================================================= bubble film follows the pointer
+   * Every picture's film (.film, styles 21d) gets the pointer position: --fx/--fy
+   * from -1 to 1 (where the pointer is, seen from the picture, in half-screens)
+   * slide its colours, --hx/--hy (in % of the picture) place the glint. Only
+   * the films on screen: the active frame, or the opened card. Written on the
+   * films themselves (not on a parent), so only they restyle: the picture
+   * under the pointer every frame, the others 15 times a second (their colours
+   * move slowly, the steps do not show); unchanged values are not written.
+   * Boxes are measured again after 400 ms. */
+  function filmLight() {
+    if (!finePointer) return;
+    var films = [];
+    var boxes = [];
+    var last = [];
+    var measured = 0;
+    var allAt = 0;
+    var px = 0;
+    var py = 0;
+    var hovered = null;
+    var queued = false;
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : v > hi ? hi : v;
+    }
+    function measure() {
+      var scope = root.classList.contains("viewer-open") ? document.querySelector(".viewer") : document.querySelector(".frame.is-active");
+      films = scope ? Array.prototype.slice.call(scope.querySelectorAll(".film")) : [];
+      boxes = films.map(function (film) {
+        return film.getBoundingClientRect();
+      });
+      last = films.map(function () {
+        return "";
+      });
+      measured = performance.now();
+    }
+    function write(i, halfW, halfH) {
+      var b = boxes[i];
+      if (!b.width) return;
+      var fx = clamp((px - b.left - b.width / 2) / halfW, -1, 1).toFixed(2);
+      var fy = clamp((py - b.top - b.height / 2) / halfH, -1, 1).toFixed(2);
+      var hx = clamp(((px - b.left) / b.width) * 100, -60, 160).toFixed(0);
+      var hy = clamp(((py - b.top) / b.height) * 100, -60, 160).toFixed(0);
+      var key = fx + fy + hx + hy;
+      if (key === last[i]) return;
+      last[i] = key;
+      var st = films[i].style;
+      st.setProperty("--fx", fx);
+      st.setProperty("--fy", fy);
+      st.setProperty("--hx", hx + "%");
+      st.setProperty("--hy", hy + "%");
+    }
+    function apply(now) {
+      queued = false;
+      if (now - measured > 400) measure();
+      var halfW = window.innerWidth / 2;
+      var halfH = window.innerHeight / 2;
+      var all = now - allAt > 66;
+      if (all) allAt = now;
+      for (var i = 0; i < films.length; i++) {
+        if (all || films[i] === hovered) write(i, halfW, halfH);
+      }
+    }
+    window.addEventListener("pointermove", function (event) {
+      px = event.clientX;
+      py = event.clientY;
+      var host = event.target.closest && event.target.closest(".card, .tile, .preview, .portrait, .viewer__art-page");
+      hovered = host ? host.querySelector(".film") : null;
+      if (!queued) {
+        queued = true;
+        window.requestAnimationFrame(apply);
+      }
+    }, { passive: true });
+    ["ou:frame", "resize"].forEach(function (type) {
+      (type === "resize" ? window : document).addEventListener(type, function () {
+        measured = 0;
+      });
+    });
   }
 
   /* ========================================================= click ripple */
@@ -774,6 +853,7 @@
   Effects.shimmer = shimmer;
   pointerParallax();
   tilt();
+  filmLight();
   ripple();
   textLight();
   wake();
