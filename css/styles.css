@@ -961,13 +961,15 @@ html.frames body {
 /*
  * One static layer over the background: film grain (KSG texture), a soft
  * shade behind the content so the text reads, and the edge vignette.
+ * It sits on top of the fixed background itself, so it covers the whole
+ * screen, the header, HUD and footer strips included.
  * Static, so it is painted once; separate full-screen layers cost fill rate.
  */
-.frames .stage::before {
+.frames .bg::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 10;
   pointer-events: none;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -3382,6 +3384,11 @@ html.i18n-pending .frame-hud {
 .privacy {
   max-width: 760px;
   border-left: 2px solid var(--c-blue);
+}
+
+/* the privacy frame is one card: title and card stand in the middle together */
+.frame--privacy .frame__inner {
+  max-width: 760px;
 }
 
 .privacy__text {
