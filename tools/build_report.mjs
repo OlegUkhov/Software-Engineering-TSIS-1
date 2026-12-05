@@ -54,7 +54,7 @@ function page(title, bodyParts) {
 <script src="marked.min.js"></script><script src="mermaid.min.js"></script></head><body>
 <div id="out"></div>
 <script>
-const parts = ${JSON.stringify(bodyParts)};
+const parts = ${JSON.stringify(bodyParts).replace(/</g, "\\u003c")}; // docs quote "<script>" (T-08)
 const out = document.getElementById('out');
 for (const p of parts) {
   const wrap = document.createElement('div');
