@@ -141,7 +141,7 @@
       artBox = make("div", "viewer__art", artPage);
       canvas = make("canvas", "pixel", artBox);
       canvas.setAttribute("aria-hidden", "true");
-      if (OU.art) OU.art.film(artBox);
+      if (OU.art && OU.art.film) OU.art.film(artBox); // an older cached art.js has none
       info = make("div", "viewer__info", sheet);
 
       var bar = make("div", "viewer__bar", info);
@@ -461,8 +461,14 @@
   function openOnClick(trigger, group, index) {
     trigger.addEventListener("click", function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; // new tab still works
+      try {
+        Viewer.show(group, index);
+      } catch (err) {
+        // the viewer failed: say so in the console and let the plain link work
+        if (window.console) console.error(err);
+        return;
+      }
       event.preventDefault();
-      Viewer.show(group, index);
     });
   }
 
