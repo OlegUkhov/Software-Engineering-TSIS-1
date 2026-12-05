@@ -54,6 +54,8 @@ function page(title, bodyParts) {
 <script src="marked.min.js"></script><script src="mermaid.min.js"></script></head><body>
 <div id="out"></div>
 <script>
+// same key as tools/build_docx.mjs: diagrams are matched by their source text
+function diagramKey(t) { t = t.replace(/\\s+/g, ' ').trim(); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(16); }
 const parts = ${JSON.stringify(bodyParts).replace(/</g, "\\u003c")}; // docs quote "<script>" (T-08)
 const out = document.getElementById('out');
 for (const p of parts) {
@@ -61,7 +63,7 @@ for (const p of parts) {
   wrap.className = p.cls || '';
   let html = p.html || marked.parse(p.md, { gfm: true });
   wrap.innerHTML = html; // build-time document from our own docs/, never part of the site
-  wrap.querySelectorAll('pre code.language-mermaid').forEach((c) => { const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = c.textContent; c.parentNode.replaceWith(d); });
+  wrap.querySelectorAll('pre code.language-mermaid').forEach((c) => { const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = c.textContent; d.dataset.key = diagramKey(c.textContent); c.parentNode.replaceWith(d); });
   out.appendChild(wrap);
 }
 mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict', flowchart: { useMaxWidth: true } });
@@ -221,5 +223,26 @@ for (const [name, file] of [["01_Report.pdf", "report.html"], ["03_AI_Evidence.p
   writeFileSync(join(DIST, name), Buffer.from(pdf.result.data, "base64"));
   console.log("dist/" + name, Math.round(Buffer.from(pdf.result.data, "base64").length / 1024) + " KB");
 }
+
+/* diagrams as PNG for the Word version (tools/build_docx.mjs) */
+const DIAG = join(DIST, "diagrams");
+rmSync(DIAG, { recursive: true, force: true });
+mkdirSync(DIAG, { recursive: true });
+await send("Emulation.setDeviceMetricsOverride", { width: 900, height: 1200, deviceScaleFactor: 2, mobile: false });
+await send("Page.navigate", { url: "file:///" + join(BUILD, "report.html").replace(/\\/g, "/") });
+for (let i = 0, ready; i < 240 && ready !== true; i++) {
+  await sleep(250);
+  ready = (await send("Runtime.evaluate", { expression: "window.__ready", returnByValue: true })).result?.result?.value;
+}
+const boxes = (await send("Runtime.evaluate", { returnByValue: true, expression: "[...document.querySelectorAll('.mermaid[data-key]')].map(d => { const r = d.querySelector('svg').getBoundingClientRect(); return { key: d.dataset.key, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; })" })).result.result.value;
+const manifest = {};
+for (const b of boxes) {
+  if (manifest[b.key]) continue;
+  const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: b.x, y: b.y, width: b.w, height: b.h, scale: 1 } });
+  writeFileSync(join(DIAG, b.key + ".png"), Buffer.from(shot.result.data, "base64"));
+  manifest[b.key] = { file: b.key + ".png", width: Math.round(b.w), height: Math.round(b.h) };
+}
+writeFileSync(join(DIAG, "manifest.json"), JSON.stringify(manifest, null, 1));
+console.log("dist/diagrams: " + Object.keys(manifest).length + " PNG");
 ws.close();
 proc.kill();

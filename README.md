@@ -28,6 +28,10 @@ npx html-validate "*.html"      # markup validation (Node.js required)
 node tools/run_tests.mjs        # browser tests T-01…T-19 in Chrome (CHROME=…msedge.exe for Edge, EXTERNAL=1 to request external links)
 node tools/firefox_smoke.mjs    # Firefox smoke test (WebDriver BiDi)
 node tools/perf_measure.mjs before|after   # frame rate and style work on the real GPU, CPU slowed 4x/6x
+
+# submission (libraries in .tmp/build, see the script headers):
+node tools/build_report.mjs     # dist/01_Report.pdf, dist/03_AI_Evidence.pdf, dist/diagrams/*.png
+node tools/build_docx.mjs       # dist/TSIS1_Oleg_Ukhov.docx: everything in one Word file (for Google Docs)
 ```
 
 Results go to `.tmp/` (git-ignored); the report is `docs/07-test-report.md`.
