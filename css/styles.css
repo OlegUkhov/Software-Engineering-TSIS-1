@@ -814,6 +814,14 @@ html.viewer-open {
   transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 
+/* touch screens and the menu panel: full 44 px targets (NFR-01, defect D-01) */
+@media (max-width: 1199.98px), (pointer: coarse) {
+  .lang-switch__btn,
+  .sound-toggle {
+    min-height: 44px;
+  }
+}
+
 .lang-switch__btn:hover,
 .sound-toggle:hover {
   color: var(--c-glow);
