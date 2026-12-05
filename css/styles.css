@@ -4073,7 +4073,7 @@ html.i18n-pending .frame-hud {
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) and (color: color-mix(in srgb, red, blue)) {
   @media (forced-colors: none) {
-    .fx .frame.is-active :is(p, dd, figcaption, cite, .ticks li, .flip__name, .flip__desc, .tile__title, .art-card__title, .medal__text, .contact-link__value, .lang-levels__name, .lang-levels__level, .timeline__what, .exp__title, .duo__title, .plan__title, .book__title):not(.is-split, .stat, .highlight, .frame-hint, .frame-head__num, .timeline__when, .not-found__code, .form-summary, .field__error, .form-status) {
+    .fx .frame.is-active :is(p, dd, figcaption, cite, .ticks li, .flip__name, .flip__desc, .tile__title, .art-card__title, .medal__text, .contact-link__value, .lang-levels__name, .lang-levels__level, .timeline__what, .exp__title, .duo__title, .plan__title, .book__title):not(.is-split, .stat, .highlight, .frame-hint, .frame-head__num, .frame-head__action, .timeline__when, .not-found__code, .form-summary, .field__error, .form-status) {
       background-image: linear-gradient(100deg,
         var(--tx, var(--c-ink)) 0%,
         var(--tx, var(--c-ink)) 32%,
@@ -4091,7 +4091,10 @@ html.i18n-pending .frame-hud {
       background-position: calc(100% - var(--t, 0) * 100%) 0;
     }
 
-    /* links and buttons inside keep their own colour and hover light */
+    /* links and buttons inside keep their own colour and hover light.
+       A paragraph that only holds a button (.frame-head__action) gets no
+       shine at all: text clipping paints through every glyph inside it,
+       the visually hidden "(opens in a new tab)" included. */
     .fx .frame.is-active :is(p, dd, figcaption) :is(a, button, .btn, .badge) {
       -webkit-text-fill-color: currentcolor;
     }
