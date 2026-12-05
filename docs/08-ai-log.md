@@ -324,13 +324,33 @@ Reading the table:
 - **Not done here (student):** remote debugging on the student's own phone (`chrome://inspect` over USB, Performance panel, 10–15 s on Home and on the album frame, before on commit `d58173b`, after on `main`). Steps in `07-test-report.md` §6.3.
 - **AI-style pass (§7.2 p.8):** not applicable (no site text changed).
 
+### Exchange #10 · implementation and testing (deployment, phase 6)
+- **Date:** 2026-12-06
+- **Tool / model (as shown in the interface):** Claude Code (CLI), model `claude-opus-5-5` (Opus 5.5), auto mode
+- **Context given:** `CLAUDE.md` §14 (InfinityFree, HTTPS, no passwords in the repository); `.htaccess`; the test tools from exchanges #8 and #9; the subdomain created by the student.
+- **Exact prompts (Russian, original):**
+  > туториал на infinityfree. зарегался, что именно нужно создать
+  >
+  > (the student sends the account link for `24b032091.freedev.app`) Насчет ssl он сказал что для subdomain больше нельзя
+  >
+  > загрузи сам файлы
+- **Response (summary):** a step-by-step guide (account, subdomain, SSL, upload), then, on request, the upload itself. To keep the FTP password out of the chat and the repository, the agent wrote `tools/deploy_ftp.sh`, which reads it from a git-ignored netrc file that the student fills in by hand; the agent only ever printed the file's shape with the password hidden.
+- **Problems found and fixed:**
+  1. The student's `! notepad .tmptp.netrc` ran in a POSIX shell, which ate the backslash: the file was created as `.tmpftp.netrc` in the repository root, a path **not** covered by `.gitignore`, and held only the password. The agent moved it into `.tmp/` before anything was committed and completed the netrc line around the password without displaying it.
+  2. Every upload ended with `451`: Windows curl (schannel) and this FTP server disagree on closing a TLS data channel. Fixed with `--ftp-ssl-control` (login encrypted, public files sent plain).
+  3. `curl` against the site got empty replies: the host's bot protection. The agent switched the live checks to a real browser and wrote `tools/live_check.mjs`.
+  4. The live check found a host cookie (`__test`), which made the privacy statement incomplete. Statement extended in kk/ru/en, redeployed, retested (`09-launch.md` §4).
+  5. `/.git/config` gave no HTTP status at all; the agent checked the page (browser error page, connection closed by the host) before counting it as "not served", and wrote that down instead of calling it a 404.
+- **Verification:** the full suite against the host (16 / 16, 268 checks), `live_check.mjs` (16 / 16), screenshots in `docs/09-launch/` looked at one by one.
+- **AI-style pass (§7.2 p.8):** yes for the new privacy sentence (EN, RU); the Kazakh sentence is AI-written and must be proofread by the student.
+
 ## Coverage of exchange categories (T7)
 
 | Category | Exchanges |
 |---|---|
 | planning | #1, #2 |
-| implementation | #3, #4, #6, #9 |
-| testing | #8, #9 (measurement before and after) |
+| implementation | #3, #4, #6, #9, #10 |
+| testing | #8, #9 (measurement before and after), #10 (deployed site) |
 | debugging | #3, #4, #5, #6, #9 |
 | refactoring | #4, #5, #9 |
 | review | #7 |

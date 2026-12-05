@@ -28,7 +28,8 @@ The Chromium runner starts the browser headless and **without the GPU** (`--disa
 | Privacy grep | no phone number, 12-digit ID or grade/GPA/scholarship term on the site (§5) |
 | Site defects found | **1** (D-01), fixed and retested |
 | Manual user test (T-16) | done by the student's roommate; two complaints (freezes on the phone, layout), both fixed (§3, §4) |
-| Pending (human / deployed) | T-10 on Safari, iOS and Android; T-12, T-13 on the deployed site; NFR-06 on the student's phone (§6.3) |
+| Deployed site (T-12, T-13), 2026-12-06 | `https://24b032091.freedev.app`: full suite **16 / 16 tests, 268 checks**; `live_check.mjs` **16 / 16** (certificate, headers, redirect, 404, hidden paths, Kazakh letters) |
+| Pending (human) | T-10 on Safari, iOS and Android; NFR-06 on the student's phone (§6.3) |
 
 ## 3. Test results
 
@@ -47,8 +48,8 @@ Traceability to acceptance criteria: `06-traceability.md`.
 | T-09 | Accessibility | Every page: `img` alt, landmarks, `lang`, skip link, inline SVGs hidden or labelled, button names; Tab from the top on Home; heading levels in all 20 frames; exposed `h1` after the merge; reduced motion on and off | all present; skip link first and visible; every Tab stop shows focus; no skipped levels; one exposed `h1`; no firefly or split letters under reduced motion | 16 Tab stops on Home, all with a focus indicator; others as expected (35 checks) | Pass |
 | T-10 | Browsers | Chrome and Edge: full suite. Firefox: `firefox_smoke.mjs`, all pages × 3 languages, the 20-frame route, the form, console | same behaviour | Chrome and Edge pass; Firefox 19 / 19 | **Partial**: Safari (macOS/iOS) and Chrome on Android pending (student, real devices) |
 | T-11 | Error handling | Open `404.html`; block `en.json` while switching; block the dictionary on first load; JavaScript off; `?lang=xx` and `#nope` | 404 page with header, 3 languages and a link home, switches language; page stays readable in Russian with a notice; JS off shows all frames as a normal page; bad parameters ignored | as expected (6 checks). The host's own 404 routing is checked in T-12 | Pass (local) |
-| T-12 | Deployed HTTPS | — | — | — | **Pending** (phase 6) |
-| T-13 | UTF-8 / Kazakh on the host | — | — | — | **Pending** (phase 6) |
+| T-12 | Deployed HTTPS | `BASE=https://24b032091.freedev.app EXTERNAL=1 node tools/run_tests.mjs` (the whole suite against the host); `node tools/live_check.mjs https://24b032091.freedev.app` | every test as locally; valid certificate; HTTP → HTTPS; security headers; custom 404; `docs/`, `tools/`, `*.md` not served | suite 16 / 16, 268 checks (all languages, navigation, form, mobile layout, assets, no failed requests). Certificate `freedev.app` (wildcard of the host) by ZeroSSL ECC DV SSL CA 2, valid to 2027-02-02, TLS 1.3; `http://…/education.html` ends on `https://…/education.html`; HSTS `max-age=86400`, `nosniff`, `strict-origin-when-cross-origin`, `DENY`; unknown URL, `/docs/`, `/docs/01-requirements.md`, `/tools/run_tests.mjs`, `/CLAUDE.md`, `/README.md` → 404 with the site's own page; `/.git/config` → connection closed by the host. One host cookie found (`__test`, see §5) | Pass |
+| T-13 | UTF-8 / Kazakh on the host | `live_check.mjs`: open Home with `?lang=kk`, read `Content-Type`, `lang`, title and the page text; screenshots in `docs/09-launch/` | `charset=UTF-8`; Kazakh letters render | `Content-Type: text/html; charset=UTF-8`; `lang=kk`, title «Олег Ухов · ҚБТУ студенті»; letters ә ғ қ ң ө ұ ү і found on the page (һ does not occur in the site's Kazakh text); screenshots show correct glyphs in Tektur and Onest | Pass |
 | T-14 | Metadata | Every page × language: `<title>` and `meta description` against the dictionary; titles unique | equal and unique | as expected (19 checks) | Pass |
 | T-15 | Performance budget | First load of each page with cache off, including the merge; portrait size; failed requests; console | ≤ 1.5 MB, portrait ≤ 250 KB, no failed requests | 603–609 KB per page (all five chapters after the merge); portrait 113 KB; no failed requests | Pass (Edge after TD-07) |
 | T-15b | Whole run | Console exceptions and HTTP errors over the whole run | none except the deliberately blocked dictionary | none | Pass |
@@ -86,14 +87,15 @@ Listed honestly, because each made a test fail before the cause was found.
 
 | Area | Check | Result |
 |---|---|---|
-| HTTPS | `.htaccess`: HTTP → HTTPS 301 (also behind the host's proxy via `X-Forwarded-Proto`); `Strict-Transport-Security: max-age=86400` (why one day: exchange #7, finding 5) | in place; live check `curl -I` in T-12 |
-| Headers | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` | in place; live check in T-12 |
+| HTTPS | `.htaccess`: HTTP → HTTPS 301 (also behind the host's proxy via `X-Forwarded-Proto`); `Strict-Transport-Security: max-age=86400` (why one day: exchange #7, finding 5) | verified on the host (T-12) |
+| Headers | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` | verified on the host (T-12) |
 | Content-Security-Policy | `<meta>` on every page: `default-src 'self'`; scripts only from the site (+ `'inline-speculation-rules'`, JSON only); styles, fonts, images (`data:` for drawn art) from the site; `object-src 'none'`; `form-action 'self' mailto:` | in place; no CSP violations in the console during the whole run (T-15b) |
 | Untrusted input | no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function` or `document.write` in `js/` (grep: 0 hits); dictionary text and form input go through `textContent`; `?lang=` checked against a whitelist; the mail draft is built with `encodeURIComponent` | T-08: input with `<script>` not rendered; T-11: unknown `?lang=` ignored |
 | Graceful failure | missing dictionary → Russian text stays with a notice; JS off → all content readable; failed merge → chapters stay separate pages | T-11 |
 | Secrets | no credentials in the code or docs (grep for key/password/token/secret: only the `.gitignore` comment and the README rule); `.gitignore` covers `.env*`, `*.pem`, `*.key`, `ftp-credentials*`, `secrets*`, `.claude/settings.local.json`; FTP password stays in the InfinityFree panel | checked |
+| Cookies | the site's code writes none (`document.cookie` unused); on the host InfinityFree's bot protection sets `__test` (first visit, then a reload with `?i=1`) | named in the privacy statement (kk/ru/en) after T-12, commit `f879686` |
 | Private data | grep over the repository: no phone-number pattern, no 12-digit ID, no GPA / score / scholarship term in the site files; private facts removed from history before the first push (exchange #7, finding 4) | checked |
-| Hidden files on the host | `.htaccess` returns 404 for `docs/`, `tools/`, `.git/`, `.tmp/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | rules tested with regex; live check in T-12 |
+| Hidden files on the host | `.htaccess` returns 404 for `docs/`, `tools/`, `.git/`, `.tmp/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `README.md` | verified on the host (T-12); `/.git/` is refused by the host itself |
 | Dependencies | none at run time (no npm packages, no CDN); fonts self-hosted under OFL | checked |
 | Backup | git history locally and on GitHub (`origin`); a full bundle of the pre-rewrite history in `.tmp/` | in place |
 
@@ -149,6 +151,4 @@ Record the result here and in exchange #9.
 | Test | Who / where | What to record |
 |---|---|---|
 | T-10 | student: iPhone (Safari) and an Android phone, if available | pages, language switch, menu, form, sound after the first tap, mute |
-| T-12 | student + agent after the upload | every page and language on `https://…freedev.app`, HTTPS redirect, headers (`curl -I`), host cookies, 404 for an unknown URL and for `/docs/` |
-| T-13 | after the upload | Kazakh letters ә ғ қ ң ө ұ ү һ і on the deployed pages |
 | NFR-06 on a phone | student, §6.3 | frame rate and screenshots |
