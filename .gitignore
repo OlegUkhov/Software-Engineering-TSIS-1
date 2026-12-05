@@ -1,0 +1,28 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Secrets and credentials (FTP, hosting, tokens) - never commit
+.env
+.env.*
+*.pem
+*.key
+ftp-credentials*
+secrets*
+
+# Local tooling
+node_modules/
+__pycache__/
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Build outputs for the submission package (built from docs/)
+dist/
+*.pdf
+!docs/**/*.pdf
