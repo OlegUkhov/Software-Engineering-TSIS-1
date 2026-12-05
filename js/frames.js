@@ -9,6 +9,12 @@
  *   The frames of all five pages form one route (01/20 ... 20/20): walking
  *   past the last frame of a page opens the next page, and walking back
  *   from the first frame opens the previous page at its last frame (#last).
+ *   Once this page has settled, the other four pages are fetched and their
+ *   frames join this document (merge, D-14): from then on the whole route
+ *   is one deck, a step into another chapter is an ordinary frame change
+ *   (no page load), and the address, the tab title, the menu, the HUD and
+ *   the Back button follow the chapter (history.pushState). If a page cannot
+ *   be fetched, nothing changes: chapters open as separate pages.
  *
  *   Accessibility: hidden frames are inert; a polite live region announces
  *   "Frame 3 of 20: title"; keyboard moves put focus on the new frame;
@@ -78,6 +84,30 @@
   });
   if (pageIndex === -1) total = frames.length; // 404: a route of its own
 
+  // Which chapter (page) every frame belongs to, and what each chapter puts
+  // in <head> and on <main>; filled for the other pages by merge() (D-14).
+  var merged = false;
+  var titleEl = document.querySelector("title[data-i18n]");
+  var descEl = document.querySelector('meta[name="description"][data-i18n-attr]');
+  var chapterMeta = [];
+  function pageClass(el) {
+    var m = /(?:^|\s)(page--[\w-]+)/.exec(el.className);
+    return m ? m[1] : "";
+  }
+  function metaOf(doc, mainEl) {
+    var title = doc.querySelector("title[data-i18n]");
+    var desc = doc.querySelector('meta[name="description"][data-i18n-attr]');
+    return {
+      title: title ? title.getAttribute("data-i18n") : "",
+      desc: desc ? desc.getAttribute("data-i18n-attr") : "",
+      cls: mainEl ? pageClass(mainEl) : ""
+    };
+  }
+  if (pageIndex >= 0) chapterMeta[pageIndex] = metaOf(document, main);
+  frames.forEach(function (frame) {
+    frame.setAttribute("data-chapter", String(pageIndex));
+  });
+
   function titleKey(frame) {
     var label = document.getElementById(frame.getAttribute("aria-labelledby"));
     var keyed = label && (label.hasAttribute("data-i18n") ? label : label.querySelector("[data-i18n]"));
@@ -146,18 +176,26 @@
   if (monogram) {
     status = make("div", "hud-status");
     status.setAttribute("aria-hidden", "true");
-    var code = make("span", "hud-status__code", status);
-    code.textContent = pageIndex >= 0 ? pad(pageIndex + 1) + "/" + pad(links.length) : "404";
+    status.code = make("span", "hud-status__code", status);
+    status.code.textContent = pageIndex >= 0 ? pad(pageIndex + 1) + "/" + pad(links.length) : "404";
     status.frame = make("span", "hud-status__frame", status);
     monogram.insertAdjacentElement("afterend", status);
   }
   // Glowing route under the desktop navigation (geometry measured, drawn in CSS)
+  var routeUpdate = function () {};
   (function route() {
     var list = document.querySelector(".site-nav__list");
     if (!list || !links.length) return;
-    links.forEach(function (link, i) {
-      link.parentNode.classList.toggle("is-passed", pageIndex >= 0 && i < pageIndex);
-    });
+    function passed() {
+      links.forEach(function (link, i) {
+        link.parentNode.classList.toggle("is-passed", pageIndex >= 0 && i < pageIndex);
+      });
+    }
+    passed();
+    routeUpdate = function () {
+      passed();
+      measure();
+    };
     function measure() {
       var centre = function (a) {
         var li = a.parentNode;
@@ -218,13 +256,23 @@
       frame.classList.add("is-overflowing"); // the frame scrolls itself; nothing is hidden
     }
   }
+  // Every frame is marked, only the one on screen is measured now; the
+  // others are measured just before they come in (fitNow in show and drag).
+  // With all twenty frames in one document (D-14) measuring them all at
+  // once took about 120 ms.
   function fitAll() {
     frames.forEach(function (frame) {
-      var hidden = frame.classList.contains("is-hidden");
-      if (hidden) frame.classList.add("is-measuring");
-      fit(frame);
-      if (hidden) frame.classList.remove("is-measuring");
+      frame.needsFit = true;
     });
+    fitNow(frames[current]);
+  }
+  function fitNow(frame) {
+    if (!frame || !frame.needsFit) return;
+    frame.needsFit = false;
+    var hidden = frame.classList.contains("is-hidden");
+    if (hidden) frame.classList.add("is-measuring");
+    fit(frame);
+    if (hidden) frame.classList.remove("is-measuring");
   }
   OU.frames = {
     refit: function (frame) {
@@ -235,6 +283,7 @@
     // main.js renders it ahead (D-13); from a middle frame there is none.
     neighbours: function () {
       var list = [];
+      if (merged) return list; // every page is in this document already
       var next = chapterLink(1);
       var prev = chapterLink(-1);
       if (next && current === frames.length - 1) list.push(next.getAttribute("href"));
@@ -253,6 +302,48 @@
     return links[pageIndex + dir] || null;
   }
 
+  /* ------------------------------------------------------------ chapters */
+  function chapterOf(i) {
+    return parseInt(frames[i].getAttribute("data-chapter"), 10);
+  }
+  // first and last frame index of the chapter that frame i belongs to
+  function chapterRange(i) {
+    var c = chapterOf(i);
+    var s = i;
+    var e = i;
+    while (s > 0 && chapterOf(s - 1) === c) s--;
+    while (e < frames.length - 1 && chapterOf(e + 1) === c) e++;
+    return [s, e];
+  }
+  function chapterStart(c) {
+    for (var i = 0; i < frames.length; i++) if (chapterOf(i) === c) return i;
+    return -1;
+  }
+  function chapterByPath(path) {
+    if (/\/$/.test(path)) path += "index.html";
+    for (var i = 0; i < links.length; i++) if (links[i].pathname === path) return i;
+    return -1;
+  }
+  // Another chapter of the merged deck became current: the menu, the header
+  // code, the route, the tab title, the description and <main> follow it.
+  function setChapter(c) {
+    var from = chapterMeta[pageIndex];
+    pageIndex = c;
+    links.forEach(function (link, i) {
+      if (i === c) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    if (status) status.code.textContent = pad(c + 1) + "/" + pad(links.length);
+    routeUpdate();
+    var meta = chapterMeta[c];
+    if (!meta) return;
+    if (titleEl && meta.title) titleEl.setAttribute("data-i18n", meta.title);
+    if (descEl && meta.desc) descEl.setAttribute("data-i18n-attr", meta.desc);
+    if (OU.i18n && OU.i18n.apply) OU.i18n.apply(document.head);
+    if (from && from.cls) main.classList.remove(from.cls);
+    if (meta.cls) main.classList.add(meta.cls);
+  }
+
   function setActive(index, initial) {
     frames.forEach(function (frame, i) {
       var on = i === index;
@@ -267,6 +358,7 @@
       }
     });
     current = index;
+    if (merged && chapterOf(index) !== pageIndex) setChapter(chapterOf(index));
     updateHud(initial);
   }
 
@@ -274,8 +366,14 @@
     var n = offset + current + 1;
     countNow.textContent = pad(n);
     countAll.textContent = "/" + pad(total);
+    // the dots are the frames of the current chapter
+    var range = chapterRange(current);
+    var count = range[1] - range[0] + 1;
+    while (dots.children.length < count) make("i", "", dots);
+    while (dots.children.length > count) dots.removeChild(dots.lastChild);
     Array.prototype.forEach.call(dots.children, function (dot, i) {
-      dot.className = i === current ? "is-on" : i < current ? "is-past" : "";
+      var k = range[0] + i;
+      dot.className = k === current ? "is-on" : k < current ? "is-past" : "";
     });
     var key = titleKey(frames[current]);
     if (key) name.setAttribute("data-i18n", key);
@@ -290,7 +388,7 @@
       var off = edge.dir < 0 ? atStart : atEnd;
       edge.el.classList.toggle("is-off", off);
       // past the page boundary the edge names the next chapter
-      var leaving = edge.dir < 0 ? current === 0 : current === frames.length - 1;
+      var leaving = edge.dir < 0 ? current === range[0] : current === range[1];
       var link = leaving ? chapterLink(edge.dir) : null;
       var label = link ? link.querySelector("[data-i18n]") : null;
       edge.label.textContent = label ? t(label.getAttribute("data-i18n")) || plainText(label) : "";
@@ -354,9 +452,10 @@
     if (from === to) return;
     play(how === "key" || how === "button" ? "flip" : "swish");
     setActive(target);
+    fitNow(to);
     announce();
     // keyboard moves focus to the new frame; a HUD button that just became disabled hands it over too
-    if (how === "key" || (document.activeElement && document.activeElement.disabled)) focusFrame(to);
+    if (how === "key" || how === "nav" || (document.activeElement && document.activeElement.disabled)) focusFrame(to);
     if (reduced) {
       afterShow(to);
       return;
@@ -393,12 +492,19 @@
     }
   }
 
+  // The address names the frame: the chapter's page, plus #frame after its
+  // first frame. A new chapter is a new history entry (Back returns to the
+  // previous chapter, as between pages); frames inside a chapter replace it.
   function afterShow(frame) {
-    var id = frame.id;
-    var hash = current === 0 ? "" : "#" + id;
-    if (window.location.hash !== hash) {
+    var hash = current === chapterRange(current)[0] ? "" : "#" + frame.id;
+    var loc = window.location;
+    var path = merged ? links[pageIndex].pathname : loc.pathname;
+    var newPage = path !== loc.pathname;
+    var url = path + (newPage ? "" : loc.search) + hash;
+    if (url !== loc.pathname + loc.search + loc.hash) {
       try {
-        window.history.replaceState(null, "", hash || window.location.pathname + window.location.search);
+        if (newPage) window.history.pushState({ ou: 1 }, "", url);
+        else window.history.replaceState(null, "", url);
       } catch (e) {
         /* file:// or strict mode: the address simply stays */
       }
@@ -439,7 +545,8 @@
     else if (key === "ArrowLeft" || key === "PageUp") dir = -1;
     else if (key === "Home" || key === "End") {
       event.preventDefault();
-      var target = key === "Home" ? 0 : frames.length - 1;
+      var range = chapterRange(current);
+      var target = key === "Home" ? range[0] : range[1];
       if (target !== current) show(target, target > current ? 1 : -1, "key");
       return;
     } else if (key === "Escape" && drag) {
@@ -558,7 +665,10 @@
       if (drag.peer) resetPeer(drag.peer);
       drag.peer = peer;
       drag.dir = dir;
-      if (peer) peer.classList.add("is-peeking");
+      if (peer) {
+        peer.classList.add("is-peeking");
+        fitNow(peer);
+      }
     }
     var width = main.clientWidth;
     // past the page boundary there is nothing to pull: resistance + chapter hint
@@ -654,7 +764,7 @@
   /* ------------------------------------------------------ hashes and links */
   function indexFromHash(hash) {
     if (!hash || hash === "#") return 0;
-    if (hash === "#last") return frames.length - 1;
+    if (hash === "#last") return chapterRange(current)[1];
     var id = decodeURIComponent(hash.slice(1));
     var el = document.getElementById(id);
     if (!el) return -1;
@@ -663,6 +773,7 @@
   }
 
   window.addEventListener("hashchange", function () {
+    if (merged) return; // popstate below knows the chapter as well
     var index = indexFromHash(window.location.hash);
     if (index >= 0 && index !== current) show(index, index > current ? 1 : -1, "hash");
   });
@@ -744,4 +855,143 @@
   window.addEventListener("pageshow", function (event) {
     if (event.persisted) root.classList.remove("is-leaving", "leave-next", "leave-prev");
   });
+
+  /* ------------------------------------------- one route, one document (D-14)
+   * The other pages are fetched once this one has settled; their frames are
+   * set up like this page's own (pictures, cards, letters, the form, the
+   * current language) while hidden, then join the deck in route order. */
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement("script");
+      el.src = src;
+      el.onload = resolve;
+      el.onerror = function () {
+        reject(new Error(src + " did not load"));
+      };
+      document.head.appendChild(el);
+    });
+  }
+
+  function fetchPage(link) {
+    return window.fetch(link.href, { credentials: "same-origin" }).then(function (response) {
+      if (!response.ok) throw new Error(link.getAttribute("href") + ": HTTP " + response.status);
+      return response.text();
+    }).then(function (text) {
+      return new window.DOMParser().parseFromString(text, "text/html");
+    });
+  }
+
+  function setUp(frame) {
+    if (OU.art) OU.art.renderAll(frame);
+    if (OU.ui) OU.ui.init(frame);
+    if (OU.i18n && OU.i18n.apply) OU.i18n.apply(frame);
+    if (OU.letters) OU.letters(frame);
+    if (OU.contactForm) OU.contactForm(frame);
+  }
+
+  function join(docs) {
+    if (merged) return;
+    var first = frames[0];
+    var after = frames[frames.length - 1].nextSibling; // the edge zones follow the frames
+    var parts = docs.map(function (doc, i) {
+      if (!doc) return null;
+      var list = doc.querySelectorAll("#main > .frame");
+      var expected = parseInt(links[i].getAttribute("data-frames"), 10);
+      if (list.length !== expected) throw new Error(links[i].getAttribute("href") + ": " + list.length + " frames, the menu says " + expected);
+      chapterMeta[i] = metaOf(doc, doc.getElementById("main"));
+      return list;
+    });
+    parts.forEach(function (list, i) {
+      if (!list) return;
+      Array.prototype.forEach.call(list, function (src) {
+        var frame = document.importNode(src, true);
+        frame.setAttribute("data-chapter", String(i));
+        frame.classList.add("is-hidden");
+        frame.setAttribute("inert", "");
+        frame.setAttribute("aria-hidden", "true");
+        main.insertBefore(frame, i < pageIndex ? first : after);
+        setUp(frame);
+      });
+    });
+    var here = frames[current];
+    frames = Array.prototype.slice.call(main.querySelectorAll(":scope > .frame"));
+    frames.forEach(function (frame, i) {
+      frame.setAttribute("data-index", String(i));
+    });
+    current = frames.indexOf(here);
+    offset = 0;
+    merged = true;
+    frames.forEach(function (frame) {
+      if (frame.getAttribute("data-chapter") !== String(pageIndex)) frame.needsFit = true;
+    });
+    updateHud();
+    document.dispatchEvent(new CustomEvent("ou:merged"));
+  }
+
+  function merge() {
+    if (merged || pageIndex < 0 || links.length < 2) return;
+    if (!window.fetch || !window.DOMParser || !window.history || !window.history.pushState) return;
+    Promise.all(links.map(function (link, i) {
+      return i === pageIndex ? null : fetchPage(link);
+    })).then(function (docs) {
+      // the pixel covers of the hobbies page come with their own script
+      var covers = !OU.covers && docs.some(function (doc) {
+        return doc && doc.querySelector("#main [data-work]");
+      });
+      return (covers ? loadScript("js/covers.js") : Promise.resolve()).then(function () {
+        return docs;
+      });
+    }).then(join).catch(function (error) {
+      if (window.console) window.console.warn("[frames] chapters stay separate pages:", error);
+    });
+  }
+
+  // A link to another chapter (menu, chapter cards): main.js asks first.
+  OU.frames.open = function (link) {
+    if (!merged) return false;
+    var c = chapterByPath(link.pathname);
+    if (c < 0) return false;
+    var index = chapterStart(c);
+    if (link.hash === "#last") index = chapterRange(index)[1];
+    else if (link.hash) {
+      var el = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      var frame = el && el.closest(".frame");
+      if (frame && frames.indexOf(frame) >= 0) index = frames.indexOf(frame);
+    }
+    if (index === current) focusFrame(frames[current]);
+    else show(index, index > current ? 1 : -1, "nav");
+    return true;
+  };
+
+  // Back and Forward between chapters of the merged deck
+  window.addEventListener("popstate", function () {
+    if (!merged) return;
+    var c = chapterByPath(window.location.pathname);
+    if (c < 0) return;
+    var index = chapterStart(c);
+    var hash = window.location.hash;
+    if (hash === "#last") index = chapterRange(index)[1];
+    else if (hash && hash !== "#") {
+      var el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      var frame = el && el.closest(".frame");
+      if (frame && frames.indexOf(frame) >= 0) index = frames.indexOf(frame);
+    }
+    if (index !== current) show(index, index > current ? 1 : -1, "hash");
+  });
+
+  // after this page's own entrance, in a quiet moment
+  function mergeLater() {
+    var idle = window.requestIdleCallback || function (fn) {
+      return window.setTimeout(fn, 1);
+    };
+    window.setTimeout(function () {
+      idle(merge, { timeout: 2000 });
+    }, 700);
+  }
+  function mergeOnLoad() {
+    if (document.readyState === "complete") mergeLater();
+    else window.addEventListener("load", mergeLater, { once: true });
+  }
+  if (document.prerendering) document.addEventListener("prerenderingchange", mergeOnLoad, { once: true });
+  else mergeOnLoad();
 })();

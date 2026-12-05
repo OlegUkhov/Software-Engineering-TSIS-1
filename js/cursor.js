@@ -70,6 +70,10 @@
   function splitAll() {
     document.querySelectorAll(HOSTS).forEach(split);
   }
+  // frames added later (frames.js, D-14) get their letters too
+  OU.letters = function (scope) {
+    if (!reduced) scope.querySelectorAll(HOSTS).forEach(split);
+  };
 
   // Letters near the cursor rise and glow; the further away, the less.
   function proximity(host, x) {

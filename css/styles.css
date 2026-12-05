@@ -1006,6 +1006,14 @@ html.frames body {
   pointer-events: none;
 }
 
+/* Hidden frames skip rendering their content: with all twenty frames in one
+   document (D-14) laying them all out after the merge took about 120 ms.
+   The frame being measured (frames.js fitNow), the outgoing one and the
+   neighbour pulled in by a drag are rendered. */
+.frames .frame.is-hidden:not(.is-measuring, .is-leaving-frame, .is-peeking) {
+  content-visibility: hidden;
+}
+
 /* the outgoing frame and the neighbour pulled in by a drag stay visible */
 .frames .frame.is-leaving-frame,
 .frames .frame.is-peeking {

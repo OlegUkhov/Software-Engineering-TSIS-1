@@ -485,9 +485,12 @@
     return shelf ? shelf.querySelector(".shelf__title") : null;
   }
 
-  function collections() {
+  /* Every setup below takes a scope (the document, or frames that frames.js
+     adds later, D-14) and skips what it has already set up. */
+  function collections(scope) {
     // 1. Cards with artwork and a Wikipedia link (albums 10/10, games at 100%)
-    document.querySelectorAll(".art-grid").forEach(function (list) {
+    scope.querySelectorAll(".art-grid:not([data-ui])").forEach(function (list) {
+      list.setAttribute("data-ui", "");
       var heading = headingBefore(list);
       var group = { items: [] };
       Array.prototype.slice.call(list.children).forEach(function (li, i) {
@@ -518,7 +521,7 @@
     });
 
     // 2. Plain lists become small cards (9/10 albums, games, screen favourites)
-    document.querySelectorAll(".nine-list, .shelf__list").forEach(function (list) {
+    scope.querySelectorAll(".nine-list:not(.is-tiled), .shelf__list:not(.is-tiled)").forEach(function (list) {
       var heading = headingBefore(list);
       var group = { items: [] };
       Array.prototype.slice.call(list.children).forEach(function (li, i) {
@@ -532,8 +535,8 @@
   }
 
   /* ================================================================= Flips */
-  function flips() {
-    var cards = Array.prototype.slice.call(document.querySelectorAll(".flip__card"));
+  function flips(scope) {
+    var cards = Array.prototype.slice.call(scope.querySelectorAll(".flip__card:not([role])"));
     if (!cards.length) return;
     function set(card, on, silent) {
       if ((card.getAttribute("aria-pressed") === "true") === on) return;
@@ -579,9 +582,10 @@
   }
 
   /* ================================================================= Books */
-  function books() {
-    var shelf = document.querySelector(".books");
+  function books(scope) {
+    var shelf = scope.querySelector(".books:not([data-ui])");
     if (!shelf) return;
+    shelf.setAttribute("data-ui", "");
     var items = Array.prototype.slice.call(shelf.querySelectorAll(".book"));
     var open = null;
     var list = items.map(function (book, i) {
@@ -647,8 +651,9 @@
   }
 
   /* Home chapter cards: a small pixel emblem per chapter, same style as all cards */
-  function previews() {
-    document.querySelectorAll(".preview__link").forEach(function (link) {
+  function previews(scope) {
+    scope.querySelectorAll(".preview__link").forEach(function (link) {
+      if (link.querySelector(".preview__art")) return;
       var title = link.querySelector(".preview__title");
       var art = make("span", "art preview__art");
       art.setAttribute("aria-hidden", "true");
@@ -657,8 +662,13 @@
     });
   }
 
-  previews();
-  collections();
-  flips();
-  books();
+  OU.ui = {
+    init: function (scope) {
+      previews(scope);
+      collections(scope);
+      flips(scope);
+      books(scope);
+    }
+  };
+  OU.ui.init(document);
 })();

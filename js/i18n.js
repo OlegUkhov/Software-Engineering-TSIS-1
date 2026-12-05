@@ -91,6 +91,11 @@
     });
   }
 
+  // frames.js adds the other pages' frames later (D-14): translate them too
+  I18n.apply = function (scope) {
+    if (I18n.dict) apply(scope);
+  };
+
   function updateButtons() {
     document.querySelectorAll("[data-lang]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === I18n.lang));

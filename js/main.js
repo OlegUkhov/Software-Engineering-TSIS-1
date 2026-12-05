@@ -1,8 +1,8 @@
 /*
  * main.js: navigation and the contact form.
- *   Nav: mobile menu (Esc, backdrop, focus return) and a short fade +
- *        "swish" before moving to another page (FR-02); moving between
- *        frames of one page is frames.js.
+ *   Nav: mobile menu (Esc, backdrop, focus return). A link to another page
+ *        opens its frames in this document once frames.js has brought them
+ *        in (D-14); before that, a "swish" and an ordinary page load (FR-02).
  *   ContactForm: client-side validation with messages in the current
  *        language, then a mailto: draft; nothing is stored or sent (FR-10).
  */
@@ -91,9 +91,10 @@
     });
   }
 
-  // Leaving the page: "swish", then navigate. With cross-document view
-  // transitions the browser slides the pages (D-13); without them a short
-  // fade into darkness first.
+  // Another page of the site. Its frames are already here (frames.js, D-14):
+  // walk there inside this document, no page load. Otherwise "swish", then
+  // navigate: with cross-document view transitions the browser slides the
+  // pages (D-13); without them a short fade into darkness first.
   document.addEventListener("click", function (event) {
     var link = event.target.closest("a[href]");
     if (!link || event.defaultPrevented || event.button !== 0) return;
@@ -101,6 +102,11 @@
     if (link.target || link.hasAttribute("download") || link.origin !== window.location.origin) return;
     if (link.pathname === window.location.pathname) return; // same page or an anchor on it
     if (root.classList.contains("is-dragging")) return;
+    if (OU.frames && OU.frames.open && OU.frames.open(link)) {
+      event.preventDefault();
+      Nav.close(false);
+      return;
+    }
     play("swish");
     if (OU.reducedMotion) return;
     event.preventDefault();
@@ -176,8 +182,15 @@
     });
     if (document.prerendering) document.addEventListener("prerenderingchange", begin, { once: true });
     else begin();
+    // all pages are in this document now (frames.js, D-14): nothing to render ahead
+    document.addEventListener("ou:merged", function () {
+      started = false;
+      window.clearTimeout(timer);
+      if (rules) rules.remove();
+      rules = null;
+    });
     document.addEventListener("ou:prefchange", function () {
-      if (!rules) return;
+      if (!rules || !started) return;
       rules.remove(); // the browser drops the old renders first...
       rules = null;
       key = null;
@@ -189,98 +202,106 @@
   });
 
   /* --------------------------------------------------------- ContactForm */
-  var form = document.getElementById("contact-form");
-  if (!form) {
-    document.addEventListener("ou:langchange", updateToggleLabel);
-    return;
-  }
+  document.addEventListener("ou:langchange", updateToggleLabel);
 
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var fields = {
-    name: form.elements.name,
-    email: form.elements.email,
-    message: form.elements.message
-  };
-  var summary = document.getElementById("form-summary");
-  var status = form.querySelector(".form-status");
-  var currentErrors = [];
-  var submittedOnce = false;
-  form.noValidate = true; // our own messages replace the browser's (still used without JS)
 
-  function validate() {
-    var errors = [];
-    var name = fields.name.value.trim();
-    var email = fields.email.value.trim();
-    var message = fields.message.value.trim();
-    if (!name) errors.push({ field: "name", key: "form.err.required" });
-    else if (name.length > 80) errors.push({ field: "name", key: "form.err.namelen" });
-    if (!email) errors.push({ field: "email", key: "form.err.required" });
-    else if (!EMAIL_RE.test(email)) errors.push({ field: "email", key: "form.err.email" });
-    if (!message) errors.push({ field: "message", key: "form.err.required" });
-    else if (message.length < 10 || message.length > 2000) errors.push({ field: "message", key: "form.err.msglen" });
-    return errors;
-  }
+  // Set up once per form: the page's own, or the one frames.js adds later
+  // with the other pages' frames (D-14).
+  function contactForm(form) {
+    if (form.hasAttribute("data-ui")) return;
+    form.setAttribute("data-ui", "");
+    var fields = {
+      name: form.elements.name,
+      email: form.elements.email,
+      message: form.elements.message
+    };
+    var summary = document.getElementById("form-summary");
+    var status = form.querySelector(".form-status");
+    var currentErrors = [];
+    var submittedOnce = false;
+    form.noValidate = true; // our own messages replace the browser's (still used without JS)
 
-  function errorBox(name) {
-    return document.getElementById("f-" + name + "-err");
-  }
+    function validate() {
+      var errors = [];
+      var name = fields.name.value.trim();
+      var email = fields.email.value.trim();
+      var message = fields.message.value.trim();
+      if (!name) errors.push({ field: "name", key: "form.err.required" });
+      else if (name.length > 80) errors.push({ field: "name", key: "form.err.namelen" });
+      if (!email) errors.push({ field: "email", key: "form.err.required" });
+      else if (!EMAIL_RE.test(email)) errors.push({ field: "email", key: "form.err.email" });
+      if (!message) errors.push({ field: "message", key: "form.err.required" });
+      else if (message.length < 10 || message.length > 2000) errors.push({ field: "message", key: "form.err.msglen" });
+      return errors;
+    }
 
-  function render(errors) {
-    Object.keys(fields).forEach(function (name) {
-      var error = errors.filter(function (e) {
-        return e.field === name;
-      })[0];
-      var box = errorBox(name);
-      if (error) {
-        // Fallback to the browser's own message if the dictionary is unavailable.
-        box.textContent = t(error.key) || fields[name].validationMessage || "!";
-        box.hidden = false;
-        fields[name].setAttribute("aria-invalid", "true");
+    function errorBox(name) {
+      return document.getElementById("f-" + name + "-err");
+    }
+
+    function render(errors) {
+      Object.keys(fields).forEach(function (name) {
+        var error = errors.filter(function (e) {
+          return e.field === name;
+        })[0];
+        var box = errorBox(name);
+        if (error) {
+          // Fallback to the browser's own message if the dictionary is unavailable.
+          box.textContent = t(error.key) || fields[name].validationMessage || "!";
+          box.hidden = false;
+          fields[name].setAttribute("aria-invalid", "true");
+        } else {
+          box.textContent = "";
+          box.hidden = true;
+          fields[name].removeAttribute("aria-invalid");
+        }
+      });
+      if (errors.length) {
+        summary.textContent = t("form.err.summary");
+        summary.hidden = !summary.textContent;
       } else {
-        box.textContent = "";
-        box.hidden = true;
-        fields[name].removeAttribute("aria-invalid");
+        summary.textContent = "";
+        summary.hidden = true;
       }
-    });
-    if (errors.length) {
-      summary.textContent = t("form.err.summary");
-      summary.hidden = !summary.textContent;
-    } else {
-      summary.textContent = "";
-      summary.hidden = true;
     }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      submittedOnce = true;
+      status.textContent = "";
+      currentErrors = validate();
+      render(currentErrors);
+      if (currentErrors.length) {
+        fields[currentErrors[0].field].focus();
+        return;
+      }
+      var name = fields.name.value.trim();
+      var email = fields.email.value.trim();
+      var subject = t("form.subject", { name: name }) || "Message from " + name;
+      var body = fields.message.value.trim() + "\n\n" + name + " <" + email + ">";
+      var to = form.getAttribute("data-to");
+      window.location.href =
+        "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      status.textContent = t("form.ok");
+    });
+
+    // After the first attempt, errors update live as the visitor fixes them.
+    form.addEventListener("input", function () {
+      if (!submittedOnce) return;
+      currentErrors = validate();
+      render(currentErrors);
+    });
+
+    document.addEventListener("ou:langchange", function () {
+      if (currentErrors.length) render(currentErrors); // messages follow the new language
+      if (status.textContent) status.textContent = t("form.ok");
+    });
   }
 
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-    submittedOnce = true;
-    status.textContent = "";
-    currentErrors = validate();
-    render(currentErrors);
-    if (currentErrors.length) {
-      fields[currentErrors[0].field].focus();
-      return;
-    }
-    var name = fields.name.value.trim();
-    var email = fields.email.value.trim();
-    var subject = t("form.subject", { name: name }) || "Message from " + name;
-    var body = fields.message.value.trim() + "\n\n" + name + " <" + email + ">";
-    var to = form.getAttribute("data-to");
-    window.location.href =
-      "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    status.textContent = t("form.ok");
-  });
-
-  // After the first attempt, errors update live as the visitor fixes them.
-  form.addEventListener("input", function () {
-    if (!submittedOnce) return;
-    currentErrors = validate();
-    render(currentErrors);
-  });
-
-  document.addEventListener("ou:langchange", function () {
-    updateToggleLabel();
-    if (currentErrors.length) render(currentErrors); // messages follow the new language
-    if (status.textContent) status.textContent = t("form.ok");
-  });
+  OU.contactForm = function (scope) {
+    var form = scope.querySelector("#contact-form");
+    if (form) contactForm(form);
+  };
+  OU.contactForm(document);
 })();
