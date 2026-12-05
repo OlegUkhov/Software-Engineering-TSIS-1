@@ -4161,9 +4161,12 @@ html.i18n-pending .frame-hud {
   background-image:
     radial-gradient(calc(28% + var(--fv, 0) * 12%) calc(24% + var(--fv, 0) * 8%) at 30% 34%, rgb(255, 70, 185), transparent),
     radial-gradient(calc(30% + var(--fv, 0) * 8%) calc(26% + var(--fv, 0) * 12%) at 70% 64%, rgb(30, 195, 255), transparent),
-    linear-gradient(118deg, var(--film-deep));
+    linear-gradient(calc(118deg + var(--fx) * 55deg - var(--fy) * 35deg), var(--film-deep));
   background-size: 200% 200%, 200% 200%, 170% 170%;
   background-position: var(--fpos2), var(--fpos2), var(--fpos);
+  /* the hue runs further round the circle as the film moves: the colours
+     do not only slide, they change */
+  filter: hue-rotate(calc(var(--fx) * 70deg + var(--fy) * 40deg));
 }
 
 /* the film as light, and the glint where the pointer looks at it */
@@ -4172,7 +4175,7 @@ html.i18n-pending .frame-hud {
   opacity: 0.16;
   background-image:
     radial-gradient(circle at var(--hx) var(--hy), rgba(255, 255, 255, 0.55), rgba(190, 230, 255, 0.2) 22%, transparent 48%),
-    linear-gradient(118deg, var(--film));
+    linear-gradient(calc(118deg - var(--fx) * 40deg + var(--fy) * 30deg), var(--film));
   background-size: 100% 100%, 170% 170%;
   background-position: 0 0, var(--fpos);
 }

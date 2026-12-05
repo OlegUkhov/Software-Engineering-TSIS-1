@@ -698,8 +698,8 @@
         fy = clamp(((py - b.top) / b.height) * 2 - 1, -1, 1).toFixed(2);
       } else {
         // the others answer more quietly, to where the pointer is on screen
-        fx = (clamp((px - b.left - b.width / 2) / halfW, -1, 1) * 0.6).toFixed(2);
-        fy = (clamp((py - b.top - b.height / 2) / halfH, -1, 1) * 0.6).toFixed(2);
+        fx = (clamp((px - b.left - b.width / 2) / halfW, -1, 1) * 0.85).toFixed(2);
+        fy = (clamp((py - b.top - b.height / 2) / halfH, -1, 1) * 0.85).toFixed(2);
       }
       var hx = clamp(((px - b.left) / b.width) * 100, -60, 160).toFixed(0);
       var hy = clamp(((py - b.top) / b.height) * 100, -60, 160).toFixed(0);
@@ -768,8 +768,8 @@
           ty = clamp(((py - b.top) / b.height) * 2 - 1, -1, 1);
         } else {
           // let go: flow back to the quiet place the other films are at
-          tx = clamp((px - b.left - b.width / 2) / halfW, -1, 1) * 0.6;
-          ty = clamp((py - b.top - b.height / 2) / halfH, -1, 1) * 0.6;
+          tx = clamp((px - b.left - b.width / 2) / halfW, -1, 1) * 0.85;
+          ty = clamp((py - b.top - b.height / 2) / halfH, -1, 1) * 0.85;
         }
         var thx = clamp(((px - b.left) / b.width) * 100, -60, 160);
         var thy = clamp(((py - b.top) / b.height) * 100, -60, 160);
