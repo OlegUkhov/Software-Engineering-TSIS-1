@@ -9,10 +9,8 @@
  *            is open (a modal <dialog> sits in the browser's top layer) the
  *            firefly moves into the dialog, otherwise it would be hidden
  *            under it. Its position is shared with effects.js (OU.cursor),
- *            which lights up the particles near it. A short rainbow trails
- *            the light while it moves, and the light it casts on the forest
- *            behind (.fx-light) is a rainbow halo that turns towards the
- *            movement. Text fields keep the normal text cursor.
+ *            which lights up the particles near it. Text fields keep the
+ *            normal text cursor.
  *            Off on touch screens and under prefers-reduced-motion.
  *
  *   Letters  headings and navigation labels marked with data-letters are
@@ -153,20 +151,6 @@
     var ring = make("span", "firefly__ring", fly);
     var core = make("span", "firefly__core", document.body);
     core.setAttribute("aria-hidden", "true");
-    // the rainbow: soft drops in the colours of the bubble film that trail
-    // the light like a comet tail (each one follows the one before it)
-    var bow = make("div", "rainbow", document.body);
-    bow.setAttribute("aria-hidden", "true");
-    var drops = [];
-    var BOW = ["#9fe8ff", "#6fc8ff", "#7f9cff", "#a596ff", "#cf9cf4", "#ff9fd6", "#ffb8b4", "#e6e6b0", "#9ff2dc", "#7fe4f4"];
-    BOW.forEach(function (colour, d) {
-      var el = make("span", "rainbow__drop", bow);
-      el.style.setProperty("--d", String(d));
-      el.style.setProperty("--c", colour);
-      drops.push({ el: el, x: -100, y: -100 });
-    });
-    var trail = 0; // how visible the rainbow is: it shows while the light moves
-    var turn = 0; // the angle of the light's colours, it follows the movement
     root.classList.add("has-firefly");
 
     var x = -100;
@@ -209,28 +193,10 @@
       var angle = Math.atan2(vy, vx);
       fly.style.transform = "translate3d(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px,0)";
       glow.style.transform = "rotate(" + angle.toFixed(3) + "rad) scale(" + (1 + speed * 0.5).toFixed(3) + "," + (1 - speed * 0.25).toFixed(3) + ")";
-      // the light's rainbow turns towards where the light is going
-      if (speed > 0.02) {
-        var diff = Math.atan2(Math.sin(angle - turn), Math.cos(angle - turn));
-        turn += diff * 0.08 * Math.min(1, speed * 4);
-      }
-      if (light) light.style.transform = "translate3d(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px,0) rotate(" + turn.toFixed(3) + "rad)";
-      var px = gx;
-      var py = gy;
-      var spread = 0;
-      drops.forEach(function (drop) {
-        drop.x += (px - drop.x) * 0.45;
-        drop.y += (py - drop.y) * 0.45;
-        spread += Math.abs(px - drop.x) + Math.abs(py - drop.y);
-        drop.el.style.transform = "translate3d(" + drop.x.toFixed(1) + "px," + drop.y.toFixed(1) + "px,0)";
-        px = drop.x;
-        py = drop.y;
-      });
-      trail += (Math.min(1, spread / 50) - trail) * 0.2;
-      bow.style.opacity = trail.toFixed(3);
+      if (light) light.style.transform = "translate3d(" + gx.toFixed(1) + "px," + gy.toFixed(1) + "px,0)";
       OU.cursor.x = gx;
       OU.cursor.y = gy;
-      if (Math.abs(x - gx) + Math.abs(y - gy) + Math.abs(vx) + Math.abs(vy) + spread > 0.2 || trail > 0.01) {
+      if (Math.abs(x - gx) + Math.abs(y - gy) + Math.abs(vx) + Math.abs(vy) > 0.2) {
         window.requestAnimationFrame(step);
       } else {
         running = false;
@@ -251,10 +217,6 @@
         shown = true;
         gx = x;
         gy = y;
-        drops.forEach(function (drop) {
-          drop.x = x;
-          drop.y = y;
-        });
         root.classList.add("firefly-on");
       }
       core.style.transform = "translate3d(" + x + "px," + y + "px,0)";
@@ -294,7 +256,6 @@
     new MutationObserver(function () {
       var host = document.querySelector("dialog[open]") || document.body;
       if (fly.parentNode !== host) {
-        host.appendChild(bow);
         host.appendChild(fly);
         host.appendChild(core);
       }

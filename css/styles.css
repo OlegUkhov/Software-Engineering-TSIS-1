@@ -508,14 +508,7 @@ cite {
   height: 620px;
   margin: -310px 0 0 -310px;
   border-radius: 50%;
-  /* a rainbow halo: a pale core, the film's colours around it (cursor.js turns
-     it towards the movement); screen blending lights the forest behind */
-  background:
-    radial-gradient(closest-side, rgba(210, 238, 255, 0.3), rgba(210, 238, 255, 0) 38%),
-    conic-gradient(rgba(111, 214, 255, 0.5), rgba(127, 156, 255, 0.46), rgba(184, 160, 255, 0.46), rgba(255, 159, 214, 0.5), rgba(143, 240, 228, 0.42), rgba(111, 214, 255, 0.5));
-  -webkit-mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.6) 34%, rgba(0, 0, 0, 0.22) 62%, transparent);
-  mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.6) 34%, rgba(0, 0, 0, 0.22) 62%, transparent);
-  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(170, 230, 255, 0.16), rgba(90, 170, 255, 0.06) 45%, transparent);
   transform: translate3d(50vw, 40vh, 0);
   will-change: transform;
 }
@@ -3689,36 +3682,6 @@ html.i18n-pending .frame-hud {
 .has-firefly.firefly-on body,
 .has-firefly.firefly-on body *:not(input):not(textarea):not(select) {
   cursor: none;
-}
-
-/* the rainbow that trails the light: ten soft drops in the film's colours
-   (cursor.js sets --c and --d), overlapping into a tapering ribbon */
-.rainbow {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 9998;
-  pointer-events: none;
-  opacity: 0;
-}
-
-:root:not(.firefly-on) .rainbow {
-  visibility: hidden;
-}
-
-.rainbow__drop {
-  --size: calc(38px - var(--d, 0) * 2.2px);
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--size);
-  height: var(--size);
-  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--c, #8fe3ff) 0 22%, color-mix(in srgb, var(--c, #8fe3ff) 55%, transparent) 50%, transparent);
-  mix-blend-mode: screen;
-  opacity: calc(1 - var(--d, 0) * 0.06);
-  will-change: transform;
 }
 
 /* 21b. Glass and iridescence (after the components, so it wins) ------------
