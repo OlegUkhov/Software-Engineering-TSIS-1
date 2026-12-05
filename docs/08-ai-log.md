@@ -247,15 +247,94 @@ Summary: 4 accepted, 1 corrected, 2 rejected (minimum required: 3 / 1 / 1).
 - **Verification:** `python tools/check_i18n.py` → "249 keys x 3 languages … OK"; `npx html-validate "*.html"` → exit 0; `node --check js/*.js` → OK; stop-list grep over `i18n/en.json`, `i18n/ru.json` → 0 hits; the new Russian text has no long dash.
 - **AI-style pass (§7.2 p.8):** yes for the new `privacy.text` (EN, RU). The Kazakh sentence ("қойынды ашық тұрғанда бірнеше техникалық мәнді") is AI-written and must be proofread by the student.
 
-#### Coverage of exchange categories (T7)
+### Exchange #8 · testing (phase 4: traceability, executed tests, defects)
+- **Date:** 2026-12-05 / 2026-12-06
+- **Tool / model (as shown in the interface):** Claude Code (CLI), model `claude-opus-5-5` (Opus 5.5), auto mode
+- **Context given:** `CLAUDE.md` §8 T6 and §12 (test pool T-01 … T-16, "never invent results"); `docs/01-requirements.md` (AC-01 … AC-21 as the test basis); the whole site; the browsers installed on the laptop.
+- **Exact prompt (Russian, original):**
+  > что там с фазой 4 и стипендией еще? реши все чтобы проблем не было. Название я поменял, если на уровне кода нужно что-то сделай, то поменяй тоже, поменялась только цифра с 2 на 1
+- **Response (summary):** The agent wrote two dependency-free test drivers instead of a checklist to tick by hand: `tools/run_tests.mjs` drives Chrome and Edge through the DevTools Protocol (real mouse and keyboard events, device emulation for 360 / 768 / 1440 px, reduced-motion emulation, blocked requests for error cases, an `AudioContext` probe installed before the page scripts); `tools/firefox_smoke.mjs` drives Firefox through WebDriver BiDi. Each test checks values against the dictionaries in `i18n/*.json`, not against strings typed into the test, so a wrong translation key fails the test. Results go to `.tmp/test-results.json`; the report copies the numbers from there.
+- **Output used:** both drivers; tests T-01 … T-09, T-11, T-14, T-15, T-15b, T-17, T-18 (T-19 came with exchange #9); `06-traceability.md`; `07-test-report.md` with the security review.
+- **Problems found:**
+  1. **Site defect D-01:** language buttons and the sound toggle in the mobile menu were 40 px tall (NFR-01: 44 px). Fixed in commit `693c154`, retested in T-04/T-05.
+  2. **Nine test-tool defects** (TD-01 … TD-09 in `07-test-report.md` §4.2): the first failing runs were the tests' fault, for example `element.click()` is not a user gesture, so audio could never unlock (TD-04); `\d` inside a template literal silently became `d` (TD-06); headless Edge without a GPU never answers a `requestAnimationFrame` probe (TD-07). Every failure was traced to its cause before it was called a test defect; none was "fixed" by weakening the expected value.
+  3. A PowerShell clean-up that killed browser processes by command line also matched the agent's own shell (it contained the profile name). Since then processes are filtered by name.
+- **Changes made:** D-01 fix; test code fixes; docs `06`, `07`; backlog BL-54, BL-55.
+- **Verification:** final runs on 2026-12-06: Chrome 16/16 tests, 268 checks, with every external URL requested (61 answer 2xx/3xx); Edge all functional checks pass, T-15 after TD-07; Firefox 19/19. Static checks: `check_i18n.py` (249 keys × 3), `html-validate` (no errors), `node --check`.
+- **What the agent could not test and left to the student:** T-10 on Safari/iOS/Android, T-12 and T-13 on the deployed site, T-16 with another person, the phone measurement in `07` §6.3. These are marked "Pending" in `06` and `07`, not filled with expected values.
+- **AI-style pass (§7.2 p.8):** not applicable (no site text changed).
+
+### Exchange #9 · debugging and refactoring (performance on phones: complaint → measurement → fix)
+- **Date:** 2026-12-06
+- **Tool / model (as shown in the interface):** Claude Code (CLI), model `claude-opus-5-5` (Opus 5.5), auto mode
+- **Context given:** the state after phase 4 tests (commit `d58173b`); `css/styles.css`, `js/boot.js`, `js/effects.js`, `js/art.js`, `js/main.js`, `js/frames.js`; decisions D-11 … D-14 in `04-design.md`; NFR-06.
+- **Exact prompt (Russian, original; sent by the student in the middle of the phase 4 session):**
+  > 1. Облегчённый режим для телефонов (pointer: coarse или узкий экран): без плёнки пузыря, без «живого текста», без вращающихся рамок, без частиц, без пререндера. Облака замедлены или статичны. Склейка страниц только на ПК.
+  > 2. На ПК: плёнка пузыря только на картинке под курсором, а не на всех сразу; таймер «живого текста» реже или только для заголовков.
+  > 3. Замерить до и после: в Chrome DevTools с замедлением CPU в 4–6 раз и, если возможно, на вашем телефоне через удалённую отладку. Headless-замеры (12–32 fps) без GPU тут не показательны.
+  > 4. Прогнать тесты фазы 4 заново (tools/run_tests.mjs) и записать изменения в backlog и AI-журнал отдельным обменом. Это ещё и хорошая история для отчёта: «пользователь пожаловался → замер → исправление».
+- **Why the student asked:** the site lagged on the student's phone. Earlier frame rates in this log (12–32 fps) came from headless Chrome started with `--disable-gpu`, which renders in software; they said nothing about a real device.
+
+#### 1. Measure first
+The agent wrote `tools/perf_measure.mjs`: headless Chrome **without** `--disable-gpu`, so it renders on the laptop's real GPU (reported renderer: ANGLE, AMD Radeon 780M, Direct3D 11), and slows the CPU 4× and 6× with `Emulation.setCPUThrottlingRate` (the same mechanism as the DevTools "CPU: 4× / 6× slowdown" setting). Six scenarios, each run three times, median reported:
+- desktop 1440 × 900: the pointer sweeping across the album pictures; a text frame left alone (reading); walking through frames with the arrow key;
+- phone 360 × 740, DPR 3, touch, `pointer: coarse`: Home left alone; the album pictures left alone; walking through frames.
+Frame rate comes from `requestAnimationFrame` timestamps in the page; "slow" frames are those longer than 33.4 ms; style, layout and script time come from `Performance.getMetrics`. Each run also records the state (light mode, number of films, frames in the document, particles, speculation rules), so before and after can be told apart in the JSON (`.tmp/perf-before.json`, `.tmp/perf-after.json`, git-ignored).
+
+**Diagnosis from the "before" run:** on every scenario most of the main-thread time was **style recalculation**, not script or layout (for example, the phone album frame at 6×: 704 of 994 ms per second). Two sources:
+1. `filmLight` in `effects.js` wrote four custom properties on **every film on screen 15 times a second**, not just the hovered one (71 films after the merge; 18 on the album frame);
+2. the living-text clock wrote `--t` on the **whole active frame** ten times a second, and CSS derived a shine for all body text from it, so every text element restyled.
+The phone was paying for both without even having a pointer: touch screens ran the film drift on the same clock.
+
+#### 2. Changes made
+- **Light mode (new decision D-15).** `boot.js` sets `OU.lite` and `html.lite` for `(pointer: coarse), (max-width: 767.98px)`, once per load. In light mode: `art.js` creates no film; `effects.js` creates no particle canvas and does not start the text clock; `main.js` adds no speculation rules (no prerender); `frames.js` does not merge the other pages into the document; CSS stops the turning iridescent rims (`iri-turn`) and the cloud and fog drift. Kept: the forest, frames and their transitions, sound, the cursor-free glass.
+- **Desktop film:** only the picture under the pointer (or pressed, or holding focus) shows its film (`visibility` switched by `:hover/:active/:focus-within` on the picture); `filmLight` writes only to that one film. The quiet 15-per-second path for all other films was removed.
+- **Desktop living text:** headings only (the shine across body text was removed); the clock writes `--t` on the split headings of the active frame (`.letters`), not on the whole frame.
+
+**Intermediate result (same script, after these changes):** phone scenarios already at 60 fps idle; desktop reading frame at 6× only 25.5 → 39.2 fps. The agent then looked for what still restyled an idle desktop frame. With a small probe (pause all animations / clear all intervals / stop `requestAnimationFrame`, one at a time, measuring style time at 4×) the text clock still accounted for most of it. A trace showed 59–60 style recalculations a second instead of the expected 10: each tick of the clock changed the letters' colour, and `.ch` has `transition: color 0.2s`, so **every tick started a 0.2 s transition on every letter**, and the page restyled every frame without pause. Two more fixes:
+- no colour transition on the clock-driven letters (`transition-property: transform, text-shadow` there); a tick moves the hue by about 4.5°, the steps do not show;
+- the turning rim of the glow button is paused outside the frame on screen.
+One idea was tested and **dropped**: moving the cloud and aurora keyframes to viewport units, in case percentage transforms kept them on the main thread. The trace did not change (121 recalculations in 2 s before and after), so the change was reverted.
+
+#### 3. Result (same machine, same script, median of 3 runs)
+
+| Scenario | CPU | fps before → after | p95 frame, ms | slow frames, % | style work, ms/s | main-thread tasks, ms/s |
+|---|---|---|---|---|---|---|
+| desktop: pointer over the album pictures | 4× | 10.5 → **34.5** | 150.7 → 50.1 | 93.5 → 31.9 | 675 → 412.5 | 1007.9 → 966.7 |
+| desktop: pointer over the album pictures | 6× | 5.2 → **19** | 300.7 → 83.5 | 100 → 76 | 705.3 → 432.7 | 1024.3 → 999.3 |
+| desktop: reading a text frame (idle) | 4× | 49.4 → **59.9** | 33.5 → 16.8 | 8.6 → 0 | 373.2 → 197.2 | 641.7 → 413.1 |
+| desktop: reading a text frame (idle) | 6× | 25.5 → **53.1** | 83.6 → 33.4 | 40.6 → 4.7 | 617 → 321.1 | 964 → 637.9 |
+| desktop: walking frames | 4× | 33.8 → **42.7** | 83.4 → 50.1 | 23.9 → 12.4 | 505.7 → 406 | 1154.5 → 1097.9 |
+| desktop: walking frames | 6× | 12.4 → **17.6** | 267.2 → 167 | 88.6 → 73.6 | 672.8 → 517.4 | 1305.4 → 1246.9 |
+| phone: home screen (idle) | 4× | 59.4 → **59.9** | 16.8 → 16.8 | 0.8 → 0 | 278.5 → 57.2 | 600.1 → 165 |
+| phone: home screen (idle) | 6× | 47.6 → **59.9** | 33.5 → 16.8 | 15.3 → 0 | 413.5 → 74.3 | 879.8 → 268.1 |
+| phone: album pictures (idle) | 4× | 28 → **59.9** | 66.9 → 17.1 | 38.7 → 0 | 581.6 → 34 | 854.8 → 149.6 |
+| phone: album pictures (idle) | 6× | 14.3 → **59.9** | 134.1 → 16.8 | 51.7 → 0 | 704 → 60.6 | 993.7 → 244.5 |
+| phone: walking frames | 4× | 39.2 → **51.4** | 66.8 → 17.3 | 17.7 → 3.5 | 510 → 267.4 | 1064.8 → 915.4 |
+| phone: walking frames | 6× | 17.4 → **51** | 133.6 → 33.3 | 64 → 4.8 | 702.2 → 279.7 | 1268.2 → 1025.7 |
+
+Reading the table:
+- **Phones:** an idle page is now at 60 fps with the CPU slowed 6× (before: 14–48 fps), style work dropped 5–17×. Walking through frames on a phone at 6×: 17 → 51 fps.
+- **Desktop:** reading a text frame is at 60 fps at 4× (49 before). The pointer sweeping across many pictures at 4× went from 10 to 35 fps; at 6× it is still under 30 fps (19). This is a sweep across 18 tilting cards at a sixth of the CPU speed; without throttling every scenario, desktop and phone, runs at 59–60 fps (`07-test-report.md` §6.2).
+- Main-thread task time on the desktop sweep barely moved (1008 → 967 ms/s) while style time fell by 260 ms/s: at 4–6× the main thread is always full, the gain shows as more frames done in the same time.
+
+- **Output used:** all changes above except the viewport-unit experiment.
+- **Problems found in the agent's own work:** (1) the first "after" run showed less gain on the desktop reading frame than expected, which led to the transition finding; without the second measurement it would have been missed. (2) The first desktop half of T-19 timed out: it reopened `activities.html#albums` after the phone half, and a change of hash alone does not reload the page; the URL now differs (`?desktop`).
+- **Verification:** `tools/perf_measure.mjs` before/after (table above); new test **T-19** (light mode at 360 px with touch: `lite` class, 0 visible films, no particle canvas, 8 frames in the document, no speculation rules, no `fx-text`, no running `iri-`/`drift-2` animations, frames still change; at 1440 px: full effects, 20 frames, films hidden at rest, exactly one film visible under the pointer); T-04/T-05 now walk the frames page by page, because phones no longer have a merged deck; the full phase 4 suite rerun in Chrome, Edge and Firefox (exchange #8, `07-test-report.md`).
+- **Not done here (student):** remote debugging on the student's own phone (`chrome://inspect` over USB, Performance panel, 10–15 s on Home and on the album frame, before on commit `d58173b`, after on `main`). Steps in `07-test-report.md` §6.3.
+- **AI-style pass (§7.2 p.8):** not applicable (no site text changed).
+
+## Coverage of exchange categories (T7)
 
 | Category | Exchanges |
 |---|---|
 | planning | #1, #2 |
-| implementation | #3, #4, #6 |
-| debugging | #3, #4, #5, #6 |
-| refactoring | #4, #5 |
+| implementation | #3, #4, #6, #9 |
+| testing | #8, #9 (measurement before and after) |
+| debugging | #3, #4, #5, #6, #9 |
+| refactoring | #4, #5, #9 |
 | review | #7 |
-| testing | **missing**: phase 4 (`06-traceability.md`, `07-test-report.md`) has not been run yet; the next testing session becomes exchange #8 |
+
+All six categories are covered (T7 asks for at least six exchanges across planning, implementation, testing, debugging, refactoring and review).
 
 Not yet logged: the sessions behind commits `fb37cbd` … `b2a64a8` (shade and privacy frame, bubble film, firefly and tilt changes, one-document route D-14, iOS fixes). Their exact prompts are not in this file; they must be added from the session history rather than reconstructed from memory.

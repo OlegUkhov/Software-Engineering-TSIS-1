@@ -114,3 +114,19 @@ Effect on the plan: BL-13 now means "frame entry animations" instead of "reveal 
 | BL-51 | Apple devices: iPhone safe areas (header below the status bar, footer above the home bar, menu and HUD clear of the notch in landscape; `viewport-fit=cover` was set without them); iOS audio unlock on touchend/click with resume after interruptions; `display: none` fallback for hidden frames where `content-visibility` is missing (Safari < 18); hover zoom only under `(hover: hover)` so a tapped card does not stay zoomed. Checked in Chrome's iPhone emulation (390×844 and 844×390, DPR 3, safe-area insets): controls clear of the unsafe areas, no horizontal scroll. Not yet checked on a real iPhone/Safari (T-10) | NFR-01, NFR-03, T-10 | Must | S | done (real device: student) |
 | BL-52 | GitHub button on the projects frame: the text shine (background-clip: text) on its paragraph painted the visually hidden "(opens in a new tab)" under the label, so the button looked shifted. The paragraph is excluded from the shine; checked that no other shining element holds hidden text | FR-06, NFR-03 | Must | S | done |
 
+
+### 2026-12-05 · Agentic review (phase 5, `08-ai-log.md` exchange #7)
+
+| ID | Item | Links | Priority | Size | Status |
+|---|---|---|---|---|---|
+| BL-56 | Review fixes: privacy statement names the tab-only technical values and says the site itself sets no cookies (kk/ru/en); `.htaccess` hides `CLAUDE.md`, `AGENTS.md`, `README.md`, `.claude/`; HSTS for one day; private facts in `CLAUDE.md` and `03-ethics.md` replaced by categories; history rewritten before the first push | NFR-04, NFR-05, AC-17 | Must | S | done |
+
+### 2026-12-06 · Phase 4 testing and the performance round
+
+| ID | Item | Links | Priority | Size | Status |
+|---|---|---|---|---|---|
+| BL-54 | Automated browser tests: `tools/run_tests.mjs` (Chrome/Edge via the DevTools Protocol, T-01…T-09, T-11, T-14, T-15, T-17…T-19) and `tools/firefox_smoke.mjs` (Firefox via WebDriver BiDi, T-10); results in `07-test-report.md` | T6, NFR-07 | Must | M | done |
+| BL-55 | Defect D-01: language buttons and sound toggle were 40 px tall in the mobile menu; 44 px on touch screens and below 1200 px | NFR-01 | Must | S | done |
+| BL-53 | Performance round after the student's complaint ("phones lag; the earlier 12–32 fps were headless numbers without a GPU"). Measured first (`tools/perf_measure.mjs`, real GPU, CPU throttled 4× and 6×), then: **light mode** for `(pointer: coarse)` or widths under 768 px (D-15): no bubble film, no living text, no turning rims, no particles, no pages rendered ahead, no merged deck, clouds still. **Desktop:** the film only on the picture under the pointer (was: all 71 films updated 15 times a second); living text only in headings (the shine across all body text removed); the clock writes `--t` on the split headings, not on the whole frame; no colour transition on the letters (every tick started 0.2 s transitions on every letter, so the page restyled every frame); turning button rims paused outside the frame on screen. Numbers before/after: `07-test-report.md` §6 | NFR-06, FR-12, D-15 | Must | M | done (real phone: student) |
+
+Effect on requirements: FR-12 now reads "effects on desktop; a light set on phones" (`01-requirements.md` change log 1.1). D-11 and D-12 are partly replaced by D-15 (`04-design.md`).

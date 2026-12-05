@@ -14,6 +14,9 @@ Static personal website for Oleg Ukhov in Kazakh, Russian and English, hosted on
 | i18n and shared-markup checks | `python tools/check_i18n.py` |
 | Refresh Russian fallback in HTML | `python tools/sync_fallback.py` |
 | Validate markup | `npx html-validate "*.html"` |
+| Browser tests (Chrome / Edge) | `node tools/run_tests.mjs` (`CHROME=<path to msedge.exe>`, `EXTERNAL=1`, `ONLY=T-04,T-19`) |
+| Firefox smoke test | `node tools/firefox_smoke.mjs` |
+| Performance before/after | `node tools/perf_measure.mjs <label>` (real GPU, CPU 4x/6x) |
 
 ## Conventions
 

@@ -5,7 +5,7 @@ Personal site of Oleg Ukhov, a third-year Information Systems student at KBTU. B
 - **Languages:** Қазақша · Русский · English (switch on every page, choice remembered)
 - **Stack:** semantic HTML, one CSS file, vanilla JavaScript. No frameworks, no build step, no runtime dependencies.
 - **Hosting:** InfinityFree free subdomain over HTTPS (see `docs/09-launch.md` after deployment)
-- **Status:** iteration 2 (frame navigation), agentic review done; tests (phase 4) and deployment (phase 6) pending
+- **Status:** iteration 2 (frame navigation, light mode for phones), agentic review and local tests done (`docs/07-test-report.md`); deployment (phase 6) and the human tests pending
 
 ## Run locally
 
@@ -22,7 +22,14 @@ Opening the HTML files directly (`file://`) shows the Russian fallback only, bec
 python tools/check_i18n.py      # dictionaries, keys used in HTML/JS, fallback text, shared header/footer
 python tools/sync_fallback.py   # after editing i18n/ru.json: copy Russian text into the HTML
 npx html-validate "*.html"      # markup validation (Node.js required)
+
+# with the local server running (Node.js 22+, no packages):
+node tools/run_tests.mjs        # browser tests T-01…T-19 in Chrome (CHROME=…msedge.exe for Edge, EXTERNAL=1 to request external links)
+node tools/firefox_smoke.mjs    # Firefox smoke test (WebDriver BiDi)
+node tools/perf_measure.mjs before|after   # frame rate and style work on the real GPU, CPU slowed 4x/6x
 ```
+
+Results go to `.tmp/` (git-ignored); the report is `docs/07-test-report.md`.
 
 ## Structure
 
