@@ -27,7 +27,8 @@ The Chromium runner starts the browser headless and **without the GPU** (`--disa
 | Static checks | 249 keys × 3 languages, identical key sets, every key used; HTML validation: no errors; all scripts parse |
 | Privacy grep | no phone number, 12-digit ID or grade/GPA/scholarship term on the site (§5) |
 | Site defects found | **1** (D-01), fixed and retested |
-| Pending (human / deployed) | T-10 on Safari, iOS and Android; T-12, T-13 on the deployed site; T-16 with another person; NFR-06 on the student's phone (§6.3) |
+| Manual user test (T-16) | done by the student's roommate; two complaints (freezes on the phone, layout), both fixed (§3, §4) |
+| Pending (human / deployed) | T-10 on Safari, iOS and Android; T-12, T-13 on the deployed site; NFR-06 on the student's phone (§6.3) |
 
 ## 3. Test results
 
@@ -51,7 +52,7 @@ Traceability to acceptance criteria: `06-traceability.md`.
 | T-14 | Metadata | Every page × language: `<title>` and `meta description` against the dictionary; titles unique | equal and unique | as expected (19 checks) | Pass |
 | T-15 | Performance budget | First load of each page with cache off, including the merge; portrait size; failed requests; console | ≤ 1.5 MB, portrait ≤ 250 KB, no failed requests | 603–609 KB per page (all five chapters after the merge); portrait 113 KB; no failed requests | Pass (Edge after TD-07) |
 | T-15b | Whole run | Console exceptions and HTTP errors over the whole run | none except the deliberately blocked dictionary | none | Pass |
-| T-16 | Manual user test | — | — | — | **Pending** (another person, student organises) |
+| T-16 | Manual user test (human) | The student's roommate used the site, among others on a phone, and told the student what bothered them (as reported by the student on 2026-12-06) | remarks recorded and fixed | Two complaints, nothing else reported: **freezes on the phone** (→ D-02, fixed by light mode D-15, BL-53, measured in §6) and **crooked blocks** on two kinds of slides: (a) the music slide (text and record not aligned → BL-45: text and record grouped, highlighted line aligned, commit `12180f1`); (b) the last slides with the contacts (→ BL-48: form button centred under the form, contact values shrink so the GitHub address stays on one line at 360 px, commit `12180f1`; privacy frame narrowed to its card so title and card are centred, commit `fb37cbd`). Retest of the layout: T-04/T-05/T-06 (every frame fits, no horizontal scroll at 360/768/1440 px in kk/ru/en) | Pass after fixes |
 | T-17 | Required content | First screen at 1440 and 360 px in kk/ru/en; projects, education, activities content against the dictionaries | AC-03, 05, 07, 08, 20, 21 | six projects complete; KBTU / IS / 3rd year / 2024; four school periods in order; five subject groups; all activity blocks; 45 works drawn by code, no `<img>` covers, all links https (13 checks) | Pass |
 | T-18 | Sound | Probe on `AudioContext` before page scripts; hover before any click; click; mute; click and hover muted; new page | no audio context before a gesture; the first click unlocks; mute stored and survives a page load | as expected (5 checks). Real iOS/Android audio policy: T-10 | Pass (Chromium) |
 | T-19 | Light mode (D-15) | 360 × 740 touch on the album frame; step a frame; then 1440 × 900 at rest and with the pointer on one picture | phone: `lite`, no film, particles, living text, turning rims, moving clouds, merge or prerender; frames still change. Desktop: full effects, films hidden at rest, exactly one under the pointer | phone: 0 films, no canvas, 8 frames (no merge), no speculation rules, no running `iri-`/`drift-2` animations; desktop: 18 films on the frame, 0 visible at rest, 1 under the pointer, 20 frames | Pass |
@@ -63,7 +64,7 @@ Traceability to acceptance criteria: `06-traceability.md`.
 | ID | Found by | Description | Fix | Retest |
 |---|---|---|---|---|
 | D-01 | T-04 (first run) | In the mobile menu the language buttons and the sound toggle were 40 px tall (NFR-01 asks for 44 × 44 on mobile) | `min-height: 44px` for these controls below 1200 px and on `(pointer: coarse)` (commit `693c154`) | T-04, T-05 pass, no control under 44 px |
-| D-02 | Student, on a real phone (exchange #9) | The site lagged on the phone; the desktop album frame dropped to about 10 fps with the CPU slowed 4× | Light mode D-15 and the desktop changes of BL-53 | `perf_measure.mjs` before/after (§6), T-19 |
+| D-02 | T-16 (the roommate's phone), passed on by the student (exchange #9) | The site lagged on the phone; the desktop album frame dropped to about 10 fps with the CPU slowed 4× | Light mode D-15 and the desktop changes of BL-53 | `perf_measure.mjs` before/after (§6), T-19 |
 
 ### 4.2 Test-tool defects (the site was right, the test was wrong)
 
@@ -150,5 +151,4 @@ Record the result here and in exchange #9.
 | T-10 | student: iPhone (Safari) and an Android phone, if available | pages, language switch, menu, form, sound after the first tap, mute |
 | T-12 | student + agent after the upload | every page and language on `https://…freedev.app`, HTTPS redirect, headers (`curl -I`), host cookies, 404 for an unknown URL and for `/docs/` |
 | T-13 | after the upload | Kazakh letters ә ғ қ ң ө ұ ү һ і on the deployed pages |
-| T-16 | another person (classmate, friend) | who, which tasks (find the projects, switch to Kazakh, send a draft), what was hard, defects, fixes |
 | NFR-06 on a phone | student, §6.3 | frame rate and screenshots |

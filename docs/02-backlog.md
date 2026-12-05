@@ -23,7 +23,7 @@ Method: a short Agile plan with two delivery iterations, MoSCoW priorities and T
 | BL-14 | Web Audio sound kit (hover / click / language / page / menu) + persisted mute | FR-11 | Should | M | 2 |
 | BL-15 | Original code-generated artwork for album / game / film cards | FR-08, AC-21 | Should | M | 2 |
 | BL-16 | Traceability table and at least 12 executed tests incl. automated checks (html-validate, link check, key parity, secret/PII grep) | all AC | Must | L | 2 |
-| BL-17 | Manual user test with at least one other person; record findings and fixes | NFR-03, T-16 | Must | S | 2 |
+| BL-17 | Manual user test with at least one other person; record findings and fixes (done by the student's roommate; freezes on the phone → BL-53, crooked blocks on the music slide → BL-45 and on the contact slides → BL-48 and the privacy-frame fix; `07-test-report.md` T-16) | NFR-03, T-16 | Must | S | 2 |
 | BL-18 | Security and dependability review (HTTPS, CSP, input handling, secrets, backups) | NFR-05 | Must | S | 2 |
 | BL-19 | Agentic code review, verify findings, log 3 accepted / 1 corrected / 1 rejected | T7 | Must | M | 2 |
 | BL-20 | Deploy to InfinityFree, HTTPS check, run T-12…T-15 on the host, screenshots, tag `v1.0-launch` | C-1, FR-13 | Must | M | 2 |

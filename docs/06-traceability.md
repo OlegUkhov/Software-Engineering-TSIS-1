@@ -47,4 +47,4 @@ Legend: **Pass** = executed and passed · **Pending (student)** = can only be do
 ## Coverage
 
 - 21 of 21 acceptance criteria have at least one executed test.
-- 20 test IDs are defined (T-01 … T-19 and T-15b); 16 run automatically in Chrome and Edge, T-10 partly in Firefox. T-12, T-13 and T-16 need the deployed site or another person.
+- 20 test IDs are defined (T-01 … T-19 and T-15b); 16 run automatically in Chrome and Edge, T-10 partly in Firefox. T-16 was done by a person (the student's roommate, `07` §3); T-12 and T-13 need the deployed site.

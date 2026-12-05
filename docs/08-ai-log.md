@@ -273,7 +273,7 @@ Summary: 4 accepted, 1 corrected, 2 rejected (minimum required: 3 / 1 / 1).
   > 2. На ПК: плёнка пузыря только на картинке под курсором, а не на всех сразу; таймер «живого текста» реже или только для заголовков.
   > 3. Замерить до и после: в Chrome DevTools с замедлением CPU в 4–6 раз и, если возможно, на вашем телефоне через удалённую отладку. Headless-замеры (12–32 fps) без GPU тут не показательны.
   > 4. Прогнать тесты фазы 4 заново (tools/run_tests.mjs) и записать изменения в backlog и AI-журнал отдельным обменом. Это ещё и хорошая история для отчёта: «пользователь пожаловался → замер → исправление».
-- **Why the student asked:** the site lagged on the student's phone. Earlier frame rates in this log (12–32 fps) came from headless Chrome started with `--disable-gpu`, which renders in software; they said nothing about a real device.
+- **Why the student asked:** in the manual user test (T-16) the student's roommate used the site and complained about freezes on the phone (and about crooked blocks on the music and contact slides, fixed earlier: BL-45, BL-48). Earlier frame rates in this log (12–32 fps) came from headless Chrome started with `--disable-gpu`, which renders in software; they said nothing about a real device.
 
 #### 1. Measure first
 The agent wrote `tools/perf_measure.mjs`: headless Chrome **without** `--disable-gpu`, so it renders on the laptop's real GPU (reported renderer: ANGLE, AMD Radeon 780M, Direct3D 11), and slows the CPU 4× and 6× with `Emulation.setCPUThrottlingRate` (the same mechanism as the DevTools "CPU: 4× / 6× slowdown" setting). Six scenarios, each run three times, median reported:
