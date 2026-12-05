@@ -50,7 +50,13 @@
         return null;
       }
     }
-    if (ctx.state === "suspended") ctx.resume();
+    // "suspended" before the first gesture, "interrupted" on iOS after a call
+    // or a trip to another app: ask again (the promise may be refused outside
+    // a gesture, that is fine, the next gesture asks again)
+    if (ctx.state !== "running" && ctx.resume) {
+      var asked = ctx.resume();
+      if (asked && asked.catch) asked.catch(function () {});
+    }
     return ctx;
   }
 
@@ -147,13 +153,29 @@
     if (Sound.enabled) Sound.play("blip");
   };
 
-  // The first gesture unlocks audio (browser autoplay rules: we follow them).
+  // A gesture unlocks audio (browser autoplay rules: we follow them). iOS
+  // Safari accepts only some gestures (touchend, click, keydown, not
+  // touchstart) and older iOS needs a sound started inside the gesture, so
+  // every gesture tries until the context runs, with a silent one-sample
+  // buffer the first time.
+  var primed = false;
   function unlock() {
     unlocked = true;
-    ensureContext();
+    if (ctx && ctx.state === "running") return;
+    var c = ensureContext();
+    if (!c || primed) return;
+    primed = true;
+    try {
+      var src = c.createBufferSource();
+      src.buffer = c.createBuffer(1, 1, 22050);
+      src.connect(c.destination);
+      src.start(0);
+    } catch (e) {
+      /* nothing to prime: the next real sound unlocks it */
+    }
   }
-  ["pointerdown", "keydown", "touchstart"].forEach(function (type) {
-    window.addEventListener(type, unlock, { once: true, passive: true, capture: true });
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(function (type) {
+    window.addEventListener(type, unlock, { passive: true, capture: true });
   });
 
   function isInternalPageLink(el) {

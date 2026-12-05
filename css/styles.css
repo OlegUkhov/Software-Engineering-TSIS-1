@@ -525,10 +525,26 @@ cite {
 }
 
 /* 6. Header: the HUD status bar -------------------------------------------- */
+/* iPhone safe areas (viewport-fit=cover): the forest runs under the notch,
+   the status bar and the home bar; the controls stay clear of them.
+   Elsewhere env() is 0. */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+html.frames body {
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
+}
+
 .site-header {
   position: relative;
   z-index: 50;
-  height: var(--header-h);
+  height: calc(var(--header-h) + var(--safe-t));
+  padding-top: var(--safe-t);
   background: linear-gradient(180deg, rgba(5, 15, 46, 0.9), rgba(5, 15, 46, 0.45));
 }
 
@@ -626,7 +642,7 @@ cite {
   display: flex;
   flex-direction: column;
   gap: var(--s-6);
-  padding: calc(var(--header-h) + var(--s-5)) var(--s-5) var(--s-6);
+  padding: calc(var(--header-h) + var(--safe-t) + var(--s-5)) calc(var(--s-5) + var(--safe-r)) calc(var(--s-6) + var(--safe-b)) var(--s-5);
   background:
     radial-gradient(120% 50% at 100% 0%, rgba(60, 150, 255, 0.18), transparent 70%),
     linear-gradient(180deg, #0d1f55, #071338);
@@ -1012,6 +1028,13 @@ html.frames body {
    neighbour pulled in by a drag are rendered. */
 .frames .frame.is-hidden:not(.is-measuring, .is-leaving-frame, .is-peeking) {
   content-visibility: hidden;
+}
+
+/* Safari before 18 has no content-visibility: hidden frames leave the layout */
+@supports not (content-visibility: hidden) {
+  .frames .frame.is-hidden:not(.is-measuring, .is-leaving-frame, .is-peeking) {
+    display: none;
+  }
 }
 
 /* the outgoing frame and the neighbour pulled in by a drag stay visible */
@@ -3493,6 +3516,7 @@ html.i18n-pending .frame-hud {
 .site-footer {
   position: relative;
   z-index: 1;
+  padding-bottom: var(--safe-b);
   border-top: 1px solid var(--c-line);
   background: rgba(3, 11, 36, 0.82);
 }
@@ -3881,41 +3905,56 @@ html.i18n-pending .frame-hud {
   transition: scale 0.35s var(--ease-out), transform 0.35s var(--ease-out), box-shadow 0.35s, border-color 0.35s;
 }
 
-.card:hover,
 .card:active,
-.tile:hover,
 .tile:active,
 .tile:focus-visible,
-.flip__card:hover,
 .flip__card:active,
 .flip__card:focus-visible,
-.timeline__item:hover,
-.medal:hover,
 .medal:active,
-.contact-link:hover,
-.contact-link:active,
-.lang-levels li:hover,
-.facts__item:hover {
+.contact-link:active {
   z-index: 5;
   scale: var(--zoom);
   box-shadow: var(--iri-glow);
 }
 
-.card:hover::after,
+/* hover only where there is a real hover: on a touch screen the last tapped
+   card would otherwise stay zoomed (iOS keeps :hover after a tap) */
+@media (hover: hover) {
+  .card:hover,
+  .tile:hover,
+  .flip__card:hover,
+  .timeline__item:hover,
+  .medal:hover,
+  .contact-link:hover,
+  .lang-levels li:hover,
+  .facts__item:hover {
+    z-index: 5;
+    scale: var(--zoom);
+    box-shadow: var(--iri-glow);
+  }
+}
+
 .card:active::after,
-.tile:hover::after,
 .tile:active::after,
 .tile:focus-visible::after,
-.flip__card:hover .flip__face::after,
 .flip__card:active .flip__face::after,
-.flip__card:focus-visible .flip__face::after,
-.timeline__item:hover::after,
-.medal:hover::after,
-.contact-link:hover::after,
-.lang-levels li:hover::after,
-.facts__item:hover::after {
+.flip__card:focus-visible .flip__face::after {
   opacity: 1;
   animation: iri-turn 3.2s linear infinite;
+}
+
+@media (hover: hover) {
+  .card:hover::after,
+  .tile:hover::after,
+  .flip__card:hover .flip__face::after,
+  .timeline__item:hover::after,
+  .medal:hover::after,
+  .contact-link:hover::after,
+  .lang-levels li:hover::after,
+  .facts__item:hover::after {
+    opacity: 1;
+    animation: iri-turn 3.2s linear infinite;
+  }
 }
 
 @keyframes iri-turn {
