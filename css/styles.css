@@ -238,15 +238,11 @@ a:hover {
   border-radius: var(--radius-sm);
 }
 
-[tabindex="-1"]:focus:not(:focus-visible) {
+/* frames.js moves focus to the heading of a new frame so screen readers read
+   it. A heading is not a control, and the HUD counter already shows where you
+   are, so it gets no outline. Links and buttons keep theirs (above). */
+[tabindex="-1"]:focus {
   outline: none;
-}
-
-/* frames.js moves focus to the heading of a new frame: a quiet mark, not a box */
-h1[tabindex="-1"]:focus-visible,
-h2[tabindex="-1"]:focus-visible {
-  outline: 1px dashed rgba(220, 236, 255, 0.45);
-  outline-offset: 6px;
 }
 
 button {
