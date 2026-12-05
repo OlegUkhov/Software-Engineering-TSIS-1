@@ -55,8 +55,16 @@ Details: `07-test-report.md` T-12, T-13; traceability: `06-traceability.md`.
 | Free subdomain belongs to the host (`freedev.app`) | no HSTS preload, no `includeSubDomains`, certificate renewed by the host | HSTS one day (exchange #7, finding 5) |
 | New accounts need a few minutes before they answer | right after creating the account the site returned nothing | wait for "Active" |
 
+### Known limitations of the site itself
+
+| Limitation | Evidence | Status |
+|---|---|---|
+| On the student's phone the site renders slowly (D-03) | the student's check on the deployed site, 2026-12-06; emulation reaches 51–60 fps at 6× CPU slowdown, the device does not | open; not changed before the deadline (student's decision) |
+| On the student's phone parts of the UI are misaligned (D-04) | the same check; automated 360 / 768 px checks pass | open; same decision |
+| Safari / iOS not tested | no Apple device | open |
+
 ## 7. Still open after launch
 
-- T-10 on real iOS and Android devices, the phone measurement (`07-test-report.md` §6.3): student.
+- D-03 and D-04 on phones (above); Safari / iOS not tested.
 - Kazakh proofreading by the student, in particular the two AI-written privacy sentences.
-- Checkpoint #05 (launch review) with the teacher.
+- Teacher checkpoints #01 … #05: see `02-backlog.md` §0.

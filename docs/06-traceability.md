@@ -16,12 +16,12 @@ Legend: **Pass** = executed and passed · **Pending (student)** = can only be do
 | AC-06 | FR-07, NFR-05 | all pages, `js/ui.js` | T-07 | every external link has `target="_blank"` and `rel="noopener noreferrer"`; 61 external URLs answer 2xx/3xx | Pass | — |
 | AC-07 | FR-06 | `education.html` | T-17 | KBTU, Information Systems, 3rd year, 2024; four school periods in order | Pass | — |
 | AC-08 | FR-06, NFR-04 | `education.html`, `i18n/*.json` | T-17, grep check | five subject groups; no grade, GPA or score on the site (grep, §5 of `07`) | Pass | Pass (T-12) |
-| AC-09 | FR-02, NFR-01 | `js/ui.js`, `css/styles.css` §22 | T-04, T-05 | menu button below 1200 px; opens with five links and three languages; closes on Esc (focus back) and after a link; 44 px targets; no horizontal scroll | Pass (after D-01 fix) | Pending (T-10 real phone) |
+| AC-09 | FR-02, NFR-01 | `js/ui.js`, `css/styles.css` §22 | T-04, T-05 | menu button below 1200 px; opens with five links and three languages; closes on Esc (focus back) and after a link; 44 px targets; no horizontal scroll | Pass (after D-01 fix) | Fail on the student's phone: UI misaligned (D-04, open) |
 | AC-10 | FR-10 | `js/main.js` (form) | T-08 | empty form: three "required" errors in the current language, summary, focus on the first field, nothing opened | Pass | Pass (T-12) |
 | AC-11 | FR-10 | `js/main.js` (form) | T-08 | `abc@` gives the invalid-email message in kk/ru/en | Pass | Pass (T-12) |
 | AC-12 | FR-10, NFR-04 | `js/main.js` (form) | T-08, T-11 | valid form opens a `mailto:` draft with subject and body; HTML in input not rendered; no network request with the data | Pass | Pass (T-12) |
-| AC-13 | FR-11 | `js/sound.js` | T-18 | no audio context and no sound before the first gesture (hover only) | Pass (Chrome) | Pending (T-10 iOS/Android) |
-| AC-14 | FR-11 | `js/sound.js` | T-18, T-02 | mute stored; muted clicks and hovers play nothing; muted after a new page load | Pass (Chrome) | Pending (T-10 iOS/Android) |
+| AC-13 | FR-11 | `js/sound.js` | T-18 | no audio context and no sound before the first gesture (hover only) | Pass (Chrome) | not checked on a phone |
+| AC-14 | FR-11 | `js/sound.js` | T-18, T-02 | mute stored; muted clicks and hovers play nothing; muted after a new page load | Pass (Chrome) | not checked on a phone |
 | AC-15 | NFR-02 | all pages, `css/styles.css` | T-09 | first Tab reaches the visible skip link; 16 Tab stops on Home all show focus | Pass | — |
 | AC-16 | NFR-02, FR-03 | all pages, `i18n/*.json` | T-09, T-03 | every `img` has `alt`; inline SVGs hidden or labelled; buttons named; alt and aria-label equal the dictionary in each language | Pass | — |
 | AC-17 | FR-09, NFR-04 | `plans-contact.html`, `i18n/*.json` `privacy.text` | T-03, review (exchange #7, finding 1) | statement present in three languages and matches the code (only tab-only technical values, no cookies set by the site) | Pass; Kazakh wording: Pending (student proofreading) | Pass (T-12; host cookie named in the statement) |
@@ -39,9 +39,9 @@ Legend: **Pass** = executed and passed · **Pending (student)** = can only be do
 | FR-12 (effects; light set on phones, D-15) | T-09 (control run), T-19 | Pass |
 | NFR-01 (responsive) | T-04, T-05, T-06 | Pass |
 | NFR-05 (security) | T-07, T-08, T-11, security review (`07` §5) | Pass locally and on the host (T-12) |
-| NFR-06 (performance) | T-15, T-19, `tools/perf_measure.mjs` (`07` §6) | Pass locally; real phone: Pending (student) |
+| NFR-06 (performance) | T-15, T-19, `tools/perf_measure.mjs` (`07` §6) | Pass in emulation; **Fail on the student's phone** (D-03, open) |
 | NFR-07 (maintainability) | `tools/check_i18n.py`, `html-validate`, T-15b | Pass |
-| NFR-08 (compatibility) | T-10 (Chrome, Edge, Firefox desktop) | Partial: Safari, iOS and Android pending (student) |
+| NFR-08 (compatibility) | T-10 (Chrome, Edge, Firefox desktop) | Partial: desktop browsers pass; the student's phone fails (D-03, D-04); Safari not tested |
 | NFR-09 (localisation quality) | T-03, T-13 | Partial: T-13 passed on the host; the student's proofreading pending |
 
 ## Coverage

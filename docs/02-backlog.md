@@ -3,6 +3,18 @@
 Version: 1.0 · Date: 2026-12-05 · Deadline: 2026-12-06 23:59:59
 Method: a short Agile plan with two delivery iterations, MoSCoW priorities and T-shirt sizes (S ≈ under 1 h, M ≈ 1–3 h, L ≈ 3+ h). Items link to requirement IDs in `01-requirements.md`.
 
+## 0. Teacher checkpoints (kept in sight)
+
+| # | Checkpoint | What it covers | Evidence ready | Sent to the teacher |
+|---|---|---|---|---|
+| #01 | Requirements approval | scope, public/private content, stories, criteria, backlog | `01`, `02`, `03` | **not sent** |
+| #02 | Design approval | sitemap, wireframes, UML, architecture, multilingual plan | `04`, `05-uml/` | **not sent** |
+| #03 | Prototype review | first version, repository structure, risks | the site, repository | **not sent** |
+| #04 | Quality review | traceability, executed tests, defects, agentic review, fixes | `06`, `07`, `08` #7 | **not sent** |
+| #05 | Launch review | public URL, final evidence, reflection, short demo | `09`, `10`, https://24b032091.freedev.app | **not sent** |
+
+Student's decision (2026-12-06): the checkpoints are not sent separately; this table keeps them in sight, and the submission package contains the evidence for each. Changes that would normally follow a checkpoint are recorded in §3 instead (iteration notes by date).
+
 ## 1. Backlog
 
 | ID | Item | Links | Priority | Size | Iteration |
@@ -127,6 +139,14 @@ Effect on the plan: BL-13 now means "frame entry animations" instead of "reveal 
 |---|---|---|---|---|---|
 | BL-54 | Automated browser tests: `tools/run_tests.mjs` (Chrome/Edge via the DevTools Protocol, T-01…T-09, T-11, T-14, T-15, T-17…T-19) and `tools/firefox_smoke.mjs` (Firefox via WebDriver BiDi, T-10); results in `07-test-report.md` | T6, NFR-07 | Must | M | done |
 | BL-55 | Defect D-01: language buttons and sound toggle were 40 px tall in the mobile menu; 44 px on touch screens and below 1200 px | NFR-01 | Must | S | done |
-| BL-53 | Performance round after the student's complaint ("phones lag; the earlier 12–32 fps were headless numbers without a GPU"). Measured first (`tools/perf_measure.mjs`, real GPU, CPU throttled 4× and 6×), then: **light mode** for `(pointer: coarse)` or widths under 768 px (D-15): no bubble film, no living text, no turning rims, no particles, no pages rendered ahead, no merged deck, clouds still. **Desktop:** the film only on the picture under the pointer (was: all 71 films updated 15 times a second); living text only in headings (the shine across all body text removed); the clock writes `--t` on the split headings, not on the whole frame; no colour transition on the letters (every tick started 0.2 s transitions on every letter, so the page restyled every frame); turning button rims paused outside the frame on screen. Numbers before/after: `07-test-report.md` §6 | NFR-06, FR-12, D-15 | Must | M | done (real phone: student) |
+| BL-53 | Performance round after the student's complaint ("phones lag; the earlier 12–32 fps were headless numbers without a GPU"). Measured first (`tools/perf_measure.mjs`, real GPU, CPU throttled 4× and 6×), then: **light mode** for `(pointer: coarse)` or widths under 768 px (D-15): no bubble film, no living text, no turning rims, no particles, no pages rendered ahead, no merged deck, clouds still. **Desktop:** the film only on the picture under the pointer (was: all 71 films updated 15 times a second); living text only in headings (the shine across all body text removed); the clock writes `--t` on the split headings, not on the whole frame; no colour transition on the letters (every tick started 0.2 s transitions on every letter, so the page restyled every frame); turning button rims paused outside the frame on screen. Numbers before/after: `07-test-report.md` §6 | NFR-06, FR-12, D-15 | Must | M | done in emulation; on the student's phone not resolved (BL-58) |
 
 Effect on requirements: FR-12 now reads "effects on desktop; a light set on phones" (`01-requirements.md` change log 1.1). D-11 and D-12 are partly replaced by D-15 (`04-design.md`).
+
+### 2026-12-06 · After launch
+
+| ID | Item | Links | Priority | Size | Status |
+|---|---|---|---|---|---|
+| BL-57 | Deployment to InfinityFree (`tools/deploy_ftp.sh`), live checks (`tools/live_check.mjs`), host cookie named in the privacy statement, launch evidence (`09-launch.md`), tag `v1.0-launch` | T8, NFR-04, NFR-05 | Must | M | done |
+| BL-58 | Phone problems seen by the student on the deployed site: slow rendering (D-03) and misaligned UI (D-04) | NFR-06, NFR-01, T-10 | Should | L | **won't fix before the deadline** (student's decision); known limitations in `09-launch.md` §6 |
+

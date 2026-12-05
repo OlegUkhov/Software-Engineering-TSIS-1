@@ -1,0 +1,17 @@
+# 10 · Reflection
+
+> Draft written by the AI agent at the student's request, from the project history (`08-ai-log.md`, `02-backlog.md`, commits). The student defends it orally and edits it into their own words.
+
+I started with one long instruction file and a short prompt: read `CLAUDE.md` and work through the plan, phase by phase. The first useful thing the agent did was not code. While planning it noticed that my own instruction file contained my exact GPA, and that committing it to a public repository would publish grades, which the task forbids. That set the tone for the rest: the tool was fast, but every output still needed a reason and a check.
+
+The plan held up in the first half. Requirements, backlog and the ethics table came before any HTML. When I asked to make the site "interactive like a game", the frame navigation, the glass cards, the bubble film on pictures and the living text all had somewhere to go: a design decision with a trade-off, a backlog item, an acceptance criterion to test against. Before the biggest redesign the agent tagged a rollback point, which made it easy to say yes to risky ideas.
+
+What changed most between the first prompt and the launch was my idea of "done". At first I judged the site by how it looked on my laptop. Then I kept writing "it is slow", and each time the answer was a measurement first: style recalculation traces, layer counts, frame rates. I dropped one of my own ideas, the rainbow trail behind the cursor, once the frame rate showed its cost. Later I learned that some numbers were wrong in a different way. The early 12–32 fps came from a headless browser without a GPU, so I asked for measurements on the real GPU with the CPU slowed four and six times. Those showed the real cause (every film and every letter restyled many times a second) and the light mode for phones fixed it on paper: 60 fps when idle, even at six times slower.
+
+On my own phone it is still slow, and parts of the layout are still off. My roommate said the same in the user test. The automated checks at 360 and 768 px pass, the emulated phone is fast, and the real one is not. I decided not to change the site again a few hours before the deadline, so these are open defects (D-03, D-04) in the report, not hidden ones. If I did it again I would test on a real phone from the first day and set an effect budget before writing effects, not after.
+
+Verified: 268 automated checks in Chrome and Edge, a Firefox smoke test, the same suite against the deployed HTTPS site, a separate check of the certificate, headers, redirect, 404 and hidden folders, a privacy grep over the repository, and one real user. The live check also caught something no local test could: the free host sets its own anti-bot cookie, so the privacy statement had to say so.
+
+I did not accept every suggestion. Long cache headers were rejected because file names have no versions and a stale script had already broken the card viewer once. HSTS was accepted with a one-day lifetime instead of a year, because the subdomain and its certificate belong to the host. Rewriting git history to remove private details from old commits was my decision, made before the first push.
+
+Remaining limits: the phone defects, Safari not tested, two Kazakh sentences written by the AI that I still have to proofread, and a few early sessions whose exact prompts were not kept. The next improvement is a calmer phone version built from a device measurement, not from emulation.

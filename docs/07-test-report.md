@@ -27,9 +27,10 @@ The Chromium runner starts the browser headless and **without the GPU** (`--disa
 | Static checks | 249 keys × 3 languages, identical key sets, every key used; HTML validation: no errors; all scripts parse |
 | Privacy grep | no phone number, 12-digit ID or grade/GPA/scholarship term on the site (§5) |
 | Site defects found | **1** (D-01), fixed and retested |
-| Manual user test (T-16) | done by the student's roommate; two complaints (freezes on the phone, layout), both fixed (§3, §4) |
+| Manual user test (T-16) | done by the student's roommate; two complaints (freezes on the phone, crooked layout). Fixes pass every automated check, but on the student's own phone both problems remain (D-03, D-04, open) |
+| Real phone (T-10), after launch | **Fail**: on the student's phone the deployed site still renders slowly and parts of the UI are misaligned. Not changed before the deadline (student's decision, 2026-12-06); recorded as known limitations |
 | Deployed site (T-12, T-13), 2026-12-06 | `https://24b032091.freedev.app`: full suite **16 / 16 tests, 268 checks**; `live_check.mjs` **16 / 16** (certificate, headers, redirect, 404, hidden paths, Kazakh letters) |
-| Pending (human) | T-10 on Safari, iOS and Android; NFR-06 on the student's phone (§6.3) |
+| Not tested | Safari (macOS/iOS), other phones; DevTools numbers from a phone (§6.3) |
 
 ## 3. Test results
 
@@ -46,14 +47,14 @@ Traceability to acceptance criteria: `06-traceability.md`.
 | T-07 | Links | Parse all pages: internal files and anchors exist; every external link has `target="_blank"` and `rel="noopener noreferrer"`; with `EXTERNAL=1` request every external URL (incl. the ones built in `art.js`) | no broken link | all internal links and anchors exist; **61 external URLs answer 2xx/3xx** (Chrome run; Edge run without `EXTERNAL`) | Pass |
 | T-08 | Forms | In kk, ru, en: empty submit; `abc@`; 5-character message; switch language with an error shown; valid form with `Сәлем! Hello & test: <script>1</script>` | errors in the current language, summary, focus on the first invalid field, nothing opened; email and length messages; errors follow the language; valid form opens a `mailto:` draft, confirmation in the language, HTML not rendered, no network request with the data | as expected in all three languages (27 checks) | Pass |
 | T-09 | Accessibility | Every page: `img` alt, landmarks, `lang`, skip link, inline SVGs hidden or labelled, button names; Tab from the top on Home; heading levels in all 20 frames; exposed `h1` after the merge; reduced motion on and off | all present; skip link first and visible; every Tab stop shows focus; no skipped levels; one exposed `h1`; no firefly or split letters under reduced motion | 16 Tab stops on Home, all with a focus indicator; others as expected (35 checks) | Pass |
-| T-10 | Browsers | Chrome and Edge: full suite. Firefox: `firefox_smoke.mjs`, all pages × 3 languages, the 20-frame route, the form, console | same behaviour | Chrome and Edge pass; Firefox 19 / 19 | **Partial**: Safari (macOS/iOS) and Chrome on Android pending (student, real devices) |
+| T-10 | Browsers | Chrome and Edge: full suite. Firefox: `firefox_smoke.mjs`, all pages × 3 languages, the 20-frame route, the form, console | same behaviour | Chrome and Edge pass; Firefox 19 / 19. **The student's own phone, deployed site (2026-12-06): slow rendering and misaligned UI** (D-03, D-04) | **Partial / Fail on the real phone**: desktop browsers pass; the one real phone tested fails; Safari not tested |
 | T-11 | Error handling | Open `404.html`; block `en.json` while switching; block the dictionary on first load; JavaScript off; `?lang=xx` and `#nope` | 404 page with header, 3 languages and a link home, switches language; page stays readable in Russian with a notice; JS off shows all frames as a normal page; bad parameters ignored | as expected (6 checks). The host's own 404 routing is checked in T-12 | Pass (local) |
 | T-12 | Deployed HTTPS | `BASE=https://24b032091.freedev.app EXTERNAL=1 node tools/run_tests.mjs` (the whole suite against the host); `node tools/live_check.mjs https://24b032091.freedev.app` | every test as locally; valid certificate; HTTP → HTTPS; security headers; custom 404; `docs/`, `tools/`, `*.md` not served | suite 16 / 16, 268 checks (all languages, navigation, form, mobile layout, assets, no failed requests). Certificate `freedev.app` (wildcard of the host) by ZeroSSL ECC DV SSL CA 2, valid to 2027-02-02, TLS 1.3; `http://…/education.html` ends on `https://…/education.html`; HSTS `max-age=86400`, `nosniff`, `strict-origin-when-cross-origin`, `DENY`; unknown URL, `/docs/`, `/docs/01-requirements.md`, `/tools/run_tests.mjs`, `/CLAUDE.md`, `/README.md` → 404 with the site's own page; `/.git/config` → connection closed by the host. One host cookie found (`__test`, see §5) | Pass |
 | T-13 | UTF-8 / Kazakh on the host | `live_check.mjs`: open Home with `?lang=kk`, read `Content-Type`, `lang`, title and the page text; screenshots in `docs/09-launch/` | `charset=UTF-8`; Kazakh letters render | `Content-Type: text/html; charset=UTF-8`; `lang=kk`, title «Олег Ухов · ҚБТУ студенті»; letters ә ғ қ ң ө ұ ү і found on the page (һ does not occur in the site's Kazakh text); screenshots show correct glyphs in Tektur and Onest | Pass |
 | T-14 | Metadata | Every page × language: `<title>` and `meta description` against the dictionary; titles unique | equal and unique | as expected (19 checks) | Pass |
 | T-15 | Performance budget | First load of each page with cache off, including the merge; portrait size; failed requests; console | ≤ 1.5 MB, portrait ≤ 250 KB, no failed requests | 603–609 KB per page (all five chapters after the merge); portrait 113 KB; no failed requests | Pass (Edge after TD-07) |
 | T-15b | Whole run | Console exceptions and HTTP errors over the whole run | none except the deliberately blocked dictionary | none | Pass |
-| T-16 | Manual user test (human) | The student's roommate used the site, among others on a phone, and told the student what bothered them (as reported by the student on 2026-12-06) | remarks recorded and fixed | Two complaints, nothing else reported: **freezes on the phone** (→ D-02, fixed by light mode D-15, BL-53, measured in §6) and **crooked blocks** on two kinds of slides: (a) the music slide (text and record not aligned → BL-45: text and record grouped, highlighted line aligned, commit `12180f1`); (b) the last slides with the contacts (→ BL-48: form button centred under the form, contact values shrink so the GitHub address stays on one line at 360 px, commit `12180f1`; privacy frame narrowed to its card so title and card are centred, commit `fb37cbd`). Retest of the layout: T-04/T-05/T-06 (every frame fits, no horizontal scroll at 360/768/1440 px in kk/ru/en) | Pass after fixes |
+| T-16 | Manual user test (human) | The student's roommate used the site, among others on a phone, and told the student what bothered them (as reported by the student on 2026-12-06) | remarks recorded and fixed | Two complaints, nothing else reported: **freezes on the phone** (→ D-02, fixed by light mode D-15, BL-53, measured in §6) and **crooked blocks** on two kinds of slides: (a) the music slide (text and record not aligned → BL-45: text and record grouped, highlighted line aligned, commit `12180f1`); (b) the last slides with the contacts (→ BL-48: form button centred under the form, contact values shrink so the GitHub address stays on one line at 360 px, commit `12180f1`; privacy frame narrowed to its card so title and card are centred, commit `fb37cbd`). Retest of the layout: T-04/T-05/T-06 (every frame fits, no horizontal scroll at 360/768/1440 px in kk/ru/en). **But on the student's own phone after launch the site is still slow and parts of the UI are still misaligned** (D-03, D-04): the fixes hold in emulation, not on that device | **Partial**: complaints addressed, not resolved on a real phone |
 | T-17 | Required content | First screen at 1440 and 360 px in kk/ru/en; projects, education, activities content against the dictionaries | AC-03, 05, 07, 08, 20, 21 | six projects complete; KBTU / IS / 3rd year / 2024; four school periods in order; five subject groups; all activity blocks; 45 works drawn by code, no `<img>` covers, all links https (13 checks) | Pass |
 | T-18 | Sound | Probe on `AudioContext` before page scripts; hover before any click; click; mute; click and hover muted; new page | no audio context before a gesture; the first click unlocks; mute stored and survives a page load | as expected (5 checks). Real iOS/Android audio policy: T-10 | Pass (Chromium) |
 | T-19 | Light mode (D-15) | 360 × 740 touch on the album frame; step a frame; then 1440 × 900 at rest and with the pointer on one picture | phone: `lite`, no film, particles, living text, turning rims, moving clouds, merge or prerender; frames still change. Desktop: full effects, films hidden at rest, exactly one under the pointer | phone: 0 films, no canvas, 8 frames (no merge), no speculation rules, no running `iri-`/`drift-2` animations; desktop: 18 films on the frame, 0 visible at rest, 1 under the pointer, 20 frames | Pass |
@@ -65,7 +66,9 @@ Traceability to acceptance criteria: `06-traceability.md`.
 | ID | Found by | Description | Fix | Retest |
 |---|---|---|---|---|
 | D-01 | T-04 (first run) | In the mobile menu the language buttons and the sound toggle were 40 px tall (NFR-01 asks for 44 × 44 on mobile) | `min-height: 44px` for these controls below 1200 px and on `(pointer: coarse)` (commit `693c154`) | T-04, T-05 pass, no control under 44 px |
-| D-02 | T-16 (the roommate's phone), passed on by the student (exchange #9) | The site lagged on the phone; the desktop album frame dropped to about 10 fps with the CPU slowed 4× | Light mode D-15 and the desktop changes of BL-53 | `perf_measure.mjs` before/after (§6), T-19 |
+| D-02 | T-16 (the roommate's phone), passed on by the student (exchange #9); partly resolved, see D-03 | The site lagged on the phone; the desktop album frame dropped to about 10 fps with the CPU slowed 4× | Light mode D-15 and the desktop changes of BL-53 | `perf_measure.mjs` before/after (§6), T-19 |
+| D-03 | T-10, the student's own phone, deployed site, 2026-12-06 | After BL-53 the site still renders slowly on the phone (the student: "slow rendering", same as before). The emulated phone with the CPU slowed 6× reaches 51–60 fps, so emulation does not reproduce the device (likely GPU fill rate and memory on a high-density screen, not measured) | **Open, won't fix before the deadline** (student's decision). Known limitation in `09-launch.md` §6 | — |
+| D-04 | T-10, the student's own phone, deployed site, 2026-12-06 | Parts of the UI are misaligned on the phone ("сбитый UI"), although T-04/T-05 find no overflow or misfit at 360 / 768 px in emulation. Exact screens not recorded | **Open, won't fix before the deadline** (student's decision). Known limitation | — |
 
 ### 4.2 Test-tool defects (the site was right, the test was wrong)
 
@@ -137,18 +140,22 @@ Unthrottled (1×), after BL-53, same machine:
 
 What changed and why: `08-ai-log.md` exchange #9, `04-design.md` D-15. What is still slow: the desktop pointer sweep across many tilting cards at 6× (19 fps). A desktop CPU six times slower than this laptop's is rare, and phones never run this path (no pointer, no film).
 
-### 6.3 Still to do by the student: the real phone
-Headless numbers, even on the real GPU, do not replace the phone. Steps (about 10 minutes):
+### 6.3 The real phone
+**Result (2026-12-06, the student's own phone, deployed site):** still slow rendering, and parts of the UI are misaligned (D-03, D-04). So the emulated improvement above did not carry over to that device; emulation with CPU throttling slows the processor but not the phone's GPU, memory or its high-density screen. No DevTools numbers were taken from the phone, and the student decided not to change the site again before the deadline.
+
+How to measure it later (about 10 minutes):
 1. On the phone: Settings → About → tap "Build number" seven times → Developer options → USB debugging on.
 2. Connect by USB; on the laptop open `chrome://inspect/#devices`, allow the phone, open the site (local network address of `python -m http.server` or the deployed URL).
 3. Click **inspect** → Performance panel → record 10 s on Home left alone, then 10 s on the album frame, then 10 s of swiping through frames.
 4. Write down the frame rate (Frames row) and the "Scripting / Rendering / Painting" totals for each; save a screenshot to `docs/09-launch/`.
 5. For a before/after pair, repeat on the commit before BL-53 (`git checkout d58173b`, then back to `main`).
-Record the result here and in exchange #9.
 
-## 7. Pending human tests
 
-| Test | Who / where | What to record |
-|---|---|---|
-| T-10 | student: iPhone (Safari) and an Android phone, if available | pages, language switch, menu, form, sound after the first tap, mute |
-| NFR-06 on a phone | student, §6.3 | frame rate and screenshots |
+## 7. Not tested / open
+
+| Item | Status |
+|---|---|
+| Safari on macOS and iOS | not tested (no Apple device) |
+| Other phones than the student's | not tested |
+| DevTools numbers from a real phone | not taken (§6.3) |
+| D-03, D-04 on the student's phone | open, known limitations |

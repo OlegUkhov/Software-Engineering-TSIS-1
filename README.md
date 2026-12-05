@@ -4,8 +4,9 @@ Personal site of Oleg Ukhov, a third-year Information Systems student at KBTU. B
 
 - **Languages:** Қазақша · Русский · English (switch on every page, choice remembered)
 - **Stack:** semantic HTML, one CSS file, vanilla JavaScript. No frameworks, no build step, no runtime dependencies.
-- **Hosting:** InfinityFree free subdomain over HTTPS (see `docs/09-launch.md` after deployment)
-- **Status:** iteration 2 (frame navigation, light mode for phones), agentic review and local tests done (`docs/07-test-report.md`); deployment (phase 6) and the human tests pending
+- **Live:** https://24b032091.freedev.app (InfinityFree, HTTPS; release `v1.0-launch`, `docs/09-launch.md`)
+- **Status:** launched; tests in `docs/07-test-report.md`. Known limitations: slow rendering and misaligned UI on the student's phone (D-03, D-04, open); Safari not tested.
+- **Teacher checkpoints #01–#05:** not sent separately; table in `docs/02-backlog.md` §0.
 
 ## Run locally
 
