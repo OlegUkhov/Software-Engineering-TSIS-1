@@ -35,3 +35,32 @@ Every meaningful exchange with an AI tool is recorded here. Full responses that 
 - **Changes made:** Simplified Mermaid syntax; added fallback fonts; added `05-uml/README.md` with render commands.
 - **Verification:** Pending: render all `.mmd` files with Mermaid CLI or mermaid.live and all `.puml` files with PlantUML, and record the result here. Done: stop-list grep over `docs/` (only hit: the method name `unlock()`, a code identifier, not prose); every FR/NFR/AC ID referenced in the design and diagrams exists in `01-requirements.md` (script check, no undefined IDs).
 - **AI-style pass (§7.2 p.8):** yes, stop-list grep run on `docs/*.md`.
+
+---
+
+### Exchange #3 · implementation (with debugging)
+- **Date:** 2026-12-05
+- **Tool / model (as shown in the interface):** Claude Code (CLI), model `claude-opus-5-5` (Opus 5.5), auto mode
+- **Context given:** `CLAUDE.md` (§3 student data, §5 stack, §6 visual concept, §7 writing rules, §11 languages); `docs/01-requirements.md` (FR/NFR/AC), `docs/03-ethics.md` (what may be published), `docs/04-design.md` (wireframes, module table, tokens, decisions D-1…D-7); the portrait file.
+- **Exact prompt (Russian, original):**
+  > начать фазу 3
+- **First usable output:** a three-language dictionary set (`i18n/ru.json` first, then `en.json` and `kk.json`, 241 keys each) and five pages plus `404.html` generated from one shared header/footer template, so the markup of the navigation is identical on every page. The Russian text was copied into the HTML as the no-JS fallback by `tools/sync_fallback.py`.
+- **Response (summary):** Built `css/styles.css` (tokens, layout, components, effects, reduced-motion rules), six JS modules (`boot`, `i18n`, `sound`, `effects`, `art`, `main`), self-hosted fonts with a Kazakh glyph check, favicon, `.htaccess`, `README.md`, `AGENTS.md`, `LICENSE`, and `tools/check_i18n.py` for automated i18n checks.
+- **Output used:** all of the above, committed in layers (markup, i18n, styles/assets, effects, repo docs).
+- **Problems found:**
+  1. **Unsourced claims in the first draft of the texts:** the city "Almaty", "work in a shared code base" (team project) and "honestly got hooked" were not in the student data. Removed (risk FC-1). The Daredevil year was dropped for the same reason.
+  2. **False positives in the check script:** `check_i18n.py` reported the `form.err.*` keys as unused because JS refers to them as `key: "..."` literals, not `t("...")` calls. Fixed by also counting string literals in JS that match a known key.
+  3. **Effects invisible in screenshots (debugging):** headless Chrome on this Windows machine reports `prefers-reduced-motion: reduce` (the OS animation setting), so the site correctly switched effects off. Confirmed with a small media-query probe page; screenshots with effects were then taken with `--force-prefers-no-reduced-motion`. This also showed that the reduced-motion path works.
+  4. **Forest layer hidden behind the background:** the hero's z-index −1 layers were painted under the body background. Fixed with `isolation: isolate` on the hero.
+  5. **Layout:** a "tall" project card left an empty cell in the three-column grid; replaced by an uneven 3/5 + 2/5 grid. Timeline dots were drawn under the glowing line; fixed with `z-index`.
+- **Changes made:** see problems 1–5; design notes in `04-design.md` §10.1; content statuses in `03-ethics.md` §3 set to `drafted`.
+- **Verification:**
+  - `python tools/check_i18n.py`: "241 keys x 3 languages; keys used: 241 / OK".
+  - `npx html-validate "*.html"`: exit code 0, no messages.
+  - `node --check` on all six JS files: OK.
+  - Colour contrast of text tokens computed: lowest 7.79:1.
+  - Headless Chrome screenshots at 1440 px (Home ru, Activities en, Projects kk/en, Plans & Contact ru) and 360 px (Home kk, Education kk): Kazakh letters render in both fonts; no horizontal scroll seen at 360 px.
+  - Local server: every page and asset returned HTTP 200.
+  - Greps for TODO / lorem / secrets / phone numbers / grades over the site files: no real hits (only the CSS word "tokens" and a hash constant in `art.js`).
+  - These are developer checks; the formal tests T-01…T-16 are run and recorded in phase 4.
+- **AI-style pass (§7.2 p.8):** yes. Stop-list grep over `i18n/*.json` (EN and RU lists): no hits; at most one long dash per Russian value (script check). Kazakh text still needs the student's proofreading (open item 4 in `03-ethics.md` §9).

@@ -41,35 +41,35 @@ Source of all personal facts: the data block filled in by the student on 2026-12
 
 ## 3. Content inventory (all three languages)
 
-Status values: `planned` (phase 1), later `drafted`, `proofread by student`. Source "SD" = student data block of 2026-12-04.
+Status values: `planned` (phase 1), `drafted` (phase 3, 2026-12-05: text written in `i18n/*.json`), `proofread by student` (after the student's own reading; required for kk before launch). Source "SD" = student data block of 2026-12-04.
 
 | Page | Content item | Source | Owner | Licence | Permission | kk | ru | en |
 |---|---|---|---|---|---|---|---|---|
-| All | Navigation labels, buttons, language names, mute label, footer | written for the site | student | MIT (code) / all rights reserved (text) | n/a | planned | planned | planned |
-| All | Page `<title>` and meta description ×5 (+404) | written for the site | student | as above | n/a | planned | planned | planned |
-| All | Alt texts and ARIA labels | written for the site | student | as above | n/a | planned | planned | planned |
-| Home | Name, one-line intro, section previews | SD 3.1 | student | as above | student | planned | planned | planned |
-| Home | Portrait (A-01) with caption "AI-stylised portrait" | student | student | see A-01 | student | planned | planned | planned |
-| Education | KBTU, major, year, enrolment | SD 3.1 | student | text | student | planned | planned | planned |
-| Education | School timeline (4 periods, Shymkent) | SD 3.1 | student | text | student | planned | planned | planned |
-| Education | Subject groups and short descriptions | SD 3.2 | student | text | student | planned | planned | planned |
-| Education | Language levels | SD 3.1 | student | text | student | planned | planned | planned |
-| Projects | Six project cards (purpose, stack, status, link or "no public link") | SD 3.5 | student | text | student; teammates not named | planned | planned | planned |
-| Activities | Hobby blocks (journal, plugins, guitar, music, cooking, games, screen picks, sysadmin, new goals) | SD 3.4 | student | text | student | planned | planned | planned |
-| Activities | Achievements block | SD 3.7 | student | text | student | planned | planned | planned |
+| All | Navigation labels, buttons, language names, mute label, footer | written for the site | student | MIT (code) / all rights reserved (text) | n/a | drafted | drafted | drafted |
+| All | Page `<title>` and meta description ×5 (+404) | written for the site | student | as above | n/a | drafted | drafted | drafted |
+| All | Alt texts and ARIA labels | written for the site | student | as above | n/a | drafted | drafted | drafted |
+| Home | Name, one-line intro, section previews | SD 3.1 | student | as above | student | drafted | drafted | drafted |
+| Home | Portrait (A-01) with caption "AI-stylised portrait" | student | student | see A-01 | student | drafted | drafted | drafted |
+| Education | KBTU, major, year, enrolment | SD 3.1 | student | text | student | drafted | drafted | drafted |
+| Education | School timeline (4 periods, Shymkent) | SD 3.1 | student | text | student | drafted | drafted | drafted |
+| Education | Subject groups and short descriptions | SD 3.2 | student | text | student | drafted | drafted | drafted |
+| Education | Language levels | SD 3.1 | student | text | student | drafted | drafted | drafted |
+| Projects | Six project cards (purpose, stack, status, link or "no public link") | SD 3.5 | student | text | student; teammates not named | drafted | drafted | drafted |
+| Activities | Hobby blocks (journal, plugins, guitar, music, cooking, games, screen picks, sysadmin, new goals) | SD 3.4 | student | text | student | drafted | drafted | drafted |
+| Activities | Achievements block | SD 3.7 | student | text | student | drafted | drafted | drafted |
 | Activities | Generated artwork for works (albums, games, films) | made by code for this site | student | MIT | n/a | — (images) | — | — |
 | Activities | Titles of albums, bands, games, films, books | public titles | rights holders of the works | nominative mention only | not needed for naming a title | kept in original title | kept / official RU title where common | original title |
-| Plans & Contact | Study, career and personal plans | SD 3.6 | student | text | student | planned | planned | planned |
-| Plans & Contact | Contact methods and form texts, validation messages | SD 3.1 + written for the site | student | text | student | planned | planned | planned |
-| Plans & Contact | Privacy statement (draft in §8) | this document | student | text | student | planned | planned | planned |
-| 404 | Error message and link home | written for the site | student | text | n/a | planned | planned | planned |
+| Plans & Contact | Study, career and personal plans | SD 3.6 | student | text | student | drafted | drafted | drafted |
+| Plans & Contact | Contact methods and form texts, validation messages | SD 3.1 + written for the site | student | text | student | drafted | drafted | drafted |
+| Plans & Contact | Privacy statement (draft in §8) | this document | student | text | student | drafted | drafted | drafted |
+| 404 | Error message and link home | written for the site | student | text | n/a | drafted | drafted | drafted |
 
 ## 4. Asset and copyright register
 
 | ID | Asset | Source | Owner | Licence / terms | Permission / note |
 |---|---|---|---|---|---|
 | A-01 | Portrait `assets/img/avatar.jpg` (file delivered as `photo_2026-12-05_10-32-07.jpg`) | Generated by the student with **Google Gemini** (tool named by the student on 2026-12-05) from the student's own photo. | student | Google's terms for generative AI features apply; Google states it does not claim ownership of content users generate. The student re-reads the current terms before launch. Gemini images may carry an invisible SynthID watermark, which fits the honest "AI-stylised" label. | Only the student's own face. Checked by viewing the image: no other people (the kitten is a drawn creature), no documents, addresses, numbers or other personal data in the frame. Published with an honest label "AI-stylised portrait" so it is not presented as a photograph. |
-| A-02 | Fonts: Cormorant Garamond (display), Onest (text); fallbacks Literata, IBM Plex Sans (`04-design.md` §7.2) | Google Fonts repository | font authors | SIL Open Font License 1.1 required | Self-hosted in `assets/fonts/`; licence text shipped next to the files. |
+| A-02 | Fonts: Cormorant Garamond (display), Onest (text). Fallbacks were not needed: both passed the Kazakh glyph check (`04-design.md` §7.2) | Google Fonts repository | Cormorant Project Authors; Onest Project Authors | SIL Open Font License 1.1 | Self-hosted as six woff2 subsets in `assets/fonts/`; licence texts `OFL-CormorantGaramond.txt`, `OFL-Onest.txt` shipped next to the files and named in `LICENSE`. |
 | A-03 | Icons | Hand-drawn inline SVG made for this site | student | MIT (with the code) | No icon packs used. |
 | A-04 | Backgrounds, forest parallax layers, smoke texture, card artwork | Generated by SVG / canvas / CSS code in this repository | student | MIT | No stock images. |
 | A-05 | Interface sounds | Synthesized at runtime with the Web Audio API | student | MIT (code) | No audio files exist, so there is nothing to license. |
@@ -140,7 +140,7 @@ Rules that keep the register short:
 - Trade-off: the email address is visible to scrapers and may receive spam. Accepted by the student as a common practice for student portfolios; it is a public address, not a primary personal identifier.
 - Not published: phone, address, messenger accounts.
 
-## 8. Privacy statement (English draft; kk/ru in phase 3)
+## 8. Privacy statement (English text; kk/ru versions are `privacy.text` in `i18n/kk.json`, `ru.json`)
 
 > **Privacy.** This site shows only what I chose to share: my studies, projects, hobbies and plans. My grades, phone number and address are not here on purpose. The site uses no cookies, analytics or trackers. Your browser stores two small settings, the language and whether sound is on, and they never leave your device. The contact form does not send anything by itself; it opens your own mail app with a draft that you decide whether to send.
 
@@ -149,3 +149,6 @@ Rules that keep the register short:
 1. ~~Name of the AI tool used for the portrait~~ answered 2026-12-05: Google Gemini. Remaining: re-read the current Google generative AI terms before launch (A-01, CR-3).
 2. Confirm the classification in section 2, especially P-07 (language levels public), P-08 (Kazakh course ranking omitted) and P-12 (salary joke public).
 3. Enable two-factor authentication on GitHub and email (AS-4) if it is not on yet.
+4. Proofread every Kazakh string in `i18n/kk.json` (risk BG-2); the text is AI-drafted. Then change the kk column in section 3 to `proofread by student`.
+5. Check the one-line subject descriptions on the Education page (`edu.subj.*.d` keys). They describe typical course content, not a syllabus, so the student confirms each one matches what was actually taught (risk FC-1).
+6. Confirm two jokes in your own voice: "Portal 2 and Left 4 Dead 2 are still sacred" (ru: «никто не отменял») (`act.games.text`) and the career line "big tech and 300k per nanosecond" (`plans.career.joke`).
