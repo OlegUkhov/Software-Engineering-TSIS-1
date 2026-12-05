@@ -653,7 +653,13 @@
    * films themselves (not on a parent), so only they restyle: the picture
    * under the pointer every frame, the others 15 times a second (their colours
    * move slowly, the steps do not show); unchanged values are not written.
-   * Boxes are measured again after 400 ms. */
+   * Boxes are measured again after 400 ms.
+   * The picture under the pointer flows like a liquid (flow()): its colour
+   * layer catches up with the pointer on a spring and sways a little after it
+   * stops, the pink and cyan pools (--gx/--gy) trail behind, swirl around the
+   * motion and spread with speed (--fv), the glint follows fastest. Three
+   * speeds over one picture read as a liquid film; once everything has
+   * settled the film goes back to the quiet path above. */
   function filmLight() {
     if (!finePointer) return;
     var films = [];
@@ -682,7 +688,7 @@
     }
     function write(i, halfW, halfH) {
       var b = boxes[i];
-      if (!b.width) return;
+      if (!b.width || films[i].__flow) return;
       var fx;
       var fy;
       if (films[i] === hovered) {
@@ -717,6 +723,109 @@
         if (all || films[i] === hovered) write(i, halfW, halfH);
       }
     }
+    /* ---- the liquid: springs per film, stepped in frame units (16.7 ms) */
+    var flowing = [];
+    var flowQueued = false;
+    var flowAt = 0;
+    function flowStart(film) {
+      if (!film || film.__flow) return;
+      var i = films.indexOf(film);
+      var b = i < 0 ? null : boxes[i];
+      // start from where the quiet path left the film, so nothing jumps
+      var fx = parseFloat(film.style.getPropertyValue("--fx")) || 0;
+      var fy = parseFloat(film.style.getPropertyValue("--fy")) || 0;
+      var hx = b && b.width ? ((px - b.left) / b.width) * 100 : 50;
+      var hy = b && b.height ? ((py - b.top) / b.height) * 100 : 50;
+      film.__flow = { x: fx, y: fy, vx: 0, vy: 0, gx: fx, gy: fy, gvx: 0, gvy: 0, hx: hx, hy: hy, key: "", left: performance.now() };
+      flowing.push(film);
+      flowKick();
+    }
+    function flowKick() {
+      if (flowQueued) return;
+      flowQueued = true;
+      window.requestAnimationFrame(flowTick);
+    }
+    function flowTick(now) {
+      flowQueued = false;
+      var dt = flowAt ? clamp((now - flowAt) / 16.7, 0.25, 3) : 1;
+      flowAt = now;
+      var halfW = window.innerWidth / 2;
+      var halfH = window.innerHeight / 2;
+      for (var k = flowing.length - 1; k >= 0; k--) {
+        var film = flowing[k];
+        var f = film.__flow;
+        var i = films.indexOf(film);
+        var b = i < 0 ? null : boxes[i];
+        if (!b || !b.width) {
+          flowEnd(film, k);
+          continue;
+        }
+        var tx;
+        var ty;
+        if (film === hovered) {
+          f.left = now;
+          tx = clamp(((px - b.left) / b.width) * 2 - 1, -1, 1);
+          ty = clamp(((py - b.top) / b.height) * 2 - 1, -1, 1);
+        } else {
+          // let go: flow back to the quiet place the other films are at
+          tx = clamp((px - b.left - b.width / 2) / halfW, -1, 1) * 0.6;
+          ty = clamp((py - b.top - b.height / 2) / halfH, -1, 1) * 0.6;
+        }
+        var thx = clamp(((px - b.left) / b.width) * 100, -60, 160);
+        var thy = clamp(((py - b.top) / b.height) * 100, -60, 160);
+        // colour layer: a soft spring with a little overshoot
+        var keep = Math.pow(0.8, dt);
+        f.vx = (f.vx + (tx - f.x) * 0.07 * dt) * keep;
+        f.vy = (f.vy + (ty - f.y) * 0.07 * dt) * keep;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        // pools: slower, and pushed sideways by the motion, so they swirl
+        var gkeep = Math.pow(0.86, dt);
+        f.gvx = (f.gvx + ((tx - f.gx) * 0.03 - f.vy * 0.06) * dt) * gkeep;
+        f.gvy = (f.gvy + ((ty - f.gy) * 0.03 + f.vx * 0.06) * dt) * gkeep;
+        f.gx += f.gvx * dt;
+        f.gy += f.gvy * dt;
+        // glint: fast, no spring
+        var ease = 1 - Math.pow(0.65, dt);
+        f.hx += (thx - f.hx) * ease;
+        f.hy += (thy - f.hy) * ease;
+        var speed = clamp(Math.sqrt(f.vx * f.vx + f.vy * f.vy + f.gvx * f.gvx + f.gvy * f.gvy) * 9, 0, 1);
+        // 0.01 moves a colour by half a pixel on a card: finer steps would
+        // only restyle the film for nothing
+        var key = f.x.toFixed(2) + f.y.toFixed(2) + f.gx.toFixed(2) + f.gy.toFixed(2) + f.hx.toFixed(0) + f.hy.toFixed(0) + speed.toFixed(1);
+        if (key !== f.key) {
+          f.key = key;
+          var st = film.style;
+          st.setProperty("--fx", f.x.toFixed(2));
+          st.setProperty("--fy", f.y.toFixed(2));
+          st.setProperty("--gx", f.gx.toFixed(2));
+          st.setProperty("--gy", f.gy.toFixed(2));
+          st.setProperty("--hx", f.hx.toFixed(0) + "%");
+          st.setProperty("--hy", f.hy.toFixed(0) + "%");
+          st.setProperty("--fv", speed.toFixed(1));
+        }
+        // a film the pointer has left hands over as soon as it is close: the
+        // last step (under a pixel) is not seen, and several films flowing at
+        // once would each restyle every frame
+        var still =
+          Math.abs(tx - f.x) + Math.abs(ty - f.y) + Math.abs(tx - f.gx) + Math.abs(ty - f.gy) < 0.06 &&
+          Math.abs(f.vx) + Math.abs(f.vy) + Math.abs(f.gvx) + Math.abs(f.gvy) < 0.01;
+        if (still && film !== hovered) flowEnd(film, k);
+        else if (film !== hovered && now - f.left > 700) flowEnd(film, k);
+      }
+      if (flowing.length) flowKick();
+      else flowAt = 0;
+    }
+    function flowEnd(film, k) {
+      flowing.splice(k, 1);
+      film.__flow = null;
+      ["--gx", "--gy", "--fv"].forEach(function (name) {
+        film.style.removeProperty(name);
+      });
+      var i = films.indexOf(film);
+      if (i >= 0) last[i] = ""; // the quiet path writes it again
+    }
+
     window.addEventListener("pointermove", function (event) {
       px = event.clientX;
       py = event.clientY;
@@ -724,6 +833,11 @@
       if (host !== hoveredHost) {
         hoveredHost = host;
         hovered = host ? host.querySelector(".film") : null;
+      }
+      if (hovered) {
+        if (performance.now() - measured > 400) measure();
+        flowStart(hovered);
+        flowKick();
       }
       if (!queued) {
         queued = true;

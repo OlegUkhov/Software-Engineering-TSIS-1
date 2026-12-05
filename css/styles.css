@@ -342,18 +342,29 @@ cite {
   transform: scale(0.96);
 }
 
-/* Call to action: the one warm colour on the site */
+/* Call to action: night glass with a turning rainbow rim, the same family as
+   the Wikipedia link in the opened card (styles 21d), so it belongs to the
+   forest instead of standing out as a warm patch */
 .btn--glow {
-  background: var(--c-amber);
-  color: var(--c-amber-ink);
-  border-color: transparent;
-  box-shadow: 0 10px 30px -12px rgba(255, 184, 77, 0.7);
+  justify-content: center;
+  min-width: 15rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(170deg, rgba(30, 66, 160, 0.72), rgba(8, 22, 68, 0.9)) padding-box,
+    conic-gradient(from var(--iri-a), var(--iri-stops)) border-box;
+  color: var(--c-glow);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 14px rgba(128, 207, 255, 0.55);
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.15s var(--ease-out), scale 0.35s var(--ease-out), box-shadow 0.35s, color 0.2s;
+  animation: iri-turn 4s steps(80) infinite;
 }
 
-.btn--glow:hover {
-  color: var(--c-amber-ink);
-  text-shadow: none;
-  box-shadow: 0 0 0 5px rgba(255, 184, 77, 0.18), 0 14px 40px -10px rgba(255, 184, 77, 0.8);
+.btn--glow:is(:hover, :focus-visible) {
+  border-color: transparent;
+  color: #fff;
+  scale: 1.04;
+  box-shadow: var(--iri-glow);
 }
 
 .btn--ghost:hover {
@@ -1050,6 +1061,89 @@ html.leave-next .page {
 
 html.leave-prev .page {
   transform: translateX(60px);
+}
+
+/* Page transition (D-13): browsers with cross-document view transitions keep
+   the old page on screen until the new one is ready, then slide one into the
+   other. The content (.page) has its own group and slides; the header, the
+   HUD, the footer and the forest stay where they are (their own groups, so
+   they only cross-fade, and identical pictures show no change). Groups are
+   layered in paint order, so the forest stays under the content. boot.js
+   names the side: page-next / page-prev. Reduced motion: an ordinary page
+   load. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+.site-footer {
+  view-transition-name: site-footer;
+}
+
+.frame-hud {
+  view-transition-name: frame-hud;
+}
+
+.bg {
+  view-transition-name: bg;
+}
+
+.page {
+  view-transition-name: page;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.34s;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(page) {
+  animation: page-out 0.26s ease-in both;
+}
+
+::view-transition-new(page) {
+  animation: page-in 0.4s var(--ease-out) both;
+}
+
+html:active-view-transition-type(page-prev)::view-transition-old(page) {
+  animation-name: page-out-prev;
+}
+
+html:active-view-transition-type(page-prev)::view-transition-new(page) {
+  animation-name: page-in-prev;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+}
+
+@keyframes page-out-prev {
+  to {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+
+@keyframes page-in-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
 }
 
 /* While the stored language loads, hide the Russian fallback briefly (boot.js) */
@@ -2503,10 +2597,25 @@ html.i18n-pending .frame-hud {
   max-width: 56ch;
 }
 
-/* A slowly turning record (decorative) */
+/* A slowly turning record (decorative). It leans to the pointer like the
+   cards (effects.js tilt, data-tilt="2": a small thing tilts more) */
 .vinyl {
   aspect-ratio: 1;
   width: 100%;
+  transition: transform 0.4s var(--ease-out), scale 0.35s var(--ease-out);
+}
+
+.vinyl.is-tilting {
+  transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.1s linear, scale 0.35s var(--ease-out);
+}
+
+.vinyl:hover {
+  scale: 1.04;
+}
+
+.vinyl:hover .vinyl__disc {
+  box-shadow: 0 0 0 2px rgba(170, 225, 255, 0.35), 0 24px 50px -20px var(--c-shade), 0 0 70px -10px var(--c-blue), 18px -10px 60px -18px rgba(255, 120, 200, 0.45);
 }
 
 .vinyl__disc {
@@ -3192,7 +3301,8 @@ html.i18n-pending .frame-hud {
 
 .contact-link__value {
   font-family: var(--f-display);
-  font-size: 1.35rem;
+  /* the longest address (github.com/OlegUkhov) fits one line at 360 px */
+  font-size: clamp(1.05rem, 5.4vw, 1.35rem);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -3225,11 +3335,14 @@ html.i18n-pending .frame-hud {
   gap: var(--s-2);
 }
 
+/* the button stands in the middle of the form, the status line under it */
 .contact-form__foot {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: var(--s-2) var(--s-4);
+  padding-top: var(--s-2);
 }
 
 .form-summary {
@@ -3291,8 +3404,9 @@ html.i18n-pending .frame-hud {
 }
 
 .form-status {
-  flex: 1 1 200px;
+  flex: 1 1 100%;
   margin: 0;
+  text-align: center;
   color: var(--c-glow);
   font-size: var(--fs-small);
 }
@@ -4017,9 +4131,11 @@ html.i18n-pending .frame-hud {
   --fpos:
     clamp(0%, 50% + var(--fx) * 50% + (var(--fd, 0) - 9) * 1.5%, 100%)
     clamp(0%, 50% + var(--fy) * 50%, 100%);
+  /* the pools trail behind on their own spring while the picture is under the
+     pointer (--gx/--gy, effects.js flow); otherwise they mirror the colour */
   --fpos2:
-    clamp(0%, 50% - var(--fx) * 50%, 100%)
-    clamp(0%, 50% - var(--fy) * 50% + (var(--fd, 0) - 9) * 1.5%, 100%);
+    clamp(0%, 50% - var(--gx, var(--fx)) * 50%, 100%)
+    clamp(0%, 50% - var(--gy, var(--fy)) * 50% + (var(--fd, 0) - 9) * 1.5%, 100%);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -4043,8 +4159,8 @@ html.i18n-pending .frame-hud {
   mix-blend-mode: color;
   opacity: 0.16;
   background-image:
-    radial-gradient(28% 24% at 30% 34%, rgba(255, 90, 190, 0.9), transparent),
-    radial-gradient(30% 26% at 70% 64%, rgba(40, 200, 255, 0.9), transparent),
+    radial-gradient(calc(28% + var(--fv, 0) * 12%) calc(24% + var(--fv, 0) * 8%) at 30% 34%, rgba(255, 90, 190, 0.9), transparent),
+    radial-gradient(calc(30% + var(--fv, 0) * 8%) calc(26% + var(--fv, 0) * 12%) at 70% 64%, rgba(40, 200, 255, 0.9), transparent),
     linear-gradient(118deg, var(--film-deep));
   background-size: 200% 200%, 200% 200%, 170% 170%;
   background-position: var(--fpos2), var(--fpos2), var(--fpos);
@@ -4217,6 +4333,10 @@ html.i18n-pending .frame-hud {
 
   .viewer__ext {
     border-color: LinkText;
+  }
+
+  .btn--glow {
+    border-color: ButtonText;
   }
 }
 
@@ -4455,10 +4575,22 @@ html.i18n-pending .frame-hud {
     gap: var(--s-6);
   }
 
+  /* the record stands next to the text, not at the far edge of the frame */
   .music {
-    grid-template-columns: minmax(0, 1fr) min(30vh, 260px);
-    gap: var(--s-7);
+    grid-template-columns: minmax(0, 46rem) min(30vh, 260px);
+    justify-content: start;
+    gap: var(--s-8);
     align-items: center;
+  }
+
+  .frame--music .frame-title {
+    margin-bottom: var(--s-6);
+  }
+
+  /* the highlighted line hangs its bar to the left, so every paragraph of
+     the slide starts on the same edge (on phones there is no room for it) */
+  .music__text .highlight {
+    margin-left: calc(-1 * (var(--s-4) + 2px));
   }
 
   .art-grid--albums {

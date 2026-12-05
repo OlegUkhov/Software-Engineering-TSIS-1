@@ -29,6 +29,8 @@
       } catch (e) {
         /* storage unavailable: the choice simply is not remembered */
       }
+      // pages rendered ahead with the old choice are thrown away (main.js)
+      document.dispatchEvent(new CustomEvent("ou:prefchange", { detail: { key: key } }));
     }
   };
 

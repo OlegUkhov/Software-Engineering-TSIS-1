@@ -91,7 +91,9 @@
     });
   }
 
-  // Leaving the page: short fade into darkness + "swish", then navigate.
+  // Leaving the page: "swish", then navigate. With cross-document view
+  // transitions the browser slides the pages (D-13); without them a short
+  // fade into darkness first.
   document.addEventListener("click", function (event) {
     var link = event.target.closest("a[href]");
     if (!link || event.defaultPrevented || event.button !== 0) return;
@@ -102,11 +104,86 @@
     play("swish");
     if (OU.reducedMotion) return;
     event.preventDefault();
-    root.classList.add("is-leaving");
+    if (!OU.crossFade) root.classList.add("is-leaving");
     window.setTimeout(function () {
       window.location.href = link.href;
-    }, 170);
+    }, OU.crossFade ? 90 : 170);
   });
+
+  /* ----------------------------------------------- Pages rendered ahead (D-13)
+   * The page one step away is rendered in the background (Speculation Rules,
+   * Chromium): on the last frame the next page, on the first frame the
+   * previous one, so the step opens at once, already built. Only then: a page
+   * rendering in the background shares the processor with this one, and its
+   * own entrance would compete with our animations. Menu links are rendered
+   * when the pointer rests on them. Browsers without speculation rules only
+   * download the page (rel=prefetch). A changed language or sound setting
+   * throws the rendered pages away and renders them again, so a page never
+   * opens with an old choice. Not on "save data" connections. */
+  (function ahead() {
+    if (!OU.frames || !OU.frames.neighbours) return;
+    var conn = navigator.connection;
+    if (conn && conn.saveData) return;
+    var rules = null;
+    var timer = 0;
+    var started = false;
+    var key = null;
+    var fetched = {};
+    var canSpeculate = !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules"));
+    function urls() {
+      return OU.frames.neighbours().map(function (href) {
+        return new URL(href, window.location.href).href;
+      });
+    }
+    function insert() {
+      var list = urls();
+      if (list.join(" ") === key) return; // the same pages: keep what is rendered
+      key = list.join(" ");
+      if (canSpeculate) {
+        if (rules) rules.remove();
+        var prerender = [{ source: "document", where: { selector_matches: ".site-nav__list a[data-frames], .preview__link" }, eagerness: "moderate" }];
+        if (list.length) prerender.unshift({ source: "list", urls: list, eagerness: "immediate" });
+        rules = document.createElement("script");
+        rules.type = "speculationrules";
+        rules.textContent = JSON.stringify({ prerender: prerender });
+        document.head.appendChild(rules);
+        return;
+      }
+      list.forEach(function (href) {
+        href = href.split("#")[0];
+        if (fetched[href]) return;
+        fetched[href] = true;
+        var link = document.createElement("link");
+        link.rel = "prefetch";
+        link.href = href;
+        document.head.appendChild(link);
+      });
+    }
+    function later(delay) {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(insert, delay);
+    }
+    function begin() {
+      started = true;
+      // after this page's own entrance, so the two do not compete
+      if (document.readyState === "complete") later(1200);
+      else window.addEventListener("load", function () { later(1200); }, { once: true });
+    }
+    // a new frame may be the first or the last one: render its neighbour
+    // once the frame has come in (the frame change takes about half a second)
+    document.addEventListener("ou:frame", function () {
+      if (started) later(700);
+    });
+    if (document.prerendering) document.addEventListener("prerenderingchange", begin, { once: true });
+    else begin();
+    document.addEventListener("ou:prefchange", function () {
+      if (!rules) return;
+      rules.remove(); // the browser drops the old renders first...
+      rules = null;
+      key = null;
+      later(400); // ...then renders them again with the new choice
+    });
+  })();
   window.addEventListener("pageshow", function () {
     root.classList.remove("is-leaving", "leave-next", "leave-prev"); // coming back through the browser cache
   });

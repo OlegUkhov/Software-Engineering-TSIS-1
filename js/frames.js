@@ -226,7 +226,22 @@
       if (hidden) frame.classList.remove("is-measuring");
     });
   }
-  OU.frames = { refit: function (frame) { fit(frame || frames[current]); } };
+  OU.frames = {
+    refit: function (frame) {
+      fit(frame || frames[current]);
+    },
+    // the page one step away, as leave() would open it: the next page from
+    // the last frame, the previous one (at its end) from the first frame.
+    // main.js renders it ahead (D-13); from a middle frame there is none.
+    neighbours: function () {
+      var list = [];
+      var next = chapterLink(1);
+      var prev = chapterLink(-1);
+      if (next && current === frames.length - 1) list.push(next.getAttribute("href"));
+      if (prev && current === 0) list.push(prev.getAttribute("href") + "#last");
+      return list;
+    }
+  };
 
   /* ---------------------------------------------------------------- state */
   var current = 0;
@@ -295,7 +310,10 @@
     target.focus({ preventScroll: true });
   }
 
-  /* Leave the page: remember the direction, so the next page enters from the right side */
+  /* Leave the page: remember the direction, so the next page enters from the
+     right side. With cross-document view transitions (D-13) the browser
+     slides the pages itself: go almost at once (the pause only lets the
+     "swish" start); without them the page slides away into the dark first. */
   function leave(link, dir) {
     if (!link) return false;
     try {
@@ -304,11 +322,11 @@
       /* storage off: the next page simply fades in */
     }
     play("swish");
-    root.classList.add("is-leaving", dir > 0 ? "leave-next" : "leave-prev");
     var href = link.getAttribute("href") + (dir < 0 ? "#last" : "");
+    if (!OU.crossFade) root.classList.add("is-leaving", dir > 0 ? "leave-next" : "leave-prev");
     window.setTimeout(function () {
       window.location.href = href;
-    }, reduced ? 0 : 260);
+    }, reduced ? 0 : OU.crossFade ? 90 : 260);
     return true;
   }
 
@@ -676,22 +694,31 @@
       /* ignore */
     }
   }
-  // Entering from the previous or next page: slide in from that side
-  var enter = null;
-  try {
-    enter = window.sessionStorage.getItem("ou.enter");
-    window.sessionStorage.removeItem("ou.enter");
-  } catch (e) {
-    enter = null;
-  }
-  if (enter && !reduced) {
+  // Entering from the previous or next page without a view transition: slide
+  // in from that side (boot.js finds the side; with a view transition the
+  // browser moves the whole page instead, D-13)
+  function slideIn() {
+    var enter = OU.enter;
+    OU.enter = null;
+    if (!enter || reduced) return;
     var from = enter === "next" ? 1 : -1;
-    frames[start].animate([
+    frames[current].animate([
       { transform: "translate3d(" + from * 90 + "px,0,0)", opacity: 0 },
       { transform: "none", opacity: 1 }
     ], { duration: DURATION, easing: EASE });
   }
+  slideIn();
+  document.addEventListener("ou:enter", slideIn);
   frames[start].classList.add("is-entering");
+  // rendered ahead (main.js): the headings rise again when the page is shown
+  if (document.prerendering) {
+    document.addEventListener("prerenderingchange", function () {
+      var frame = frames[current];
+      frame.classList.remove("is-entering");
+      void frame.offsetWidth;
+      frame.classList.add("is-entering");
+    }, { once: true });
+  }
 
   // Fit again whenever the layout may have changed. Deferred: other scripts
   // (cursor.js splits headings into letters) react to the same events after us.
