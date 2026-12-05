@@ -261,13 +261,26 @@
     canvas.setAttribute("aria-hidden", "true");
     var accent = paint(canvas, key, palette ? palette.split(",") : null, opts.w, opts.h);
     box.appendChild(canvas);
+    film(box);
     var host = box.closest(".card, .tile-item, .preview") || box;
     host.style.setProperty("--accent", toHex(accent));
     return canvas;
   }
 
+  /* A soap-bubble film over a picture (styles: section 21d). Each one gets
+     its own phase, so neighbouring pictures do not shimmer in step. */
+  function film(box) {
+    if (!box || box.querySelector(".film")) return;
+    var el = document.createElement("span");
+    el.className = "film";
+    el.setAttribute("aria-hidden", "true");
+    el.style.setProperty("--fd", (Math.random() * 18).toFixed(1));
+    box.appendChild(el);
+  }
+
   OU.art = {
     paint: paint,
+    film: film,
     render: render,
     toHex: toHex,
     renderAll: function (scope) {

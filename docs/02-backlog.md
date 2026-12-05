@@ -99,4 +99,5 @@ Effect on the plan: BL-13 now means "frame entry animations" instead of "reveal 
 | BL-36 | Display font Tektur instead of Cormorant Garamond (student: "a more interesting Cyrillic"); Kazakh glyphs checked; long headings shrink to their column | FR-04, NFR-01 | Should | S | done |
 | BL-37 | Living text: a colour wave through the heading letters and an iridescent shine across all other text, driven by one 10 Hz clock; off under reduced motion | FR-12, NFR-06 | Could | M | done |
 | BL-38 | The opened card (viewer) gets the same glass: an iridescent rim that turns, a blue and pink glow, a turning rim on the picture, a shine across the title; cards also light up on press (touch screens have no hover) | FR-08, FR-12 | Could | S | done |
+| BL-39 | Soap-bubble film on every picture (pixel art, tiles, chapter previews, portrait, the opened card): two sets of iridescent ring bands drift in opposite circles; the picture in the opened card sways slowly. No extra layers for the drift (driven by the D-11 clock); still under reduced motion | FR-08, FR-12, NFR-06 | Could | S | done |
 

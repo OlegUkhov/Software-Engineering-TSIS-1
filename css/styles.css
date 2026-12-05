@@ -2979,6 +2979,8 @@ html.i18n-pending .frame-hud {
   width: min(940px, 100%);
   max-height: calc(100svh - 2 * var(--s-4));
   overflow-y: auto;
+  /* the swaying picture (21d) must not add a sideways scroll */
+  overflow-x: hidden;
   overscroll-behavior: contain;
   border: 1px solid var(--c-line-2);
   border-radius: var(--radius);
@@ -4025,6 +4027,136 @@ html.i18n-pending .frame-hud {
 
 ::selection {
   -webkit-text-fill-color: var(--c-bg);
+}
+
+/* 21d. Soap-bubble film on pictures; the opened picture sways --------------
+ * .film (added by art.js, and by hand to the portrait) holds two sets of
+ * Newton-ring bands (::before, ::after) whose centres lie outside the picture,
+ * so their arcs cross into a marbled pattern. The two sets drift round small
+ * circles in opposite directions (--fa), so every point cycles through the
+ * colours like the skin of a bubble. Screen blending keeps the art's darks
+ * dark; a glint rides on the first set.
+ * Cost: no layers (translate is set, not animated). In the frames --fa follows
+ * the 10 Hz text clock (--t, D-11), so only the active frame repaints its
+ * small films; the opened picture in the viewer has its own stepped
+ * animation. --fd (art.js) gives each film its own phase. Reduced motion: no
+ * clock, the film stands still.
+ */
+@property --fa {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.art,
+.tile__art,
+.viewer__art,
+.portrait {
+  isolation: isolate;
+}
+
+.tile__art {
+  position: relative;
+}
+
+.film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  mix-blend-mode: screen;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.film::before,
+.film::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  --fa: calc(var(--fd, 0) * 20deg);
+}
+
+.film::before {
+  background:
+    radial-gradient(18% 12% at 30% 25%, rgba(255, 255, 255, 0.55), transparent 70%),
+    repeating-radial-gradient(circle at -13% -3%,
+      transparent 0,
+      rgba(127, 224, 255, 0.6) 2.9%,
+      rgba(169, 155, 255, 0.5) 5.3%,
+      transparent 8.2%,
+      rgba(255, 159, 216, 0.6) 11.1%,
+      rgba(159, 245, 216, 0.45) 13.4%,
+      transparent 16.3%);
+}
+
+.film::after {
+  background:
+    radial-gradient(50% 42% at 75% 83%, rgba(255, 170, 225, 0.3), transparent 70%),
+    repeating-radial-gradient(circle at 120% 100%,
+      transparent 0,
+      rgba(143, 233, 255, 0.4) 4.7%,
+      transparent 10%,
+      rgba(255, 175, 225, 0.4) 15.3%,
+      transparent 19.9%),
+    linear-gradient(135deg, rgba(127, 224, 255, 0.14), rgba(255, 159, 216, 0.14));
+}
+
+@supports (top: calc(sin(1deg) * 1px)) {
+  .film::before {
+    translate: calc(cos(var(--fa)) * 4%) calc(sin(var(--fa)) * 4%);
+  }
+
+  .film::after {
+    translate: calc(cos(var(--fa)) * -4%) calc(sin(var(--fa)) * 4%);
+  }
+
+  .fx .frame.is-active .film::before,
+  .fx .frame.is-active .film::after {
+    --fa: calc(var(--t, 0) * 360deg + var(--fd, 0) * 20deg);
+  }
+
+  .fx .viewer .film::before,
+  .fx .viewer .film::after {
+    animation: film-drift 8s steps(160) infinite;
+  }
+}
+
+@keyframes film-drift {
+  to {
+    --fa: 360deg;
+  }
+}
+
+.portrait .film {
+  z-index: 1;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  opacity: 0.3;
+}
+
+.viewer__art .film {
+  border-radius: calc(var(--radius-sm) - 2px);
+}
+
+/* the opened picture rocks slowly, like it hangs on a thread */
+.fx .viewer__art-page {
+  animation: art-sway 7s ease-in-out infinite;
+}
+
+@keyframes art-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.6deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(1.6deg);
+  }
+}
+
+@media (forced-colors: active) {
+  .film {
+    display: none;
+  }
 }
 
 /* 22. Breakpoints ----------------------------------------------------------- */

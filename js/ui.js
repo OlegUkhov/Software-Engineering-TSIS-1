@@ -141,6 +141,7 @@
       artBox = make("div", "viewer__art", artPage);
       canvas = make("canvas", "pixel", artBox);
       canvas.setAttribute("aria-hidden", "true");
+      if (OU.art) OU.art.film(artBox);
       info = make("div", "viewer__info", sheet);
 
       var bar = make("div", "viewer__bar", info);
