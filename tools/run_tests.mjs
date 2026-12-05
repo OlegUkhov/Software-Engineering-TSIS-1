@@ -306,9 +306,12 @@ async function main() {
     await test(id, `Responsive ${w}x${h}: every frame fits, no horizontal scroll`, async () => {
       await viewport(w, h, { mobile });
       for (const lang of LANGS) {
-        await open(`index.html?lang=${lang}`, { merge: true });
+        // page by page: phones (light mode, D-15) have no merged deck
         const rows = [];
-        for (let i = 0; i < 20; i++) {
+        for (const [p, page] of PAGES.entries()) {
+          await open(`${page}?lang=${lang}`);
+          const count = await js(`document.querySelectorAll('#main > .frame[data-chapter="${p}"]').length`);
+          for (let i = 0; i < count; i++) {
           rows.push(await js(`(() => {
             const f = document.querySelector('#main > .frame.is-active');
             const inner = f.querySelector('.frame__inner');
@@ -320,8 +323,9 @@ async function main() {
             }).map(e => e.tagName + '.' + e.className.toString().split(' ')[0] + ' ' + Math.round(e.getBoundingClientRect().right));
             return { id: f.id, overflow: f.classList.contains('is-overflowing'), fit: parseFloat(inner.style.getPropertyValue('--fit') || '1'), docW: document.documentElement.scrollWidth, vw, wide };
           })()`));
-          await js(`window.OU.frames.go(1, 'key'); true`);
+          if (i < count - 1) await js(`window.OU.frames.go(1, 'key'); true`);
           await sleep(150);
+          }
         }
         const bad = rows.filter((r) => r.overflow || r.fit < 0.84 || r.docW > r.vw || r.wide.length);
         const minFit = Math.min(...rows.map((r) => r.fit));
@@ -574,11 +578,18 @@ async function main() {
     // frame rate while walking frames with effects on (relative number, headless)
     await viewport(1440, 900, { reduced: false });
     await open("index.html", { merge: true, wait: 1500 });
-    const fps = await js(`new Promise(res => { let n = 0; const t0 = performance.now(); const step = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(step); else res(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(step); setTimeout(() => OU.frames.go(1, 'key'), 200); setTimeout(() => OU.frames.go(1, 'key'), 900); })`);
-    // recorded only: a headless browser renders without the GPU, so it cannot
-    // judge NFR-06 (about 60 fps); that is checked by hand in a normal window
+    // recorded only: this runner starts the browser without the GPU, so it
+    // cannot judge NFR-06; tools/perf_measure.mjs does that on the real GPU.
+    // Headless Edge does not answer this evaluate at all (no animation frames
+    // with --disable-gpu): then the number is simply missing.
+    let fps = null;
+    try {
+      fps = await js(`new Promise(res => { let n = 0; const t0 = performance.now(); const step = () => { n++; if (performance.now() - t0 < 2000) requestAnimationFrame(step); else res(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(step); setTimeout(() => OU.frames.go(1, 'key'), 200); setTimeout(() => OU.frames.go(1, 'key'), 900); })`);
+    } catch (e) {
+      /* see above */
+    }
     current.fps = fps;
-    console.log(`     i frame rate while frames change: ${fps} fps (headless, software rendering, not judged)`);
+    console.log(`     i frame rate while frames change: ${fps === null ? "not measured (no answer)" : fps + " fps"} (headless, software rendering, not judged)`);
     await viewport(1440, 900);
   });
 
@@ -660,6 +671,43 @@ async function main() {
     check(other.a.sounds === 0 && other.pressed === "false", "muted state survives a new page load", other);
     await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: probe.identifier });
     await clearStorage();
+    await viewport(1440, 900);
+  });
+
+
+  /* T-19 Light mode on phones (D-15, NFR-06) */
+  await test("T-19", "Light mode on phones, full effects on desktop (D-15)", async () => {
+    await viewport(360, 740, { mobile: true, reduced: false });
+    await open("activities.html#albums", { wait: 3500 });
+    const phone = await js(`({
+      lite: document.documentElement.classList.contains('lite'),
+      films: [...document.querySelectorAll('.film')].filter(f => getComputedStyle(f).display !== 'none').length,
+      particles: !!document.querySelector('.bg__particles'),
+      merged: document.querySelectorAll('#main > .frame').length,
+      speculation: !!document.querySelector('script[type=speculationrules]'),
+      text: document.documentElement.classList.contains('fx-text'),
+      turning: document.getAnimations().filter(a => /iri-|drift-2|film-drift/.test(a.animationName || '')).map(a => a.animationName)
+    })`);
+    check(phone.lite && phone.films === 0 && !phone.particles && phone.merged === 8 && !phone.speculation && !phone.text && !phone.turning.length,
+      "360 px touch: light mode, no film, particles, living text, turning rims, moving clouds, merge or prerender", phone);
+    await js(`OU.frames.go(1, 'key'), true`);
+    await sleep(600);
+    check(await js(`!!document.querySelector('#main > .frame.is-active') && document.querySelectorAll('.frame').length === 8`), "frames still change in light mode");
+    await viewport(1440, 900, { reduced: false });
+    await open("activities.html?desktop#albums", { wait: 3500 }); // a new URL: a hash alone would not reload
+    const desk = await js(`({
+      lite: document.documentElement.classList.contains('lite'),
+      visibleFilms: [...document.querySelectorAll('#main > .frame.is-active .film')].filter(f => getComputedStyle(f).visibility === 'visible').length,
+      films: document.querySelectorAll('#main > .frame.is-active .film').length,
+      merged: document.querySelectorAll('#main > .frame').length,
+      text: document.documentElement.classList.contains('fx-text')
+    })`);
+    check(!desk.lite && desk.films > 10 && desk.visibleFilms === 0 && desk.merged === 20 && desk.text, "1440 px: full effects, films hidden at rest, merged deck", desk);
+    const tile = await js(`(() => { const t = document.querySelector('#main > .frame.is-active .film').closest('.card, .tile, .preview'); const r = t.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: tile.x, y: tile.y });
+    await sleep(500);
+    const hover = await js(`[...document.querySelectorAll('#main > .frame.is-active .film')].filter(f => getComputedStyle(f).visibility === 'visible').length`);
+    check(hover === 1, "1440 px: exactly one film shown, on the picture under the pointer", hover);
     await viewport(1440, 900);
   });
 
