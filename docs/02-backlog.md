@@ -75,7 +75,7 @@ Filled in only from real teacher feedback; nothing here is invented in advance.
 
 ### 2026-12-05 · Redesign round "game-style navigation" (student request)
 
-Rollback point: commit `4e6f979`, tag `rollback/pre-frames`.
+Rollback point: commit `dc0bcb0`, tag `rollback/pre-frames`.
 
 | ID | Item | Links | Priority | Size | Status |
 |---|---|---|---|---|---|

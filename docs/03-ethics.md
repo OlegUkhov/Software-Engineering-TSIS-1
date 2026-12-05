@@ -96,7 +96,7 @@ Rules that keep the register short:
 | OS-2 | Location data (housing, home address) | Omitted (P-09, P-19). Schools are named with the city only. |
 | OS-3 | The student ID becomes public through the required subdomain format `<StudentID>.freedev.app` | Accepted: the format is required by the assignment. The ID is not repeated anywhere else on the site. |
 | OS-4 | Sensitive journal contents (mood, health) | Only the existence and structure of the journal are described (P-14). |
-| OS-5 | Grade values sitting in the repository rather than on the site | Exact values were removed from `CLAUDE.md` before the first commit (commit `4ac4220`). |
+| OS-5 | Grade values sitting in the repository rather than on the site | Exact values were removed from `CLAUDE.md` before the first commit (commit `2f947bb`). |
 
 ### 6.2 Copyright
 | ID | What could go wrong | Decision / mitigation |
