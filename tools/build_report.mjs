@@ -195,17 +195,23 @@ const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
 let id = 0;
 const waiting = new Map();
-ws.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data);
+  if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); }
+  if (d.method === "Runtime.exceptionThrown") console.log("page error:", d.params.exceptionDetails.exception?.description?.split("\n")[0] || d.params.exceptionDetails.text);
+  if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") console.log("console:", d.params.args.map((a) => a.value || a.description).join(" ").slice(0, 300));
+};
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 await send("Page.enable");
+await send("Runtime.enable");
 for (const [name, file] of [["01_Report.pdf", "report.html"], ["03_AI_Evidence.pdf", "evidence.html"]]) {
   await send("Page.navigate", { url: "file:///" + join(BUILD, file).replace(/\\/g, "/") });
   let ready;
-  for (let i = 0; i < 120 && !ready; i++) {
+  for (let i = 0; i < 240 && !ready; i++) {
     await sleep(250);
     ready = (await send("Runtime.evaluate", { expression: "window.__ready", returnByValue: true })).result?.result?.value;
   }
-  if (ready !== true) throw new Error(name + ": " + ready);
+  if (ready !== true) throw new Error(name + ": not ready (" + ready + "), parts rendered: " + (await send("Runtime.evaluate", { expression: "document.getElementById('out') && out.children.length + ' ' + typeof marked + ' ' + typeof mermaid", returnByValue: true })).result?.result?.value);
   await sleep(500);
   const pdf = await send("Page.printToPDF", {
     printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true,
