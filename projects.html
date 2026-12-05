@@ -2,7 +2,7 @@
 <html lang="ru" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
   <title data-i18n="meta.proj.title">Проекты · Олег Ухов</title>
   <meta name="description" content="Шесть проектов Олега Ухова: календарь на Go и Docker, Telegram-бот, ООП-проект в одиночку, Django + Angular, плагины Obsidian и музыка в Cakewalk." data-i18n-attr="content:meta.proj.desc">
@@ -13,24 +13,25 @@
   <script src="js/boot.js"></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/sound.js" defer></script>
-  <script src="js/effects.js" defer></script>
   <script src="js/art.js" defer></script>
+  <script src="js/effects.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/frames.js" defer></script>
+  <script src="js/cursor.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
-<body id="top">
+<body>
   <a class="skip-link" href="#main" data-i18n="common.skip">Перейти к содержимому</a>
-  <div class="fx-light" aria-hidden="true"></div>
   <header class="site-header">
     <div class="site-header__inner">
       <a class="monogram" href="index.html" aria-label="Олег Ухов, на главную" data-i18n-attr="aria-label:common.home"><svg class="monogram__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg></a>
       <nav class="site-nav" id="site-nav" aria-label="Основная навигация" data-i18n-attr="aria-label:nav.label">
         <ul class="site-nav__list">
-        <li><a href="index.html"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
-        <li><a href="education.html"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
-        <li><a href="projects.html" aria-current="page"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
-        <li><a href="activities.html"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
-        <li><a href="plans-contact.html"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
+        <li><a href="index.html" data-frames="2"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
+        <li><a href="education.html" data-frames="5"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
+        <li><a href="projects.html" data-frames="1" aria-current="page"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
+        <li><a href="activities.html" data-frames="8"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
+        <li><a href="plans-contact.html" data-frames="4"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
         </ul>
         <div class="site-nav__tools">
           <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-attr="aria-label:lang.label">
@@ -45,103 +46,92 @@
     </div>
   </header>
   <div class="i18n-notice" role="status" aria-live="polite" hidden></div>
-  <main id="main" class="page page--proj">
-    <header class="page-head">
-      <p class="page-head__num" aria-hidden="true">03</p>
-      <h1 class="page-head__title" data-reveal="words" data-i18n="proj.h1">Проекты</h1>
-      <p class="page-head__intro" data-i18n="proj.intro">Шесть штук: один в работе, четыре готовы, один для души. Код я показываю там, где это безопасно; общий вход — мой GitHub.</p>
-    </header>
-    <p class="page-head__action">
-      <a class="btn btn--ghost" href="https://github.com/OlegUkhov" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span data-i18n="proj.github">Мой GitHub</span><span class="sr-only" data-i18n="common.newtab">(откроется в новой вкладке)</span></a>
-    </p>
-
-    <section class="section" aria-labelledby="pp-h">
-      <h2 class="section-title" id="pp-h"><span class="section-num" aria-hidden="true">01</span><span data-i18n="proj.grp.progress">Сейчас в работе</span></h2>
-      <div class="project-grid project-grid--one">
-        <article class="project card project--wide" data-tilt>
-          <div class="art art--bg" data-art="smoke" data-palette="#07090c,#1f3b2c,#b8ff5a" aria-hidden="true"></div>
-          <div class="project__head">
-            <h3 class="project__title" data-i18n="proj.cal.h">Свой Google Calendar на Go</h3>
-            <span class="badge badge--progress" data-i18n="proj.status.progress">в работе</span>
-          </div>
-          <p class="project__text" data-i18n="proj.cal.text">Персонализируемый календарь, который я собираю под себя. Пишу на Go, упаковываю в Docker. Проект в работе, и это лучшая его часть.</p>
-          <dl class="project__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Go · Docker</span></dd></dl>
-          <p class="project__link" data-i18n="common.nolink">Публичной ссылки нет</p>
-        </article>
+  <main id="main" class="page page--proj" tabindex="-1">
+    <section class="frame frame--shelf" id="shelf" aria-labelledby="proj-h">
+      <div class="frame__inner">
+        <header class="frame-head">
+          <p class="frame-head__num" aria-hidden="true">03</p>
+          <h1 class="frame-head__title" id="proj-h" data-i18n="proj.h1" data-letters>Проекты</h1>
+          <p class="frame-head__intro" data-i18n="proj.intro">Шесть штук: один в работе, четыре готовы, один для души. Вытяните книгу с полки.</p>
+          <p class="frame-head__action"><a class="btn btn--ghost" href="https://github.com/OlegUkhov" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span data-i18n="proj.github">Мой GitHub</span><span class="sr-only" data-i18n="common.newtab">(откроется в новой вкладке)</span></a></p>
+        </header>
+        <ol class="books">
+          <li class="book book--progress">
+            <h2 class="book__h"><span class="book__spine" id="book-cal-s"><span class="book__num" aria-hidden="true">01</span><span class="book__title" data-i18n="proj.cal.h">Свой Google Calendar на Go</span><span class="badge badge--progress" data-i18n="proj.status.progress">в работе</span></span></h2>
+            <div class="book__cover" id="book-cal">
+              <div class="art book__art" data-art="smoke" data-palette="#07090c,#1f3b2c,#b8ff5a" aria-hidden="true"></div>
+              <div class="book__body">
+                <p class="book__text" data-i18n="proj.cal.text">Календарь, который я собираю под себя. Go, упаковано в Docker. Ещё в работе, и это лучшая часть.</p>
+                <dl class="book__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Go · Docker</span></dd></dl>
+                <p class="book__link" data-i18n="common.nolink">Публичной ссылки нет</p>
+              </div>
+            </div>
+          </li>
+          <li class="book book--done">
+            <h2 class="book__h"><span class="book__spine" id="book-bot-s"><span class="book__num" aria-hidden="true">02</span><span class="book__title" data-i18n="proj.bot.h">Telegram-бот для игры с друзьями</span><span class="badge badge--done" data-i18n="proj.status.done">готово</span></span></h2>
+            <div class="book__cover" id="book-bot">
+              <div class="art book__art" data-art="proj" data-art-key="proj.bot.h" aria-hidden="true"></div>
+              <div class="book__body">
+                <p class="book__text" data-i18n="proj.bot.text">Играли в него с друзьями. Жил на моём компьютере, потом переехал на Railway, чтобы не зависеть от моего ноутбука.</p>
+                <dl class="book__meta"><dt data-i18n="common.stack">Стек</dt><dd><span data-i18n="proj.bot.stack">Telegram · Railway</span></dd></dl>
+                <p class="book__link" data-i18n="common.nolink">Публичной ссылки нет</p>
+              </div>
+            </div>
+          </li>
+          <li class="book book--done">
+            <h2 class="book__h"><span class="book__spine" id="book-oop-s"><span class="book__num" aria-hidden="true">03</span><span class="book__title" data-i18n="proj.oop.h">ООП-проект в одиночку</span><span class="badge badge--done" data-i18n="proj.status.done">готово</span></span></h2>
+            <div class="book__cover" id="book-oop">
+              <div class="art book__art" data-art="proj" data-art-key="proj.oop.h" aria-hidden="true"></div>
+              <div class="book__body">
+                <p class="book__text" data-i18n="proj.oop.text">Курсовой по ООП. Команда была, но написал я его сам, от классов до сдачи. Итог: максимум.</p>
+                <dl class="book__meta"><dt data-i18n="common.stack">Стек</dt><dd><span data-i18n="proj.oop.stack">ООП, соло</span></dd></dl>
+                <p class="book__link" data-i18n="common.nolink">Публичной ссылки нет</p>
+              </div>
+            </div>
+          </li>
+          <li class="book book--done">
+            <h2 class="book__h"><span class="book__spine" id="book-web-s"><span class="book__num" aria-hidden="true">04</span><span class="book__title" data-i18n="proj.web.h">Веб-приложение на Django + Angular</span><span class="badge badge--done" data-i18n="proj.status.done">готово</span></span></h2>
+            <div class="book__cover" id="book-web">
+              <div class="art book__art" data-art="proj" data-art-key="proj.web.h" aria-hidden="true"></div>
+              <div class="book__body">
+                <p class="book__text" data-i18n="proj.web.text">Командный проект по Web Development: Django на бэкенде, Angular на фронтенде.</p>
+                <dl class="book__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Django · Angular</span></dd></dl>
+                <p class="book__link" data-i18n="common.nolink">Публичной ссылки нет</p>
+              </div>
+            </div>
+          </li>
+          <li class="book book--done">
+            <h2 class="book__h"><span class="book__spine" id="book-obs-s"><span class="book__num" aria-hidden="true">05</span><span class="book__title" data-i18n="proj.obs.h">Плагины для Obsidian</span><span class="badge badge--done" data-i18n="proj.status.done">готово</span></span></h2>
+            <div class="book__cover" id="book-obs">
+              <div class="art book__art" data-art="proj" data-art-key="proj.obs.h" aria-hidden="true"></div>
+              <div class="book__body">
+                <p class="book__text" data-i18n="proj.obs.text">Пишу под себя, чтобы дневник работал быстрее. Самый полезный: spaced repetition (август 2026).</p>
+                <dl class="book__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Obsidian Plugin API</span></dd></dl>
+                <p class="book__link" data-i18n="common.nolink">Публичной ссылки нет</p>
+              </div>
+            </div>
+          </li>
+          <li class="book book--fun">
+            <h2 class="book__h"><span class="book__spine" id="book-music-s"><span class="book__num" aria-hidden="true">06</span><span class="book__title" data-i18n="proj.music.h">Наброски в Cakewalk</span><span class="badge badge--fun" data-i18n="proj.status.fun">хобби</span></span></h2>
+            <div class="book__cover" id="book-music">
+              <div class="art book__art" data-art="proj" data-art-key="proj.music.h" aria-hidden="true"></div>
+              <div class="book__body">
+                <p class="book__text" data-i18n="proj.music.text">Импровизирую на гитаре, удачное свожу в Cakewalk. До альбома далеко, но файлы копятся.</p>
+                <dl class="book__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Cakewalk · Epiphone Les Paul</span></dd></dl>
+                <p class="book__link" data-i18n="common.nolink">Публичной ссылки нет</p>
+              </div>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
-
-    <section class="section" aria-labelledby="pd-h">
-      <h2 class="section-title" id="pd-h"><span class="section-num" aria-hidden="true">02</span><span data-i18n="proj.grp.done">Готово</span></h2>
-      <div class="project-grid">
-        <article class="project card " data-tilt>
-          <div class="project__head">
-            <h3 class="project__title" data-i18n="proj.bot.h">Telegram-бот для игры с друзьями</h3>
-            <span class="badge badge--done" data-i18n="proj.status.done">готово</span>
-          </div>
-          <p class="project__text" data-i18n="proj.bot.text">Бот, в которого мы играли с друзьями. Сначала жил на моём компьютере, потом переехал на Railway, чтобы игра не зависела от того, включён ли мой ноутбук.</p>
-          <dl class="project__meta"><dt data-i18n="common.stack">Стек</dt><dd><span data-i18n="proj.bot.stack">Telegram · Railway</span></dd></dl>
-          <p class="project__link" data-i18n="common.nolink">Публичной ссылки нет</p>
-        </article>
-        <article class="project card" data-tilt>
-          <div class="project__head">
-            <h3 class="project__title" data-i18n="proj.oop.h">ООП-проект в одиночку</h3>
-            <span class="badge badge--done" data-i18n="proj.status.done">готово</span>
-          </div>
-          <p class="project__text" data-i18n="proj.oop.text">Курсовой проект по ООП. Команда была, но проект я написал сам, от структуры классов до сдачи. Результат: максимум.</p>
-          <dl class="project__meta"><dt data-i18n="common.stack">Стек</dt><dd><span data-i18n="proj.oop.stack">ООП, соло</span></dd></dl>
-          <p class="project__link" data-i18n="common.nolink">Публичной ссылки нет</p>
-        </article>
-        <article class="project card " data-tilt>
-          <div class="project__head">
-            <h3 class="project__title" data-i18n="proj.web.h">Веб-приложение на Django + Angular</h3>
-            <span class="badge badge--done" data-i18n="proj.status.done">готово</span>
-          </div>
-          <p class="project__text" data-i18n="proj.web.text">Учебный командный проект по Web Development. Бэкенд на Django, фронтенд на Angular.</p>
-          <dl class="project__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Django · Angular</span></dd></dl>
-          <p class="project__link" data-i18n="common.nolink">Публичной ссылки нет</p>
-        </article>
-        <article class="project card " data-tilt>
-          <div class="project__head">
-            <h3 class="project__title" data-i18n="proj.obs.h">Плагины для Obsidian</h3>
-            <span class="badge badge--done" data-i18n="proj.status.done">готово</span>
-          </div>
-          <p class="project__text" data-i18n="proj.obs.text">Пишу под себя, чтобы дневник работал быстрее. Самый полезный — spaced repetition (август 2026). Ещё люблю смотреть статистику и как разрастается граф файлов.</p>
-          <dl class="project__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Obsidian Plugin API</span></dd></dl>
-          <p class="project__link" data-i18n="common.nolink">Публичной ссылки нет</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="pf-h">
-      <h2 class="section-title" id="pf-h"><span class="section-num" aria-hidden="true">03</span><span data-i18n="proj.grp.fun">Для души</span></h2>
-      <div class="project-grid project-grid--one">
-        <article class="project card project--fun" data-tilt>
-          <div class="project__head">
-            <h3 class="project__title" data-i18n="proj.music.h">Наброски в Cakewalk</h3>
-            <span class="badge badge--fun" data-i18n="proj.status.fun">хобби</span>
-          </div>
-          <p class="project__text" data-i18n="proj.music.text">Импровизирую на гитаре и свожу удачные куски в Cakewalk. До альбома далеко, но файлы копятся.</p>
-          <dl class="project__meta"><dt data-i18n="common.stack">Стек</dt><dd><span lang="en" translate="no">Cakewalk · Epiphone Les Paul</span></dd></dl>
-          <p class="project__link" data-i18n="common.nolink">Публичной ссылки нет</p>
-        </article>
-      </div>
-    </section>
-
-    <p class="next-link">
-      <a href="activities.html"><span data-i18n="common.next">Дальше</span><span class="next-link__num" aria-hidden="true">04</span><span class="next-link__title" data-i18n="nav.act">Увлечения</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
-    </p>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <svg class="site-footer__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg>
       <p class="site-footer__copy" data-i18n="footer.copy">© 2026 Олег Ухов. Код под лицензией MIT.</p>
       <p class="site-footer__credits" data-i18n="footer.credits">Шрифты Cormorant Garamond и Onest (SIL OFL). Всё остальное нарисовано и озвучено кодом.</p>
-      <p class="site-footer__links">
-        <a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a>
-        <a href="#top" data-i18n="footer.top">Наверх</a>
-      </p>
+      <p class="site-footer__links"><a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a></p>
     </div>
   </footer>
 </body>

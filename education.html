@@ -2,7 +2,7 @@
 <html lang="ru" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
   <title data-i18n="meta.edu.title">Образование · Олег Ухов</title>
   <meta name="description" content="KBTU, «Информационные системы», третий курс. Школьный путь в Шымкенте и 19 пройденных предметов, разложенных по группам." data-i18n-attr="content:meta.edu.desc">
@@ -13,24 +13,25 @@
   <script src="js/boot.js"></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/sound.js" defer></script>
-  <script src="js/effects.js" defer></script>
   <script src="js/art.js" defer></script>
+  <script src="js/effects.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/frames.js" defer></script>
+  <script src="js/cursor.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
-<body id="top">
+<body>
   <a class="skip-link" href="#main" data-i18n="common.skip">Перейти к содержимому</a>
-  <div class="fx-light" aria-hidden="true"></div>
   <header class="site-header">
     <div class="site-header__inner">
       <a class="monogram" href="index.html" aria-label="Олег Ухов, на главную" data-i18n-attr="aria-label:common.home"><svg class="monogram__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg></a>
       <nav class="site-nav" id="site-nav" aria-label="Основная навигация" data-i18n-attr="aria-label:nav.label">
         <ul class="site-nav__list">
-        <li><a href="index.html"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
-        <li><a href="education.html" aria-current="page"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
-        <li><a href="projects.html"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
-        <li><a href="activities.html"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
-        <li><a href="plans-contact.html"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
+        <li><a href="index.html" data-frames="2"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
+        <li><a href="education.html" data-frames="5" aria-current="page"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
+        <li><a href="projects.html" data-frames="1"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
+        <li><a href="activities.html" data-frames="8"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
+        <li><a href="plans-contact.html" data-frames="4"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
         </ul>
         <div class="site-nav__tools">
           <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-attr="aria-label:lang.label">
@@ -45,138 +46,147 @@
     </div>
   </header>
   <div class="i18n-notice" role="status" aria-live="polite" hidden></div>
-  <main id="main" class="page page--edu">
-    <header class="page-head">
-      <p class="page-head__num" aria-hidden="true">02</p>
-      <h1 class="page-head__title" data-reveal="words" data-i18n="edu.h1">Образование</h1>
-      <p class="page-head__intro" data-i18n="edu.intro">От школы-лицея в Шымкенте до третьего курса KBTU. Оценок здесь нет специально, зато есть всё остальное.</p>
-    </header>
-
-    <section class="section" aria-labelledby="kbtu-h">
-      <h2 class="section-title" id="kbtu-h"><span class="section-num" aria-hidden="true">01</span><span data-i18n="edu.kbtu.h">KBTU</span></h2>
-      <div class="kbtu card" data-tilt>
-        <p class="kbtu__full" data-i18n="edu.kbtu.full">Казахстанско-Британский технический университет</p>
-        <dl class="facts">
-          <div class="facts__item"><dt data-i18n="edu.kbtu.major.label">Направление</dt><dd data-i18n="edu.kbtu.major">Информационные системы</dd></div>
-          <div class="facts__item"><dt data-i18n="edu.kbtu.year.label">Курс</dt><dd data-i18n="edu.kbtu.year">третий</dd></div>
-          <div class="facts__item"><dt data-i18n="edu.kbtu.since.label">Поступил</dt><dd data-i18n="edu.kbtu.since">в 2024 году</dd></div>
-        </dl>
-        <p class="kbtu__text" data-i18n="edu.kbtu.text">Учусь хорошо и целюсь в красный диплом. Конкретные цифры оставлю при себе.</p>
+  <main id="main" class="page page--edu" tabindex="-1">
+    <section class="frame frame--kbtu" id="kbtu" aria-labelledby="edu-h">
+      <div class="frame__inner">
+        <header class="frame-head">
+          <p class="frame-head__num" aria-hidden="true">02</p>
+          <h1 class="frame-head__title" id="edu-h" data-i18n="edu.h1" data-letters>Образование</h1>
+          <p class="frame-head__intro" data-i18n="edu.intro">Оценок здесь нет специально, всё остальное есть.</p>
+        </header>
+        <div class="kbtu card card--accent" data-tilt>
+          <h2 class="kbtu__h" id="kbtu-h" data-i18n="edu.kbtu.h" data-letters>KBTU</h2>
+          <p class="kbtu__full" data-i18n="edu.kbtu.full">Казахстанско-Британский технический университет</p>
+          <dl class="facts">
+            <div class="facts__item"><dt data-i18n="edu.kbtu.major.label">Направление</dt><dd data-i18n="edu.kbtu.major">Информационные системы</dd></div>
+            <div class="facts__item"><dt data-i18n="edu.kbtu.year.label">Курс</dt><dd data-i18n="edu.kbtu.year">третий</dd></div>
+            <div class="facts__item"><dt data-i18n="edu.kbtu.since.label">Поступил</dt><dd data-i18n="edu.kbtu.since">в 2024 году</dd></div>
+          </dl>
+          <p class="kbtu__text" data-i18n="edu.kbtu.text">Учусь хорошо, цель: красный диплом. Цифры оставлю при себе.</p>
+        </div>
       </div>
     </section>
-
-    <section class="section" aria-labelledby="school-h">
-      <h2 class="section-title" id="school-h"><span class="section-num" aria-hidden="true">02</span><span data-i18n="edu.school.h">Школьный путь</span></h2>
-      <p class="section__intro" data-i18n="edu.school.intro">Все четыре главы прошли в Шымкенте. Одну школу я прошёл дважды.</p>
-      <ol class="timeline">
-        <li class="timeline__item">
-          <p class="timeline__when" data-i18n="edu.school.g13">1–3 класс</p>
-          <p class="timeline__what" data-i18n="edu.school.n40">Школа-лицей № 40</p>
-        </li>
-        <li class="timeline__item">
-          <p class="timeline__when" data-i18n="edu.school.g45">4–5 класс</p>
-          <p class="timeline__what" data-i18n="edu.school.n12">Средняя школа № 12</p>
-        </li>
-        <li class="timeline__item">
-          <p class="timeline__when" data-i18n="edu.school.g68">6–8 класс</p>
-          <p class="timeline__what" data-i18n="edu.school.arofat">Частная школа «Арофат»</p>
-        </li>
-        <li class="timeline__item">
-          <p class="timeline__when" data-i18n="edu.school.g911">9–11 класс</p>
-          <p class="timeline__what" data-i18n="edu.school.n12again">Снова школа № 12</p>
-          <p class="timeline__note" data-i18n="edu.school.n12note">Вернулся и закончил там.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="section" aria-labelledby="subj-h">
-      <h2 class="section-title" id="subj-h"><span class="section-num" aria-hidden="true">03</span><span data-i18n="edu.subj.h">Пройденные предметы</span></h2>
-      <p class="section__intro" data-i18n="edu.subj.intro">19 дисциплин на пяти полках. Описания короткие: о чём предмет, без приукрашивания.</p>
-      <div class="subject-groups">
-        <details class="subject-group subject-group--1 card" open>
-          <summary class="subject-group__summary"><span class="subject-group__count" aria-hidden="true">5</span><span data-i18n="edu.subj.g1">Основы программирования</span></summary>
-          <ul class="subject-list">
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.pp1">Programming Principles 1</span><span class="subject__desc" data-i18n="edu.subj.pp1.d">Первые программы: переменные, условия, циклы, функции.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.pp2">Programming Principles 2</span><span class="subject__desc" data-i18n="edu.subj.pp2.d">Продолжение: программы покрупнее и порядок в коде.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.ads">Алгоритмы и структуры данных</span><span class="subject__desc" data-i18n="edu.subj.ads.d">Сложность, сортировки, деревья, графы.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.oop">Объектно-ориентированное программирование</span><span class="subject__desc" data-i18n="edu.subj.oop.d">Классы, наследование, полиморфизм. Здесь же мой соло-проект.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.db">Базы данных</span><span class="subject__desc" data-i18n="edu.subj.db.d">Реляционная модель, SQL, проектирование схем.</span></li>
-          </ul>
-        </details>
-        <details class="subject-group subject-group--2 card" open>
-          <summary class="subject-group__summary"><span class="subject-group__count" aria-hidden="true">2</span><span data-i18n="edu.subj.g2">Языки и веб</span></summary>
-          <ul class="subject-list">
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.go">Go</span><span class="subject__desc" data-i18n="edu.subj.go.d">Этот семестр: синтаксис и то, как Go работает с памятью под капотом.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.web">Web Development</span><span class="subject__desc" data-i18n="edu.subj.web.d">Django на бэкенде, Angular на фронтенде, командный проект.</span></li>
-          </ul>
-        </details>
-        <details class="subject-group subject-group--3 card" open>
-          <summary class="subject-group__summary"><span class="subject-group__count" aria-hidden="true">4</span><span data-i18n="edu.subj.g3">Инфраструктура и теория</span></summary>
-          <ul class="subject-list">
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.ict">ИКТ</span><span class="subject__desc" data-i18n="edu.subj.ict.d">Информационно-коммуникационные технологии: общая база.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.arch">Архитектура компьютерных систем</span><span class="subject__desc" data-i18n="edu.subj.arch.d">Что происходит ниже кода: процессор, память, ввод-вывод.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.net">ИТ-инфраструктура и компьютерные сети</span><span class="subject__desc" data-i18n="edu.subj.net.d">Сети, протоколы и то, на чём держатся сервисы.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.sec">Основы кибербезопасности</span><span class="subject__desc" data-i18n="edu.subj.sec.d">Угрозы, уязвимости, базовые меры защиты.</span></li>
-          </ul>
-        </details>
-        <details class="subject-group subject-group--4 card" open>
-          <summary class="subject-group__summary"><span class="subject-group__count" aria-hidden="true">5</span><span data-i18n="edu.subj.g4">Математика</span></summary>
-          <ul class="subject-list">
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.stat">Статистика</span><span class="subject__desc" data-i18n="edu.subj.stat.d">Распределения, выборки, проверка гипотез.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.calc1">Calculus 1</span><span class="subject__desc" data-i18n="edu.subj.calc1.d">Пределы, производные, интегралы.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.calc2">Calculus 2</span><span class="subject__desc" data-i18n="edu.subj.calc2.d">Ряды и функции нескольких переменных.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.linalg">Линейная алгебра</span><span class="subject__desc" data-i18n="edu.subj.linalg.d">Матрицы, векторы, линейные преобразования.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.discrete">Дискретные структуры</span><span class="subject__desc" data-i18n="edu.subj.discrete.d">Логика, множества, графы, комбинаторика.</span></li>
-          </ul>
-        </details>
-        <details class="subject-group subject-group--5 card" open>
-          <summary class="subject-group__summary"><span class="subject-group__count" aria-hidden="true">3</span><span data-i18n="edu.subj.g5">Этот семестр</span></summary>
-          <ul class="subject-list">
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.se">Software Engineering</span><span class="subject__desc" data-i18n="edu.subj.se.d">Требования, дизайн, тесты, ревью. Этот сайт сделан как задание по нему.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.bis">Basics of Information Systems</span><span class="subject__desc" data-i18n="edu.subj.bis.d">Как устроены информационные системы и как они живут в организациях.</span></li>
-            <li class="subject"><span class="subject__name" data-i18n="edu.subj.fbis">Fundamentals of Business for IS</span><span class="subject__desc" data-i18n="edu.subj.fbis.d">Бизнес-сторона: процессы, деньги и зачем бизнесу ИС.</span></li>
-          </ul>
-        </details>
+    <section class="frame frame--school" id="school" aria-labelledby="school-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="school-h"><span class="frame-title__num" aria-hidden="true">01</span><span data-i18n="edu.school.h" data-letters>Школьный путь</span></h2>
+        <p class="frame-intro" data-i18n="edu.school.intro">Всё в Шымкенте. В одну школу я вернулся.</p>
+        <ol class="timeline">
+          <li class="timeline__item">
+            <span class="timeline__dot" aria-hidden="true">01</span>
+            <p class="timeline__when" data-i18n="edu.school.g13">1–3 класс</p>
+            <p class="timeline__what" data-i18n="edu.school.n40">Школа-лицей № 40</p>
+          </li>
+          <li class="timeline__item">
+            <span class="timeline__dot" aria-hidden="true">02</span>
+            <p class="timeline__when" data-i18n="edu.school.g45">4–5 класс</p>
+            <p class="timeline__what" data-i18n="edu.school.n12">Средняя школа № 12</p>
+          </li>
+          <li class="timeline__item">
+            <span class="timeline__dot" aria-hidden="true">03</span>
+            <p class="timeline__when" data-i18n="edu.school.g68">6–8 класс</p>
+            <p class="timeline__what" data-i18n="edu.school.arofat">Частная школа «Арофат»</p>
+          </li>
+          <li class="timeline__item">
+            <span class="timeline__dot" aria-hidden="true">04</span>
+            <p class="timeline__when" data-i18n="edu.school.g911">9–11 класс</p>
+            <p class="timeline__what" data-i18n="edu.school.n12again">Снова школа № 12</p>
+            <p class="timeline__note" data-i18n="edu.school.n12note">Вернулся и закончил там.</p>
+          </li>
+        </ol>
       </div>
     </section>
-
-    <section class="section" aria-labelledby="exp-h">
-      <h2 class="section-title" id="exp-h"><span class="section-num" aria-hidden="true">04</span><span data-i18n="edu.exp.h">Проектный опыт</span></h2>
-      <div class="exp-grid">
-        <article class="exp card card--accent" data-tilt>
-          <h3 class="exp__title" data-i18n="edu.exp.oop.h">ООП-проект в одиночку</h3>
-          <p data-i18n="edu.exp.oop.text">Проект делали командами. Я написал свой целиком сам и сдал на максимум.</p>
-        </article>
-        <article class="exp card" data-tilt>
-          <h3 class="exp__title" data-i18n="edu.exp.web.h">Веб-проект в команде</h3>
-          <p data-i18n="edu.exp.web.text">Учебное командное приложение: бэкенд на Django, фронтенд на Angular.</p>
-        </article>
+    <section class="frame frame--subjects" id="subjects" aria-labelledby="subj-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="subj-h"><span class="frame-title__num" aria-hidden="true">02</span><span data-i18n="edu.subj.h" data-letters>Пройденные предметы</span></h2>
+        <p class="frame-intro" data-i18n="edu.subj.intro">19 дисциплин. Переверните карточку, чтобы узнать, о чём она.</p>
+        <div class="subjects subjects--a">
+          <section class="subj-group subj-group--1" aria-labelledby="g1-h">
+            <h3 class="subj-group__h" id="g1-h"><span class="subj-group__count" aria-hidden="true">05</span><span data-i18n="edu.subj.g1">Основы программирования</span></h3>
+            <ul class="flips">
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.pp1">Programming Principles 1</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.pp1.d">Первые программы: переменные, условия, циклы, функции.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.pp2">Programming Principles 2</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.pp2.d">Продолжение: программы покрупнее и порядок в коде.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.ads">Алгоритмы и структуры данных</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.ads.d">Сложность, сортировки, деревья, графы.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.oop">Объектно-ориентированное программирование</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.oop.d">Классы, наследование, полиморфизм. Здесь же мой соло-проект.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.db">Базы данных</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.db.d">Реляционная модель, SQL, проектирование схем.</span></span></div></li>
+            </ul>
+          </section>
+          <section class="subj-group subj-group--2" aria-labelledby="g2-h">
+            <h3 class="subj-group__h" id="g2-h"><span class="subj-group__count" aria-hidden="true">02</span><span data-i18n="edu.subj.g2">Языки и веб</span></h3>
+            <ul class="flips">
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.go">Go</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.go.d">Этот семестр: синтаксис и то, как Go работает с памятью под капотом.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.web">Web Development</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.web.d">Django на бэкенде, Angular на фронтенде, командный проект.</span></span></div></li>
+            </ul>
+          </section>
+          <section class="subj-group subj-group--5" aria-labelledby="g5-h">
+            <h3 class="subj-group__h" id="g5-h"><span class="subj-group__count" aria-hidden="true">03</span><span data-i18n="edu.subj.g5">Этот семестр</span></h3>
+            <ul class="flips">
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.se">Software Engineering</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.se.d">Требования, дизайн, тесты, ревью. Этот сайт сделан как задание по нему.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.bis">Basics of Information Systems</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.bis.d">Как устроены информационные системы и как они живут в организациях.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.fbis">Fundamentals of Business for IS</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.fbis.d">Бизнес-сторона: процессы, деньги и зачем бизнесу ИС.</span></span></div></li>
+            </ul>
+          </section>
+        </div>
       </div>
     </section>
-
-    <section class="section" aria-labelledby="lang-h">
-      <h2 class="section-title" id="lang-h"><span class="section-num" aria-hidden="true">05</span><span data-i18n="edu.lang.h">Языки</span></h2>
-      <ul class="lang-levels">
-        <li><span class="lang-levels__name" lang="ru" data-i18n="edu.lang.ru">Русский</span><span class="lang-levels__level" data-i18n="edu.lang.ru.level">родной</span></li>
-        <li><span class="lang-levels__name" lang="kk" data-i18n="edu.lang.kk">Қазақша</span><span class="lang-levels__level" data-i18n="edu.lang.kk.level">A2, курс закрыт, база живая</span></li>
-        <li><span class="lang-levels__name" lang="en" data-i18n="edu.lang.en">English</span><span class="lang-levels__level" data-i18n="edu.lang.en.level">B1+</span></li>
-      </ul>
+    <section class="frame frame--subjects" id="subjects-2" aria-labelledby="subj2-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="subj2-h"><span class="frame-title__num" aria-hidden="true">03</span><span data-i18n="edu.subj.h2" data-letters>Предметы: инфраструктура и математика</span></h2>
+        <div class="subjects subjects--b">
+          <section class="subj-group subj-group--3" aria-labelledby="g3-h">
+            <h3 class="subj-group__h" id="g3-h"><span class="subj-group__count" aria-hidden="true">04</span><span data-i18n="edu.subj.g3">Инфраструктура и теория</span></h3>
+            <ul class="flips">
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.ict">ИКТ</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.ict.d">Информационно-коммуникационные технологии: общая база.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.arch">Архитектура компьютерных систем</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.arch.d">Что происходит ниже кода: процессор, память, ввод-вывод.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.net">ИТ-инфраструктура и компьютерные сети</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.net.d">Сети, протоколы и то, на чём держатся сервисы.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.sec">Основы кибербезопасности</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.sec.d">Угрозы, уязвимости, базовые меры защиты.</span></span></div></li>
+            </ul>
+          </section>
+          <section class="subj-group subj-group--4" aria-labelledby="g4-h">
+            <h3 class="subj-group__h" id="g4-h"><span class="subj-group__count" aria-hidden="true">05</span><span data-i18n="edu.subj.g4">Математика</span></h3>
+            <ul class="flips">
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.stat">Статистика</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.stat.d">Распределения, выборки, проверка гипотез.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.calc1">Calculus 1</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.calc1.d">Пределы, производные, интегралы.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.calc2">Calculus 2</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.calc2.d">Ряды и функции нескольких переменных.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.linalg">Линейная алгебра</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.linalg.d">Матрицы, векторы, линейные преобразования.</span></span></div></li>
+              <li class="flip"><div class="flip__card"><span class="flip__face flip__front"><span class="flip__name" data-i18n="edu.subj.discrete">Дискретные структуры</span></span><span class="flip__face flip__back"><span class="flip__desc" data-i18n="edu.subj.discrete.d">Логика, множества, графы, комбинаторика.</span></span></div></li>
+            </ul>
+          </section>
+        </div>
+      </div>
     </section>
-
-    <p class="next-link">
-      <a href="projects.html"><span data-i18n="common.next">Дальше</span><span class="next-link__num" aria-hidden="true">03</span><span class="next-link__title" data-i18n="nav.proj">Проекты</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
-    </p>
+    <section class="frame frame--practice" id="practice" aria-labelledby="practice-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="practice-h"><span class="frame-title__num" aria-hidden="true">04</span><span data-i18n="edu.practice.h" data-letters>Практика и языки</span></h2>
+        <div class="practice">
+          <section class="practice__exp" aria-labelledby="exp-h">
+            <h3 class="sub-title" id="exp-h" data-i18n="edu.exp.h">Проектный опыт</h3>
+            <article class="exp card" data-tilt>
+              <h4 class="exp__title" data-i18n="edu.exp.oop.h">ООП-проект в одиночку</h4>
+              <p data-i18n="edu.exp.oop.text">Проект был командный, я сделал свой один и сдал на максимум.</p>
+            </article>
+            <article class="exp card" data-tilt>
+              <h4 class="exp__title" data-i18n="edu.exp.web.h">Веб-проект в команде</h4>
+              <p data-i18n="edu.exp.web.text">Командное приложение: Django на бэкенде, Angular на фронтенде.</p>
+            </article>
+          </section>
+          <section class="practice__langs" aria-labelledby="lang-h">
+            <h3 class="sub-title" id="lang-h" data-i18n="edu.lang.h">Языки</h3>
+            <ul class="lang-levels">
+              <li><span class="lang-levels__name" lang="ru" data-i18n="edu.lang.ru">Русский</span><span class="lang-levels__level" data-i18n="edu.lang.ru.level">родной</span><span class="lang-levels__bar lang-levels__bar--5" aria-hidden="true"></span></li>
+              <li><span class="lang-levels__name" lang="kk" data-i18n="edu.lang.kk">Қазақша</span><span class="lang-levels__level" data-i18n="edu.lang.kk.level">A2, курс закрыт, база живая</span><span class="lang-levels__bar lang-levels__bar--2" aria-hidden="true"></span></li>
+              <li><span class="lang-levels__name" lang="en" data-i18n="edu.lang.en">English</span><span class="lang-levels__level" data-i18n="edu.lang.en.level">B1+</span><span class="lang-levels__bar lang-levels__bar--3" aria-hidden="true"></span></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <svg class="site-footer__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg>
       <p class="site-footer__copy" data-i18n="footer.copy">© 2026 Олег Ухов. Код под лицензией MIT.</p>
       <p class="site-footer__credits" data-i18n="footer.credits">Шрифты Cormorant Garamond и Onest (SIL OFL). Всё остальное нарисовано и озвучено кодом.</p>
-      <p class="site-footer__links">
-        <a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a>
-        <a href="#top" data-i18n="footer.top">Наверх</a>
-      </p>
+      <p class="site-footer__links"><a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a></p>
     </div>
   </footer>
 </body>

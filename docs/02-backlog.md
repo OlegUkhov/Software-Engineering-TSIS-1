@@ -70,3 +70,23 @@ Filled in only from real teacher feedback; nothing here is invented in advance.
 | #03 Prototype review | — | — | — |
 | #04 Quality review | — | — | — |
 | #05 Launch review | — | — | — |
+
+## 5. Change log inside iteration 2
+
+### 2026-12-05 · Redesign round "game-style navigation" (student request)
+
+Rollback point: commit `4e6f979`, tag `rollback/pre-frames`.
+
+| ID | Item | Links | Priority | Size | Status |
+|---|---|---|---|---|---|
+| BL-26 | Pages become sequences of full-screen frames: < > buttons, ←/→ keys, edge zones (glow on approach, click or hold), mouse drag, touch swipe; 02/20 counter in a HUD; past the last frame the next page opens | FR-01, FR-02, NFR-02, NFR-03 | Must | L | done |
+| BL-27 | Texts shortened so every frame fits a 360 × 740 and a 1280 × 720 screen in all three languages (one frame = one thought) | FR-05…FR-09, NFR-01 | Must | M | done |
+| BL-28 | Looping cloud bands without visible joins (periodic noise texture, slide by exactly one tile, soft masks) | FR-12 | Should | S | done |
+| BL-29 | Three-layer silhouette forest with a pale rim, camera pans by depth between frames | FR-12, NFR-06 | Should | M | done |
+| BL-30 | Firefly cursor with inertia; letters that rise and glow near the cursor; off on touch and under reduced motion | FR-12, AC-04 | Should | M | done |
+| BL-31 | Rotating elements in three places: 3D coin on Home, subject flip cards, project books pulled from a shelf | FR-06, FR-07, FR-12 | Should | M | done |
+| BL-32 | Books removed from Activities (markup, keys in kk/ru/en, artwork) | FR-08 | Must | S | done |
+| BL-33 | Game statuses: 7 games at 100%, one favourite (Ori and the Will of the Wisps), 7 in progress, 11 played; three new titles with artwork and Wikipedia links (Peak, Ball x Pit, The Forest) | FR-08 | Must | S | done |
+
+Effect on the plan: BL-13 now means "frame entry animations" instead of "reveal on scroll"; the AC that mention scrolling (AC-03, AC-04) are read as "visible on the first frame". No Must item was cut.
+

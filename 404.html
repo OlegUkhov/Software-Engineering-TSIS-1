@@ -2,7 +2,7 @@
 <html lang="ru" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
   <title data-i18n="meta.404.title">Страница не найдена · Олег Ухов</title>
   <meta name="description" content="Такой страницы на сайте нет. Вернитесь на главную." data-i18n-attr="content:meta.404.desc">
@@ -13,24 +13,25 @@
   <script src="/js/boot.js"></script>
   <script src="/js/i18n.js" defer></script>
   <script src="/js/sound.js" defer></script>
-  <script src="/js/effects.js" defer></script>
   <script src="/js/art.js" defer></script>
+  <script src="/js/effects.js" defer></script>
   <script src="/js/ui.js" defer></script>
+  <script src="/js/frames.js" defer></script>
+  <script src="/js/cursor.js" defer></script>
   <script src="/js/main.js" defer></script>
 </head>
-<body id="top">
+<body>
   <a class="skip-link" href="#main" data-i18n="common.skip">Перейти к содержимому</a>
-  <div class="fx-light" aria-hidden="true"></div>
   <header class="site-header">
     <div class="site-header__inner">
       <a class="monogram" href="/index.html" aria-label="Олег Ухов, на главную" data-i18n-attr="aria-label:common.home"><svg class="monogram__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg></a>
       <nav class="site-nav" id="site-nav" aria-label="Основная навигация" data-i18n-attr="aria-label:nav.label">
         <ul class="site-nav__list">
-        <li><a href="/index.html"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
-        <li><a href="/education.html"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
-        <li><a href="/projects.html"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
-        <li><a href="/activities.html"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
-        <li><a href="/plans-contact.html"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
+        <li><a href="/index.html" data-frames="2"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
+        <li><a href="/education.html" data-frames="5"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
+        <li><a href="/projects.html" data-frames="1"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
+        <li><a href="/activities.html" data-frames="8"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
+        <li><a href="/plans-contact.html" data-frames="4"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
         </ul>
         <div class="site-nav__tools">
           <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-attr="aria-label:lang.label">
@@ -45,24 +46,24 @@
     </div>
   </header>
   <div class="i18n-notice" role="status" aria-live="polite" hidden></div>
-  <main id="main" class="page page--404">
-    <section class="not-found">
-      <p class="not-found__code" aria-hidden="true">404</p>
-      <h1 class="not-found__title" data-i18n="nf.h1">Такой страницы нет</h1>
-      <p class="not-found__text" data-i18n="nf.text">Возможно, она ушла в лес за светлячками. Остальное на месте.</p>
-      <p><a class="btn btn--glow" href="/index.html" data-i18n="nf.home">Вернуться на главную</a></p>
+  <main id="main" class="page page--404" tabindex="-1">
+    <section class="frame frame--nf" id="nf" aria-labelledby="nf-h">
+      <div class="frame__inner">
+        <div class="not-found">
+          <p class="not-found__code" aria-hidden="true">404</p>
+          <h1 class="not-found__title" id="nf-h" data-i18n="nf.h1" data-letters>Такой страницы нет</h1>
+          <p class="not-found__text" data-i18n="nf.text">Возможно, она ушла в лес за светлячками. Остальное на месте.</p>
+          <p><a class="btn btn--glow" href="/index.html" data-i18n="nf.home">Вернуться на главную</a></p>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <svg class="site-footer__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg>
       <p class="site-footer__copy" data-i18n="footer.copy">© 2026 Олег Ухов. Код под лицензией MIT.</p>
       <p class="site-footer__credits" data-i18n="footer.credits">Шрифты Cormorant Garamond и Onest (SIL OFL). Всё остальное нарисовано и озвучено кодом.</p>
-      <p class="site-footer__links">
-        <a href="/plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a>
-        <a href="#top" data-i18n="footer.top">Наверх</a>
-      </p>
+      <p class="site-footer__links"><a href="/plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a></p>
     </div>
   </footer>
 </body>

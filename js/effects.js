@@ -1,17 +1,25 @@
 /*
- * effects.js: the visual effect layer (FR-12, 04-design.md §7.3).
+ * effects.js: the living background and the small effects (FR-12, 04-design.md §7.3).
  *
- *   1. Living background on every page: aurora, light rays, drifting mist,
- *      two parallax forest ridges and a particle canvas (pixel dust + sparks).
- *   2. Home hero: three-layer parallax forest and large wisps.
- *   3. Cursor light (desktop, transform only); touch screens get a CSS drift.
- *   4. Card tilt, section and word reveal, click ripple, language shimmer,
- *      timeline growth.
+ *   Sky      gradient, aurora, light rays (CSS).
+ *   Clouds   one tileable noise texture, drawn once on a canvas and used as a
+ *            repeating background. Each band is two tiles wide and slides by
+ *            exactly one tile, so the loop has no seam and no "chunks"; the
+ *            top and bottom of a band fade out through a mask.
+ *   Forest   three silhouette layers of generated trees (far pines, middle
+ *            canopies, a near giant with roots and low bushes) with a pale
+ *            rim light. Each layer is a seamless tile repeated side by side.
+ *            The "camera" pans with the frame number (frames.js): near layers
+ *            move more than far ones, so walking between frames feels like
+ *            walking through the forest.
+ *   Particles dust and wisps on one canvas; they brighten and swirl around the
+ *            firefly cursor (cursor.js).
+ *   Small    card tilt, click ripple, language shimmer, the spinning coin on
+ *            the home page.
  *
- * Rules: everything moves with transform/opacity; one shared scroll loop
- * (OU.onScroll from boot.js); canvases pause when hidden; under
- * prefers-reduced-motion the background is built but stays still and
- * nothing else runs (all content is visible without this file).
+ * Rules: only transform and opacity move; one requestAnimationFrame loop;
+ * the loop sleeps when the tab is hidden; under prefers-reduced-motion the
+ * background is drawn once and stays still.
  */
 (function () {
   "use strict";
@@ -20,14 +28,12 @@
   var root = document.documentElement;
   var reduced = !!OU.reducedMotion;
   var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var narrow = window.innerWidth < 768;
-  var isHome = !!document.querySelector(".hero");
   var SVG_NS = "http://www.w3.org/2000/svg";
+  var narrow = window.innerWidth < 768;
 
   var Effects = (OU.effects = { reducedMotion: reduced });
   Effects.shimmer = function () {};
 
-  /* seeded random, so the forest looks the same on every visit */
   function rng(seed) {
     return function () {
       seed = (seed * 16807) % 2147483647;
@@ -42,96 +48,413 @@
     return node;
   }
 
-  /* ---------- forest silhouettes (Ori-like pines and round old trees) */
-  function forestPath(spec, width, height) {
-    var random = rng(spec.seed);
-    var d = "M0 " + height;
-    for (var i = 0; i < spec.count; i++) {
-      var x = (i + random() * 0.8) * (width / spec.count);
-      var h = spec.minH + random() * (spec.maxH - spec.minH);
-      var w = 30 + random() * 50;
-      var top = height - h;
-      if (random() > 0.35) {
-        d += " L" + (x - w / 2).toFixed(1) + " " + height;
-        for (var tier = 0; tier < 3; tier++) {
-          var ty = top + (h * tier) / 3.2;
-          var tw = (w * (tier + 1)) / 3;
-          d += " L" + (x - tw / 2).toFixed(1) + " " + (ty + h / 3).toFixed(1) + " L" + x.toFixed(1) + " " + ty.toFixed(1) + " L" + (x + tw / 2).toFixed(1) + " " + (ty + h / 3).toFixed(1);
+  function svgEl(tag, attrs, parent) {
+    var node = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      node.setAttribute(k, attrs[k]);
+    });
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function f1(n) {
+    return Math.round(n * 10) / 10;
+  }
+
+  /* =============================================================== clouds */
+  // Periodic value noise: the lattice wraps in x, so the texture tiles seamlessly.
+  function cloudTexture(w, h, seed) {
+    var random = rng(seed);
+    var lattice = [];
+    for (var i = 0; i < 4096; i++) lattice.push(random());
+    function value(ix, iy, period) {
+      ix = ((ix % period) + period) % period;
+      return lattice[(ix * 73 + iy * 151) & 4095];
+    }
+    function smooth(t) {
+      return t * t * (3 - 2 * t);
+    }
+    function noise(x, y, period) {
+      var ix = Math.floor(x);
+      var iy = Math.floor(y);
+      var fx = smooth(x - ix);
+      var fy = smooth(y - iy);
+      var a = value(ix, iy, period);
+      var b = value(ix + 1, iy, period);
+      var c = value(ix, iy + 1, period);
+      var d = value(ix + 1, iy + 1, period);
+      return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+    }
+    var canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    var img = ctx.createImageData(w, h);
+    var data = img.data;
+    var BASE = 6; // lattice cells across the tile at the first octave
+    for (var y = 0; y < h; y++) {
+      var vy = y / h;
+      // clouds live in the middle of the band
+      var band = Math.sin(Math.PI * vy);
+      for (var x = 0; x < w; x++) {
+        var n = 0;
+        var amp = 0.55;
+        var cells = BASE;
+        for (var o = 0; o < 5; o++) {
+          n += amp * noise((x / w) * cells, vy * cells * 0.45 + o * 17.3, cells);
+          cells *= 2;
+          amp *= 0.5;
         }
-        d += " L" + (x + w / 2).toFixed(1) + " " + height;
-      } else {
-        d += " L" + (x - 5).toFixed(1) + " " + height + " L" + (x - 4).toFixed(1) + " " + (top + w * 0.6).toFixed(1);
-        d += " Q" + (x - w).toFixed(1) + " " + (top + w * 0.6).toFixed(1) + " " + (x - w * 0.6).toFixed(1) + " " + (top + w * 0.1).toFixed(1);
-        d += " Q" + x.toFixed(1) + " " + (top - w * 0.4).toFixed(1) + " " + (x + w * 0.6).toFixed(1) + " " + (top + w * 0.1).toFixed(1);
-        d += " Q" + (x + w).toFixed(1) + " " + (top + w * 0.6).toFixed(1) + " " + (x + 4).toFixed(1) + " " + (top + w * 0.6).toFixed(1);
-        d += " L" + (x + 5).toFixed(1) + " " + height;
+        var v = Math.max(0, Math.min(1, (n * band - 0.32) / 0.38));
+        v = v * v * (3 - 2 * v);
+        var k = (y * w + x) * 4;
+        data[k] = 214 + 30 * v;
+        data[k + 1] = 226 + 24 * v;
+        data[k + 2] = 255;
+        data[k + 3] = Math.round(v * 235);
       }
     }
-    return d + " L" + width + " " + height + " Z";
+    ctx.putImageData(img, 0, 0);
+    return canvas.toDataURL("image/png");
   }
 
-  function forestSvg(spec, cls) {
-    var width = 1600;
-    var height = 420;
-    var svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-    svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
-    svg.setAttribute("class", cls);
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    var path = document.createElementNS(SVG_NS, "path");
-    path.setAttribute("d", forestPath(spec, width, height));
-    svg.appendChild(path);
-    return svg;
-  }
-
-  /* ---------- 1. Background layer, built on every page */
-  var ridges = [];
-  var bgCanvas = null;
-  function buildBackground() {
-    var bg = make("div", "bg");
-    bg.setAttribute("aria-hidden", "true");
-    make("div", "bg__aurora", bg);
-    make("div", "bg__rays", bg);
-    make("div", "bg__mist", bg);
-    if (!isHome) {
-      // The home page has its own, taller forest in the hero.
-      var seed = 101 + (document.title.length % 17);
-      [
-        { seed: seed, count: 30, minH: 70, maxH: 170, depth: 26, cls: "bg__ridge bg__ridge--far" },
-        { seed: seed + 9, count: 20, minH: 90, maxH: 230, depth: 60, cls: "bg__ridge bg__ridge--near" }
-      ].forEach(function (spec) {
-        var svg = forestSvg(spec, spec.cls);
-        bg.appendChild(svg);
-        ridges.push({ el: svg, depth: narrow ? spec.depth * 0.5 : spec.depth });
-      });
+  /* =============================================================== forest */
+  // A tapered, curved limb as a list of left/right points along its spine.
+  function limb(x, y, angle, length, w0, w1, bend, steps) {
+    var left = [];
+    var right = [];
+    var a = angle;
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      var w = (w0 + (w1 - w0) * t) / 2;
+      left.push([x - Math.cos(a) * w, y - Math.sin(a) * w]);
+      right.push([x + Math.cos(a) * w, y + Math.sin(a) * w]);
+      if (i < steps) {
+        x += (Math.sin(a) * length) / steps;
+        y -= (Math.cos(a) * length) / steps;
+        a += bend / steps;
+      }
     }
-    bgCanvas = make("canvas", "bg__particles", bg);
-    make("div", "bg__vignette", bg);
-    document.body.insertBefore(bg, document.body.firstChild);
+    return { left: left, right: right, tip: [x, y], angle: a };
   }
 
-  /* ---------- 2. Hero forest (home) */
-  var heroLayers = [];
-  function buildHeroForest() {
-    var host = document.querySelector(".hero__forest");
-    if (!host) return;
-    make("div", "hero__rays", host);
-    [
-      { seed: 11, count: 26, minH: 90, maxH: 210, depth: 0.12 },
-      { seed: 23, count: 18, minH: 140, maxH: 300, depth: 0.22 },
-      { seed: 37, count: 12, minH: 200, maxH: 380, depth: 0.36 }
-    ].forEach(function (spec, index) {
-      var svg = forestSvg(spec, "forest-layer forest-layer--" + (index + 1));
-      host.appendChild(svg);
-      heroLayers.push({ el: svg, depth: narrow ? spec.depth * 0.5 : spec.depth });
+  // Smooth closed outline through the points (quadratic curves via midpoints)
+  function outline(points) {
+    var n = points.length;
+    var d = "M" + f1(points[0][0]) + " " + f1(points[0][1]);
+    for (var i = 1; i < n - 1; i++) {
+      var mx = (points[i][0] + points[i + 1][0]) / 2;
+      var my = (points[i][1] + points[i + 1][1]) / 2;
+      d += "Q" + f1(points[i][0]) + " " + f1(points[i][1]) + " " + f1(mx) + " " + f1(my);
+    }
+    d += "L" + f1(points[n - 1][0]) + " " + f1(points[n - 1][1]) + "Z";
+    return d;
+  }
+
+  function limbPath(l) {
+    return outline(l.left.concat(l.right.slice().reverse()));
+  }
+
+  function blob(cx, cy, r) {
+    return "M" + f1(cx - r) + " " + f1(cy) + "a" + f1(r) + " " + f1(r) + " 0 1 0 " + f1(2 * r) + " 0a" + f1(r) + " " + f1(r) + " 0 1 0 " + f1(-2 * r) + " 0Z";
+  }
+
+  // Every primitive is its own subpath; all subpaths are drawn clockwise or
+  // as circles, and the layer uses separate <path> elements per tree part,
+  // so overlapping shapes never cut holes into each other.
+  function Forest(seed) {
+    this.r = rng(seed);
+    this.parts = [];
+  }
+
+  Forest.prototype.add = function (d) {
+    this.parts.push(d);
+  };
+
+  Forest.prototype.canopy = function (x, y, size, count) {
+    var r = this.r;
+    for (var i = 0; i < count; i++) {
+      var a = r() * Math.PI * 2;
+      var dist = size * (0.25 + r() * 0.55);
+      this.add(blob(x + Math.cos(a) * dist * 1.25, y + Math.sin(a) * dist * 0.6, size * (0.35 + r() * 0.35)));
+    }
+    this.add(blob(x, y, size * 0.55));
+  };
+
+  Forest.prototype.branchOut = function (x, y, angle, length, width, depth, leafy) {
+    var r = this.r;
+    var l = limb(x, y, angle, length, width, Math.max(1.2, width * 0.28), (r() - 0.5) * 0.9, 7);
+    this.add(limbPath(l));
+    if (depth > 0) {
+      var kids = 1 + Math.floor(r() * 2);
+      for (var k = 0; k < kids; k++) {
+        var at = 0.45 + r() * 0.45;
+        var idx = Math.round(at * 7);
+        var px = (l.left[idx][0] + l.right[idx][0]) / 2;
+        var py = (l.left[idx][1] + l.right[idx][1]) / 2;
+        var side = k % 2 === 0 ? 1 : -1;
+        this.branchOut(px, py, angle + side * (0.35 + r() * 0.5), length * (0.45 + r() * 0.25), width * 0.5, depth - 1, leafy);
+      }
+    }
+    if (leafy) this.canopy(l.tip[0], l.tip[1], length * (0.35 + r() * 0.2), 5 + Math.floor(r() * 4));
+    return l;
+  };
+
+  // Ori-like tree: root flare, a gently bent trunk that splits into limbs, round canopies
+  Forest.prototype.tree = function (x, ground, height, width, leafy) {
+    var r = this.r;
+    var lean = (r() - 0.5) * 0.25;
+    var split = 0.5 + r() * 0.2;
+    var trunk = limb(x, ground + 4, lean, height * split, width, width * 0.62, (r() - 0.5) * 0.35, 10);
+    this.add(limbPath(trunk));
+    // roots
+    for (var s = -1; s <= 1; s += 2) {
+      this.add(limbPath(limb(x + s * width * 0.2, ground - height * 0.04, s * (1.65 + r() * 0.3), width * (1.4 + r()), width * 0.42, 1.5, -s * 0.45, 6)));
+    }
+    var tx = trunk.tip[0];
+    var ty = trunk.tip[1];
+    var limbs = 2 + Math.floor(r() * 2);
+    for (var i = 0; i < limbs; i++) {
+      var spread = limbs === 1 ? 0 : -0.75 + (1.5 * i) / (limbs - 1);
+      this.branchOut(tx, ty + 4, trunk.angle + spread * (0.6 + r() * 0.3), height * (1 - split) * (0.85 + r() * 0.4), width * 0.55, 2, leafy);
+    }
+    // side branches lower on the trunk
+    var side = 1 + Math.floor(r() * 3);
+    for (var j = 0; j < side; j++) {
+      var idx = 4 + Math.floor(r() * 5);
+      var bx = (trunk.left[idx][0] + trunk.right[idx][0]) / 2;
+      var by = (trunk.left[idx][1] + trunk.right[idx][1]) / 2;
+      var dir = r() > 0.5 ? 1 : -1;
+      this.branchOut(bx, by, dir * (0.9 + r() * 0.5), height * (0.18 + r() * 0.16), width * 0.3, 1, leafy && r() > 0.3);
+    }
+  };
+
+  // Tall pine for the far layer: tiers of drooping branches
+  Forest.prototype.pine = function (x, ground, height, width) {
+    var r = this.r;
+    this.add(limbPath(limb(x, ground + 2, (r() - 0.5) * 0.05, height, width * 0.09, 1, 0, 4)));
+    var tiers = 7 + Math.floor(r() * 4);
+    var pts = [[x, ground - height - 6]];
+    var right = [];
+    for (var i = 1; i <= tiers; i++) {
+      var t = i / tiers;
+      var ty = ground - height + height * 0.92 * t;
+      var tw = width * (0.12 + t * 0.5) * (0.85 + r() * 0.3);
+      right.push([x + tw, ty + height * 0.03]);
+      right.push([x + tw * 0.35, ty - height * 0.015]);
+    }
+    var left = right.map(function (p) {
+      return [2 * x - p[0] + (r() - 0.5) * 3, p[1] + (r() - 0.5) * 4];
+    });
+    pts = pts.concat(right, [[x, ground]], left.reverse());
+    var d = "M" + pts.map(function (p) {
+      return f1(p[0]) + " " + f1(p[1]);
+    }).join("L") + "Z";
+    this.add(d);
+  };
+
+  Forest.prototype.hill = function (width, ground, amp, bumps) {
+    var r = this.r;
+    var pts = [];
+    var n = bumps * 4;
+    var phase = [];
+    for (var b = 0; b < 3; b++) phase.push(r() * Math.PI * 2);
+    for (var i = 0; i <= n; i++) {
+      var x = (width * i) / n;
+      var u = (Math.PI * 2 * i) / n; // periodic, so the hill tiles too
+      var y = ground - amp * (0.5 + 0.3 * Math.sin(u * bumps * 0.5 + phase[0]) + 0.2 * Math.sin(u * bumps + phase[1]));
+      pts.push([x, y]);
+    }
+    var d = "M0 1000L" + pts.map(function (p) {
+      return f1(p[0]) + " " + f1(p[1]);
+    }).join("L") + "L" + width + " 1000Z";
+    this.add(d);
+  };
+
+  /*
+   * Build a tile. Trees near the tile edges are drawn twice (x and x ± width),
+   * so the tile repeats without a cut tree at the seam.
+   */
+  function forestTile(kind, width) {
+    var f = new Forest({ far: 17, mid: 29, near: 43 }[kind]);
+    var r = f.r;
+    var ground = 1000;
+    var plants = [];
+    if (kind === "far") {
+      f.hill(width, 940, 80, 3);
+      for (var i = 0; i < 26; i++) plants.push({ x: (i + r() * 0.8) * (width / 26), type: r() > 0.3 ? "pine" : "tree", h: 260 + r() * 260, w: 70 + r() * 50 });
+    } else if (kind === "mid") {
+      f.hill(width, 975, 60, 2);
+      for (var j = 0; j < 9; j++) plants.push({ x: (j + 0.2 + r() * 0.6) * (width / 9), type: r() > 0.25 ? "tree" : "pine", h: 420 + r() * 380, w: 22 + r() * 18 });
+    } else {
+      f.hill(width, 1010, 70, 2);
+      // one giant per tile: its crown is above the frame, the trunk and roots frame the scene
+      plants.push({ x: width * 0.1, type: "giant", h: 1300, w: 120 });
+      // low bushes along the ground, so the foreground is dark at the bottom only
+      for (var v = 0; v < 6; v++) plants.push({ x: (v + 0.3 + r() * 0.4) * (width / 6), type: "bush", h: 70 + r() * 60, w: 0 });
+    }
+    plants.forEach(function (p) {
+      var copies = [p.x];
+      var reach = p.type === "giant" ? 520 : p.h * 0.55;
+      if (p.x < reach) copies.push(p.x + width);
+      if (p.x > width - reach) copies.push(p.x - width);
+      copies.forEach(function (x) {
+        // the same tree on both sides of the seam: replay the same random stream
+        var saved = f.r;
+        f.r = rng(Math.floor(p.x * 1000 + p.h));
+        if (p.type === "pine") f.pine(x, ground - 20, p.h, p.w);
+        else if (p.type === "giant") {
+          f.tree(x, ground + 30, p.h, p.w, true);
+        } else if (p.type === "bush") {
+          f.canopy(x, ground - p.h * 0.35, p.h, 5);
+        } else f.tree(x, ground - 10, p.h, p.w, kind !== "near" || f.r() > 0.4);
+        f.r = saved;
+      });
+    });
+    return f.parts;
+  }
+
+  /* ============================================================ background */
+  var layers = [];
+  var bgCanvas = null;
+  var bg = null;
+
+  var LAYERS = [
+    // depth: screen pixels the layer moves per frame of the route
+    { kind: "far", tile: 1500, depth: 14, cls: "bg__forest bg__forest--far" },
+    { kind: "mid", tile: 1700, depth: 46, cls: "bg__forest bg__forest--mid" },
+    { kind: "near", tile: 2100, depth: 120, cls: "bg__forest bg__forest--near" }
+  ];
+
+  function buildForestLayer(spec, parent) {
+    var wrap = make("div", spec.cls, parent);
+    var svg = svgEl("svg", { "aria-hidden": "true", focusable: "false", preserveAspectRatio: "xMinYMax meet" }, wrap);
+    var defs = svgEl("defs", {}, svg);
+    var id = "forest-" + spec.kind;
+    var g = svgEl("g", { id: id }, defs);
+    forestTile(spec.kind, spec.tile).forEach(function (d) {
+      svgEl("path", { d: d }, g);
+    });
+    var rim = svgEl("g", { class: "bg__rim" }, svg);
+    var body = svgEl("g", { class: "bg__body" }, svg);
+    var layer = { spec: spec, wrap: wrap, svg: svg, rim: rim, body: body, id: id, copies: 0, scale: 1, pos: 0, from: 0, to: 0, t0: 0 };
+    layers.push(layer);
+    return layer;
+  }
+
+  // Size each layer to the window: height = window height, width = enough tiles to cover it
+  function sizeLayers() {
+    var h = window.innerHeight;
+    var w = window.innerWidth;
+    layers.forEach(function (layer) {
+      var s = Math.max(0.42, h / 1000);
+      var tilePx = layer.spec.tile * s;
+      var copies = Math.ceil(w / tilePx) + 2;
+      layer.scale = s;
+      layer.tilePx = tilePx;
+      if (copies !== layer.copies) {
+        layer.copies = copies;
+        layer.rim.textContent = "";
+        layer.body.textContent = "";
+        for (var i = 0; i < copies; i++) {
+          // a pale copy shifted up-left gives every silhouette a lit edge
+          svgEl("use", { href: "#" + layer.id, x: String(i * layer.spec.tile - 2.5), y: "-2" }, layer.rim);
+          svgEl("use", { href: "#" + layer.id, x: String(i * layer.spec.tile) }, layer.body);
+        }
+      }
+      layer.svg.setAttribute("viewBox", "0 0 " + layer.spec.tile * copies + " 1000");
+      layer.svg.setAttribute("width", String(Math.ceil(tilePx * copies)));
+      layer.svg.setAttribute("height", String(Math.ceil(1000 * s)));
     });
   }
 
-  /* ---------- 3. Particles: one loop for the background and hero canvases */
-  var fields = [];
-  var loopRunning = false;
-  var scrollY = window.scrollY;
+  function buildBackground() {
+    bg = make("div", "bg");
+    bg.setAttribute("aria-hidden", "true");
+    make("div", "bg__aurora", bg);
+    make("div", "bg__rays", bg);
+    var cloudsFar = make("div", "bg__clouds bg__clouds--far", bg);
+    buildForestLayer(LAYERS[0], bg);
+    var cloudsNear = make("div", "bg__clouds bg__clouds--near", bg);
+    buildForestLayer(LAYERS[1], bg);
+    make("div", "bg__fog", bg);
+    make("div", "fx-light", bg); // the firefly's light falls on the far and middle layers
+    bgCanvas = make("canvas", "bg__particles", bg);
+    buildForestLayer(LAYERS[2], bg);
+    make("div", "bg__vignette", bg);
+    document.body.insertBefore(bg, document.body.firstChild);
+    sizeLayers();
+
+    // The cloud texture is made after the first paint, then all bands share it
+    var paintClouds = function () {
+      var url = cloudTexture(narrow ? 256 : 512, narrow ? 112 : 200, 9);
+      if (!url) return;
+      var value = 'url("' + url + '")';
+      [cloudsFar, cloudsNear, bg.querySelector(".bg__fog")].forEach(function (band) {
+        band.style.setProperty("background-image", value);
+      });
+      bg.classList.add("has-clouds");
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(paintClouds, { timeout: 600 });
+    else window.setTimeout(paintClouds, 60);
+  }
+
+  /* ================================================================ camera */
+  var cam = { index: 0, nudge: 0, px: 0 };
+  var CAMERA_MS = 1100;
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function placeLayers(now) {
+    var moving = false;
+    for (var i = 0; i < layers.length; i++) {
+      var layer = layers[i];
+      var depth = layer.spec.depth * (narrow ? 0.55 : 1);
+      if (layer.t0) {
+        var t = Math.min(1, (now - layer.t0) / CAMERA_MS);
+        layer.pos = layer.from + (layer.to - layer.from) * easeOut(t);
+        if (t >= 1) layer.t0 = 0;
+        else moving = true;
+      }
+      var shift = layer.pos + cam.nudge * depth * 2.2 - cam.px * depth * 0.5;
+      var wrapW = layer.tilePx || 1;
+      var x = -(((shift % wrapW) + wrapW) % wrapW);
+      layer.wrap.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+    }
+    return moving;
+  }
+
+  Effects.camera = function (index, instant) {
+    cam.index = index;
+    var now = performance.now();
+    layers.forEach(function (layer) {
+      var depth = layer.spec.depth * (narrow ? 0.55 : 1);
+      var target = index * depth;
+      if (instant || reduced) {
+        layer.pos = target;
+        layer.t0 = 0;
+      } else {
+        layer.from = layer.pos;
+        layer.to = target;
+        layer.t0 = now;
+      }
+    });
+    placeLayers(now);
+    wake();
+  };
+
+  // frames.js: while a frame is dragged the forest follows the hand a little
+  Effects.nudge = function (fraction) {
+    if (reduced) return;
+    cam.nudge = Math.max(-0.6, Math.min(0.6, fraction));
+    wake();
+  };
+
+  /* ============================================================= particles */
+  var field = null;
 
   function sprite(size, inner, outer) {
     var c = document.createElement("canvas");
@@ -146,25 +469,28 @@
     return c;
   }
 
-  function Field(canvas, opts) {
+  function Field(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
-    this.opts = opts;
-    this.visible = true;
     this.items = [];
-    var random = rng(opts.seed);
-    for (var i = 0; i < opts.dust; i++) {
+    this.spark = sprite(32, "rgba(244,249,255,1)", "rgba(160,205,255,0.5)");
+    this.wisp = sprite(64, "rgba(255,255,255,1)", "rgba(150,200,255,0.55)");
+    var random = rng(7);
+    var dust = narrow ? 34 : 90;
+    var sparks = narrow ? 8 : 20;
+    var wisps = narrow ? 4 : 9;
+    for (var i = 0; i < dust + sparks + wisps; i++) {
+      var kind = i < dust ? 0 : i < dust + sparks ? 1 : 2;
       this.items.push({
-        kind: 0, x: random(), y: random(), s: random() < 0.25 ? 2 : 1,
-        vy: 0.004 + random() * 0.01, sway: random() * 6.28, depth: 0.05 + random() * 0.25,
-        a: 0.25 + random() * 0.5, tw: 0.0006 + random() * 0.0016
-      });
-    }
-    for (var j = 0; j < opts.sparks; j++) {
-      this.items.push({
-        kind: 1, x: random(), y: random(), s: opts.minR + random() * (opts.maxR - opts.minR),
-        vy: 0.003 + random() * 0.006, sway: random() * 6.28, depth: 0.15 + random() * 0.4,
-        a: 0.5 + random() * 0.5, tw: 0.0005 + random() * 0.0012
+        kind: kind,
+        x: random(), y: random(),
+        s: kind === 0 ? (random() < 0.25 ? 2 : 1) : kind === 1 ? 3 + random() * 5 : 9 + random() * 10,
+        vy: kind === 2 ? 0.002 + random() * 0.004 : 0.004 + random() * 0.01,
+        sway: random() * 6.28,
+        depth: kind === 0 ? 4 + random() * 10 : kind === 1 ? 14 + random() * 26 : 30 + random() * 50,
+        a: kind === 0 ? 0.25 + random() * 0.5 : 0.5 + random() * 0.5,
+        tw: 0.0006 + random() * 0.0016,
+        ox: 0, oy: 0, glow: 0
       });
     }
     this.resize();
@@ -184,125 +510,88 @@
     var w = this.w;
     var h = this.h;
     var sec = time / 1000;
+    var cursor = OU.cursor && OU.cursor.active ? OU.cursor : null;
+    var R = 170;
     ctx.clearRect(0, 0, w, h);
     for (var i = 0; i < this.items.length; i++) {
       var p = this.items[i];
-      // rise slowly; scrolling shifts near particles more than far ones (depth)
-      var y = (p.y - sec * p.vy - (this.opts.scroll ? (scrollY * p.depth) / h : 0)) % 1;
+      var y = (p.y - sec * p.vy) % 1;
       if (y < 0) y += 1;
-      var x = p.x + Math.sin(sec * 0.4 + p.sway) * 0.012;
+      // the camera pans particles by depth, like the forest layers
+      var camShift = (layers[0] ? layers[0].pos / layers[0].spec.depth : 0) * p.depth;
+      var x = ((p.x * w - camShift + Math.sin(sec * 0.4 + p.sway) * 0.012 * w) % w + w) % w;
+      var px = x + p.ox;
+      var py = y * h + p.oy;
+      var near = 0;
+      if (cursor) {
+        var dx = px - cursor.x;
+        var dy = py - cursor.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < R) {
+          near = 1 - dist / R;
+          // a slow swirl around the firefly, never a hard push
+          var k = near * near * (p.kind === 0 ? 1.4 : 0.8);
+          p.ox += (-dy / (dist + 1)) * k + (dx / (dist + 1)) * k * 0.35;
+          p.oy += (dx / (dist + 1)) * k + (dy / (dist + 1)) * k * 0.35;
+        }
+      }
+      p.ox *= 0.965;
+      p.oy *= 0.965;
+      p.glow += (near - p.glow) * 0.12;
       var alpha = p.a * (0.45 + 0.55 * Math.abs(Math.sin(time * p.tw + p.sway)));
+      alpha = Math.min(1, alpha + p.glow * 0.9);
       ctx.globalAlpha = alpha;
       if (p.kind === 0) {
-        ctx.fillStyle = p.s > 1 ? "#d8ecff" : "#9cc6ff";
-        ctx.fillRect(Math.round(x * w), Math.round(y * h), p.s, p.s); // square "pixel" dust
+        var s = p.s + (p.glow > 0.4 ? 1 : 0);
+        ctx.fillStyle = p.glow > 0.2 ? "#f2f8ff" : p.s > 1 ? "#d8ecff" : "#9cc6ff";
+        ctx.fillRect(Math.round(px), Math.round(py), s, s);
       } else {
-        ctx.drawImage(this.opts.sprite, x * w - p.s, y * h - p.s, p.s * 2, p.s * 2);
+        var size = p.s * (1 + p.glow * 0.8);
+        ctx.drawImage(p.kind === 1 ? this.spark : this.wisp, px - size, py - size, size * 2, size * 2);
       }
     }
     ctx.globalAlpha = 1;
   };
 
-  function loop(time) {
-    if (!loopRunning) return;
-    var any = false;
-    var paused = root.classList.contains("viewer-open"); // the open card is the only heavy layer then
-    for (var i = 0; i < fields.length; i++) {
-      if (fields[i].visible) {
-        if (!paused) fields[i].draw(time);
-        any = true;
-      }
-    }
-    if (any) window.requestAnimationFrame(loop);
-    else loopRunning = false;
-  }
+  /* ================================================================== loop */
+  var running = false;
+  var stillUntil = 0;
 
-  function startLoop() {
-    if (reduced || loopRunning || document.hidden) return;
-    loopRunning = true;
+  function loop(now) {
+    if (!running) return;
+    var moving = placeLayers(now);
+    if (field) field.draw(now);
+    if (coin) coin.step(now);
+    if (document.hidden || (reduced && !moving && now > stillUntil)) {
+      running = false;
+      return;
+    }
     window.requestAnimationFrame(loop);
   }
 
-  function particles() {
-    var spark = sprite(32, "rgba(244,249,255,1)", "rgba(160,205,255,0.5)");
-    if (bgCanvas && bgCanvas.getContext) {
-      fields.push(new Field(bgCanvas, {
-        seed: 7, dust: narrow ? 26 : 70, sparks: narrow ? 6 : 16, minR: 3, maxR: 8, sprite: spark, scroll: true
-      }));
-    }
-    var hero = document.querySelector(".hero__fireflies");
-    if (hero && hero.getContext) {
-      var wisp = sprite(64, "rgba(255,255,255,1)", "rgba(150,200,255,0.55)");
-      var field = new Field(hero, { seed: 3, dust: 0, sparks: narrow ? 6 : 12, minR: 8, maxR: 18, sprite: wisp, scroll: false });
-      fields.push(field);
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(function (entries) {
-          field.visible = entries[0].isIntersecting;
-          if (field.visible) startLoop();
-        }).observe(hero);
-      }
-    }
-    window.addEventListener("resize", function () {
-      narrow = window.innerWidth < 768;
-      fields.forEach(function (f) {
-        f.resize();
-        if (reduced) f.draw(0);
-      });
-    }, { passive: true });
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) startLoop();
-    });
-    if (reduced) {
-      fields.forEach(function (f) {
-        f.draw(0); // one still frame: the dust is there, it just does not move
-      });
-    } else {
-      startLoop();
-    }
+  function wake() {
+    stillUntil = performance.now() + 200;
+    if (running || document.hidden) return;
+    running = true;
+    window.requestAnimationFrame(loop);
   }
+  Effects.wake = wake;
 
-  /* ---------- 4. Cursor light: a soft glow that trails the pointer (transform only) */
-  function cursorLight() {
-    var light = document.querySelector(".fx-light");
-    if (!light) return;
-    if (!finePointer) {
-      root.classList.add("fx-touch");
-      return;
-    }
-    var tx = window.innerWidth / 2;
-    var ty = window.innerHeight / 3;
-    var x = tx;
-    var y = ty;
-    var moving = false;
-    function step() {
-      x += (tx - x) * 0.18;
-      y += (ty - y) * 0.18;
-      light.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-      if (Math.abs(tx - x) + Math.abs(ty - y) > 0.5) window.requestAnimationFrame(step);
-      else moving = false;
-    }
+  /* ========================================================== pointer parallax */
+  function pointerParallax() {
+    if (!finePointer || reduced) return;
     window.addEventListener("pointermove", function (event) {
-      tx = event.clientX;
-      ty = event.clientY;
-      // pointer parallax for the ridges: -0.5 .. 0.5
-      pointerX = event.clientX / window.innerWidth - 0.5;
-      OU.requestFrame();
-      if (!moving) {
-        moving = true;
-        window.requestAnimationFrame(step);
-      }
+      cam.px = event.clientX / window.innerWidth - 0.5;
     }, { passive: true });
-    step();
   }
-  var pointerX = 0;
 
-  /* ---------- 5. Card tilt (max ~6 degrees) with a light spot under the cursor */
+  /* ======================================================= card tilt (max 6°) */
   function tilt() {
     if (!finePointer) return;
     var MAX = 6;
     document.addEventListener("pointermove", function (event) {
       var card = event.target.closest("[data-tilt]");
-      if (!card) return;
+      if (!card || root.classList.contains("is-dragging")) return;
       var rect = card.getBoundingClientRect();
       var px = (event.clientX - rect.left) / rect.width;
       var py = (event.clientY - rect.top) / rect.height;
@@ -322,46 +611,10 @@
     }, true);
   }
 
-  /* ---------- 6. Reveal: sections rise out of the dark, headings word by word */
-  var observer = null;
-  function splitWords(el) {
-    var words = el.textContent.trim().split(/\s+/);
-    el.textContent = "";
-    words.forEach(function (word, i) {
-      var span = document.createElement("span");
-      span.className = "w";
-      span.textContent = word;
-      span.style.setProperty("--i", i);
-      el.appendChild(span);
-      if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
-    });
-  }
-
-  function reveal() {
-    if (!("IntersectionObserver" in window)) return;
-    observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -5% 0px" });
-    document.querySelectorAll(
-      ".page > .section, .page > .previews, .page > .now-strip, .page > .next-link, .page > .duo, .page > .plans-grid"
-    ).forEach(function (el) {
-      el.classList.add("reveal");
-      observer.observe(el);
-    });
-    document.querySelectorAll('[data-reveal="words"]').forEach(function (el) {
-      splitWords(el);
-      observer.observe(el);
-    });
-  }
-
-  /* ---------- 7. Click ripple: a glowing ring at the pointer */
+  /* ========================================================= click ripple */
   function ripple() {
     document.addEventListener("pointerdown", function (event) {
-      if (!event.target.closest("a[href], button, summary, .card, input, textarea")) return;
+      if (!event.target.closest("a[href], button, [role='button'], .card, input, textarea, .frame-edge")) return;
       var ring = document.createElement("span");
       ring.className = "fx-ripple";
       ring.style.setProperty("left", event.clientX + "px");
@@ -373,7 +626,7 @@
     });
   }
 
-  /* ---------- 8. Language shimmer: a pale-blue wave runs over the page once */
+  /* ===================================================== language shimmer */
   var shimmerEl = null;
   function shimmer() {
     if (!shimmerEl) {
@@ -386,54 +639,107 @@
     shimmerEl.classList.add("is-active");
   }
 
-  /* ---------- 9. Scroll: parallax + timeline growth, in the shared frame */
-  var timeline = document.querySelector(".timeline");
-  function onFrame(y, max) {
-    scrollY = y;
-    var timelineRect = timeline ? timeline.getBoundingClientRect() : null; // read before writes
-    var progress = y / max;
-    var i;
-    for (i = 0; i < heroLayers.length; i++) {
-      heroLayers[i].el.style.transform = "translate3d(0," + (y * heroLayers[i].depth).toFixed(1) + "px,0)";
+  /* ====================================================== the coin (home) */
+  /*
+   * A thick 3D medallion with the OU monogram. It turns slowly on its own,
+   * leans towards the cursor and spins up when the cursor comes close;
+   * a click flips it with a burst of speed. The edge is a stack of thin
+   * discs, so the coin has real thickness while it turns.
+   */
+  var coin = null;
+  function buildCoin() {
+    var el = document.querySelector(".coin");
+    if (!el) return;
+    var body = el.querySelector(".coin__body");
+    for (var i = 0; i < 10; i++) {
+      var slice = make("span", "coin__slice", body);
+      slice.style.setProperty("--z", (i - 4.5).toFixed(1));
     }
-    for (i = 0; i < ridges.length; i++) {
-      var r = ridges[i];
-      r.el.style.transform = "translate3d(" + (-pointerX * r.depth * 0.5).toFixed(1) + "px," + (progress * r.depth).toFixed(1) + "px,0)";
-    }
-    if (timelineRect) {
-      var vertical = window.innerWidth < 768;
-      var grow = vertical
-        ? (window.innerHeight * 0.75 - timelineRect.top) / timelineRect.height
-        : (window.innerHeight * 0.85 - timelineRect.top) / (window.innerHeight * 0.4);
-      timeline.style.setProperty("--grow", Math.max(0, Math.min(1, grow)).toFixed(3));
-    }
+    if (reduced) return;
+    var angle = -18;
+    var speed = 28; // degrees per second at rest
+    var boost = 0;
+    var tiltX = 0;
+    var tiltTarget = 0;
+    var last = 0;
+    var visible = true;
+    var rect = null;
+    var rectAt = 0;
+    coin = {
+      step: function (now) {
+        if (!visible) {
+          last = now;
+          return;
+        }
+        var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+        last = now;
+        var c = OU.cursor && OU.cursor.active ? OU.cursor : null;
+        // the coin's box is read at most twice a second, never in every frame
+        if (c && now - rectAt > 500) {
+          rect = el.getBoundingClientRect();
+          rectAt = now;
+        }
+        var near = 0;
+        if (c && rect && rect.width) {
+          var dx = c.x - (rect.left + rect.width / 2);
+          var dy = c.y - (rect.top + rect.height / 2);
+          near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 320);
+          tiltTarget = Math.max(-25, Math.min(25, (-dy / 320) * 30 * near));
+        } else {
+          tiltTarget = 0;
+        }
+        boost *= Math.pow(0.18, dt); // a flip burst decays in about a second
+        var spin = speed + near * 160 + boost;
+        angle = (angle + spin * dt) % 360;
+        tiltX += (tiltTarget - tiltX) * Math.min(1, dt * 6);
+        body.style.transform = "rotateX(" + tiltX.toFixed(2) + "deg) rotateY(" + angle.toFixed(2) + "deg)";
+      },
+      flip: function () {
+        boost = 1100;
+      }
+    };
+    el.parentNode.addEventListener("click", function (event) {
+      if (event.target.closest(".coin")) coin.flip();
+    });
+    el.addEventListener("pointerdown", function () {
+      if (OU.sound) OU.sound.play("unfold");
+    });
+    document.addEventListener("ou:frame", function (event) {
+      visible = !!event.detail.frame.querySelector(".coin");
+    });
   }
 
-  /* ---------- start */
+  /* ================================================================ start */
   buildBackground();
-  buildHeroForest();
-  particles();
+  buildCoin();
+  if (bgCanvas && bgCanvas.getContext) field = new Field(bgCanvas);
+
+  window.addEventListener("resize", function () {
+    narrow = window.innerWidth < 768;
+    sizeLayers();
+    if (field) field.resize();
+    Effects.camera(cam.index, true);
+    if (reduced && field) field.draw(0);
+  }, { passive: true });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) wake();
+  });
 
   if (reduced) {
-    if (timeline) timeline.style.setProperty("--grow", "1");
+    if (field) field.draw(0); // one still frame: the dust is there, it just does not move
+    placeLayers(performance.now());
     return;
   }
 
   root.classList.add("fx");
   Effects.shimmer = shimmer;
-  cursorLight();
+  pointerParallax();
   tilt();
-  reveal();
   ripple();
-  OU.onScroll(onFrame);
+  wake();
 
   document.addEventListener("ou:langchange", function (event) {
-    // Text was replaced: split the word-reveal headings again and keep them visible.
-    document.querySelectorAll('[data-reveal="words"]').forEach(function (el) {
-      splitWords(el);
-      if (event.detail.initial && observer) return;
-      el.classList.add("is-visible");
-    });
     if (!event.detail.initial) shimmer();
   });
 })();

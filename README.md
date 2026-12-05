@@ -29,7 +29,7 @@ npx html-validate "*.html"      # markup validation (Node.js required)
 ```
 index.html            Home: intro, portrait, language selector, section previews
 education.html        KBTU, school timeline, 19 subjects in 5 groups, languages
-projects.html         Six projects with stack and status
+projects.html         Six projects as books on a shelf, with stack and status
 activities.html       Journal, music, games, screen picks, cooking, sysadmin, achievements
 plans-contact.html    Study and career plans, contact links, mail form, privacy statement
 404.html              Not-found page (wired in .htaccess)
@@ -37,7 +37,11 @@ css/styles.css        Design tokens, layout, components, effects, reduced-motion
 js/boot.js            Early language and motion flags (runs in <head>)
 js/i18n.js            Prefs (localStorage) + I18n engine
 js/sound.js           Web Audio interface sounds + mute
-js/effects.js         Parallax, fireflies, cursor light, tilt, reveal, ripple, shimmer
+js/effects.js         Forest and clouds, camera pan between frames, particles, tilt, ripple, coin
+js/frames.js          Frame navigation: buttons, keys, edge zones, drag/swipe, HUD, fitting
+js/cursor.js          Firefly cursor and letters that react to it
+js/ui.js              Card viewer, tiles, flip cards, book shelf
+js/covers.js          60 hand-made 32x32 pixel pictures (albums, games, series, films)
 js/art.js             Original SVG artwork for album/game cards
 js/main.js            Mobile menu, page transitions, contact form
 i18n/{kk,ru,en}.json  All text, identical key sets

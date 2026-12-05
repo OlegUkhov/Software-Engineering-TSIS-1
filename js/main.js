@@ -1,7 +1,8 @@
 /*
  * main.js: navigation and the contact form.
- *   Nav: mobile menu (Esc, backdrop, focus return), blurred header on scroll,
- *        a short fade + "swish" before moving to another page (FR-02).
+ *   Nav: mobile menu (Esc, backdrop, focus return) and a short fade +
+ *        "swish" before moving to another page (FR-02); moving between
+ *        frames of one page is frames.js.
  *   ContactForm: client-side validation with messages in the current
  *        language, then a mailto: draft; nothing is stored or sent (FR-10).
  */
@@ -90,13 +91,6 @@
     });
   }
 
-  // Header gets a solid, blurred background once the page is scrolled (shared frame loop).
-  if (header) {
-    OU.onScroll(function (y) {
-      header.classList.toggle("is-scrolled", y > 8);
-    });
-  }
-
   // Leaving the page: short fade into darkness + "swish", then navigate.
   document.addEventListener("click", function (event) {
     var link = event.target.closest("a[href]");
@@ -104,6 +98,7 @@
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.target || link.hasAttribute("download") || link.origin !== window.location.origin) return;
     if (link.pathname === window.location.pathname) return; // same page or an anchor on it
+    if (root.classList.contains("is-dragging")) return;
     play("swish");
     if (OU.reducedMotion) return;
     event.preventDefault();
@@ -113,15 +108,8 @@
     }, 170);
   });
   window.addEventListener("pageshow", function () {
-    root.classList.remove("is-leaving"); // coming back through the browser cache
+    root.classList.remove("is-leaving", "leave-next", "leave-prev"); // coming back through the browser cache
   });
-
-  // Education on phones: only the first subject group starts open.
-  if (window.innerWidth < 768) {
-    document.querySelectorAll(".subject-group").forEach(function (group, index) {
-      if (index > 0) group.open = false;
-    });
-  }
 
   /* --------------------------------------------------------- ContactForm */
   var form = document.getElementById("contact-form");

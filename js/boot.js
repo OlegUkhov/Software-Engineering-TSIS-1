@@ -50,32 +50,6 @@
   window.OU.initialLang = lang;
   window.OU.reducedMotion = !!(motionQuery && motionQuery.matches);
 
-  /*
-   * One scroll/resize loop for the whole site: modules register a callback,
-   * and all callbacks run in the same requestAnimationFrame (reads first,
-   * writes after, so there is no layout thrashing between modules).
-   */
-  var frameFns = [];
-  var queued = false;
-  function runFrame() {
-    queued = false;
-    var y = window.scrollY;
-    var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    for (var i = 0; i < frameFns.length; i++) frameFns[i](y, max);
-  }
-  function queue() {
-    if (queued) return;
-    queued = true;
-    window.requestAnimationFrame(runFrame);
-  }
-  window.OU.onScroll = function (fn) {
-    frameFns.push(fn);
-    queue();
-  };
-  window.OU.requestFrame = queue;
-  window.addEventListener("scroll", queue, { passive: true });
-  window.addEventListener("resize", queue, { passive: true });
-
   if (lang !== "ru") {
     root.lang = lang;
     root.classList.add("i18n-pending");

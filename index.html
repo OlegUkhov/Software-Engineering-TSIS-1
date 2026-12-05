@@ -2,7 +2,7 @@
 <html lang="ru" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
   <title data-i18n="meta.home.title">Олег Ухов · студент ИС в KBTU</title>
   <meta name="description" content="Личный сайт Олега Ухова: студент третьего курса KBTU по направлению «Информационные системы». Учёба, проекты, музыка, игры и планы." data-i18n-attr="content:meta.home.desc">
@@ -13,24 +13,25 @@
   <script src="js/boot.js"></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/sound.js" defer></script>
-  <script src="js/effects.js" defer></script>
   <script src="js/art.js" defer></script>
+  <script src="js/effects.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/frames.js" defer></script>
+  <script src="js/cursor.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
-<body id="top">
+<body>
   <a class="skip-link" href="#main" data-i18n="common.skip">Перейти к содержимому</a>
-  <div class="fx-light" aria-hidden="true"></div>
   <header class="site-header">
     <div class="site-header__inner">
       <a class="monogram" href="index.html" aria-label="Олег Ухов, на главную" data-i18n-attr="aria-label:common.home"><svg class="monogram__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg></a>
       <nav class="site-nav" id="site-nav" aria-label="Основная навигация" data-i18n-attr="aria-label:nav.label">
         <ul class="site-nav__list">
-        <li><a href="index.html" aria-current="page"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
-        <li><a href="education.html"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
-        <li><a href="projects.html"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
-        <li><a href="activities.html"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
-        <li><a href="plans-contact.html"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
+        <li><a href="index.html" data-frames="2" aria-current="page"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
+        <li><a href="education.html" data-frames="5"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
+        <li><a href="projects.html" data-frames="1"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
+        <li><a href="activities.html" data-frames="8"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
+        <li><a href="plans-contact.html" data-frames="4"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
         </ul>
         <div class="site-nav__tools">
           <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-attr="aria-label:lang.label">
@@ -45,86 +46,84 @@
     </div>
   </header>
   <div class="i18n-notice" role="status" aria-live="polite" hidden></div>
-  <main id="main" class="page page--home">
-    <section class="hero" aria-labelledby="hero-name">
-      <div class="hero__forest" aria-hidden="true"></div>
-      <canvas class="hero__fireflies" aria-hidden="true"></canvas>
-      <div class="hero__inner">
-        <div class="hero__text">
-          <p class="hero__hello" data-i18n="home.hello">Привет, я</p>
-          <h1 class="hero__name glitch" id="hero-name" data-i18n="home.name">Олег Ухов</h1>
-          <p class="hero__lead" data-i18n="home.lead">Учусь на третьем курсе KBTU, направление «Информационные системы». Пишу на Go, играю на гитаре и веду дневник, где у каждого прослушанного альбома свой файл.</p>
-          <div class="hero__langs">
-            <span class="hero__langs-label" id="read-in" data-i18n="home.langPrompt">Читать на:</span>
-            <div class="lang-big" role="group" aria-labelledby="read-in">
-              <button type="button" class="lang-big__btn" data-lang="kk" lang="kk" aria-pressed="false">Қазақша</button>
-              <button type="button" class="lang-big__btn" data-lang="ru" lang="ru" aria-pressed="true">Русский</button>
-              <button type="button" class="lang-big__btn" data-lang="en" lang="en" aria-pressed="false">English</button>
+  <main id="main" class="page page--home" tabindex="-1">
+    <section class="frame frame--hello" id="hello" aria-labelledby="hero-name">
+      <div class="frame__inner">
+        <div class="hero">
+          <div class="hero__text">
+            <p class="hero__hello" data-i18n="home.hello">Привет, я</p>
+            <h1 class="hero__name glitch" id="hero-name" data-i18n="home.name" data-letters>Олег Ухов</h1>
+            <p class="hero__lead" data-i18n="home.lead">Третий курс KBTU, «Информационные системы». Пишу на Go, играю на гитаре и веду дневник альбомов.</p>
+            <div class="hero__langs">
+              <span class="hero__langs-label" id="read-in" data-i18n="home.langPrompt">Читать на:</span>
+              <div class="lang-big" role="group" aria-labelledby="read-in">
+                <button type="button" class="lang-big__btn" data-lang="kk" lang="kk" aria-pressed="false">Қазақша</button>
+                <button type="button" class="lang-big__btn" data-lang="ru" lang="ru" aria-pressed="true">Русский</button>
+                <button type="button" class="lang-big__btn" data-lang="en" lang="en" aria-pressed="false">English</button>
+              </div>
             </div>
+            <p class="frame-hint" data-i18n="frames.hint">Стрелки ← → или свайп</p>
           </div>
+          <figure class="hero__portrait">
+            <div class="portrait" data-tilt>
+              <img src="assets/img/avatar.jpg" width="720" height="964" alt="Стилизованный портрет: Олег в очках, на плече светящийся котёнок, вокруг ночной лес с грибами" data-i18n-attr="alt:home.portrait.alt" fetchpriority="high">
+            </div>
+            <div class="coin" aria-hidden="true"><div class="coin__body"><span class="coin__face coin__face--front"><svg class="coin__mark" viewBox="0 0 64 64" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg></span><span class="coin__face coin__face--back"><svg class="coin__mark" viewBox="0 0 64 64" focusable="false"><path d="M32 12c3 9 9 15 18 18-9 3-15 9-18 18-3-9-9-15-18-18 9-3 15-9 18-18z"/></svg></span></div></div>
+            <figcaption class="portrait__caption" data-i18n="home.portrait.caption">Портрет стилизован ИИ (Gemini) по моему фото. Котёнок нарисован, я настоящий.</figcaption>
+          </figure>
         </div>
-        <figure class="hero__portrait">
-          <div class="portrait" data-tilt>
-            <img src="assets/img/avatar.jpg" width="720" height="964" alt="Стилизованный портрет: Олег в очках, на плече светящийся котёнок, вокруг ночной лес с грибами" data-i18n-attr="alt:home.portrait.alt" fetchpriority="high">
-          </div>
-          <figcaption class="portrait__caption" data-i18n="home.portrait.caption">Портрет стилизован ИИ (Gemini) по моему фото. Котёнок нарисован, я настоящий.</figcaption>
-        </figure>
       </div>
     </section>
-
-    <section class="previews" aria-labelledby="previews-h">
-      <h2 class="sr-only" id="previews-h" data-i18n="home.sections">Разделы сайта</h2>
-      <ul class="preview-grid">
-        <li class="preview preview--education card" data-tilt>
-          <a class="preview__link" href="education.html">
-            <span class="preview__num" aria-hidden="true">02</span>
-            <span class="preview__title" data-i18n="nav.edu">Образование</span>
-            <span class="preview__text" data-i18n="home.prev.edu">KBTU, три школы в Шымкенте (в одну я вернулся) и 19 предметов, разложенных по полкам.</span>
-            <span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-          </a>
-        </li>
-        <li class="preview preview--projects card" data-tilt>
-          <a class="preview__link" href="projects.html">
-            <span class="preview__num" aria-hidden="true">03</span>
-            <span class="preview__title" data-i18n="nav.proj">Проекты</span>
-            <span class="preview__text" data-i18n="home.prev.proj">Календарь на Go в работе, Telegram-бот на Railway, плагины для Obsidian и ООП-проект, который я сделал один.</span>
-            <span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-          </a>
-        </li>
-        <li class="preview preview--activities card" data-tilt>
-          <a class="preview__link" href="activities.html">
-            <span class="preview__num" aria-hidden="true">04</span>
-            <span class="preview__title" data-i18n="nav.act">Увлечения</span>
-            <span class="preview__text" data-i18n="home.prev.act">Гитара со второго класса, около сотни альбомов с лета, Hollow Knight и Silksong на все 100%.</span>
-            <span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-          </a>
-        </li>
-        <li class="preview preview--plans card" data-tilt>
-          <a class="preview__link" href="plans-contact.html">
-            <span class="preview__num" aria-hidden="true">05</span>
-            <span class="preview__title" data-i18n="nav.plans">Планы и контакты</span>
-            <span class="preview__text" data-i18n="home.prev.plans">DevSecOps, магистратура, бонсай. И как со мной связаться.</span>
-            <span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-          </a>
-        </li>
-      </ul>
+    <section class="frame frame--map" id="chapters" aria-labelledby="map-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="map-h"><span data-i18n="home.sections" data-letters>Выберите раздел</span></h2>
+        <ul class="preview-grid">
+            <li class="preview preview--edu card" data-tilt>
+              <a class="preview__link" href="education.html">
+                <span class="preview__num" aria-hidden="true">02</span>
+                <span class="preview__title" data-i18n="nav.edu" data-letters>Образование</span>
+                <span class="preview__text" data-i18n="home.prev.edu">KBTU, три школы Шымкента и 19 предметов.</span>
+                <span class="preview__foot"><span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></span>
+              </a>
+            </li>
+            <li class="preview preview--proj card" data-tilt>
+              <a class="preview__link" href="projects.html">
+                <span class="preview__num" aria-hidden="true">03</span>
+                <span class="preview__title" data-i18n="nav.proj" data-letters>Проекты</span>
+                <span class="preview__text" data-i18n="home.prev.proj">Календарь на Go, Telegram-бот, плагины Obsidian, соло-проект по ООП.</span>
+                <span class="preview__foot"><span class="preview__dots" aria-hidden="true"><i></i></span><span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></span>
+              </a>
+            </li>
+            <li class="preview preview--act card" data-tilt>
+              <a class="preview__link" href="activities.html">
+                <span class="preview__num" aria-hidden="true">04</span>
+                <span class="preview__title" data-i18n="nav.act" data-letters>Увлечения</span>
+                <span class="preview__text" data-i18n="home.prev.act">Гитара, около сотни альбомов и семь игр на 100%.</span>
+                <span class="preview__foot"><span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></span>
+              </a>
+            </li>
+            <li class="preview preview--plans card" data-tilt>
+              <a class="preview__link" href="plans-contact.html">
+                <span class="preview__num" aria-hidden="true">05</span>
+                <span class="preview__title" data-i18n="nav.plans" data-letters>Планы и контакты</span>
+                <span class="preview__text" data-i18n="home.prev.plans">DevSecOps, магистратура, бонсай. И как со мной связаться.</span>
+                <span class="preview__foot"><span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="preview__cta"><span data-i18n="home.open">Открыть</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></span>
+              </a>
+            </li>
+        </ul>
+        <aside class="now-strip" aria-labelledby="now-h">
+          <h3 class="now-strip__label" id="now-h" data-i18n="home.now.label">Сейчас</h3>
+          <p class="now-strip__text" data-i18n="home.now.text">Software Engineering, Go и пет-проект на Go + Docker. Этот сайт тоже задание по SE.</p>
+        </aside>
+      </div>
     </section>
-
-    <aside class="now-strip" aria-labelledby="now-h">
-      <h2 class="now-strip__label" id="now-h" data-i18n="home.now.label">Сейчас</h2>
-      <p class="now-strip__text" data-i18n="home.now.text">Software Engineering, Go и пет-проект на Go + Docker. Этот сайт, кстати, тоже задание по Software Engineering.</p>
-    </aside>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <svg class="site-footer__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg>
       <p class="site-footer__copy" data-i18n="footer.copy">© 2026 Олег Ухов. Код под лицензией MIT.</p>
       <p class="site-footer__credits" data-i18n="footer.credits">Шрифты Cormorant Garamond и Onest (SIL OFL). Всё остальное нарисовано и озвучено кодом.</p>
-      <p class="site-footer__links">
-        <a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a>
-        <a href="#top" data-i18n="footer.top">Наверх</a>
-      </p>
+      <p class="site-footer__links"><a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a></p>
     </div>
   </footer>
 </body>

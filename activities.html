@@ -2,7 +2,7 @@
 <html lang="ru" class="no-js">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
   <title data-i18n="meta.act.title">Увлечения · Олег Ухов</title>
   <meta name="description" content="Дневник в Obsidian, гитара, около сотни альбомов, игры, аниме и фильмы, кулинария, системное администрирование и достижения." data-i18n-attr="content:meta.act.desc">
@@ -13,25 +13,26 @@
   <script src="js/boot.js"></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/sound.js" defer></script>
-  <script src="js/effects.js" defer></script>
   <script src="js/covers.js" defer></script>
   <script src="js/art.js" defer></script>
+  <script src="js/effects.js" defer></script>
   <script src="js/ui.js" defer></script>
+  <script src="js/frames.js" defer></script>
+  <script src="js/cursor.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
-<body id="top">
+<body>
   <a class="skip-link" href="#main" data-i18n="common.skip">Перейти к содержимому</a>
-  <div class="fx-light" aria-hidden="true"></div>
   <header class="site-header">
     <div class="site-header__inner">
       <a class="monogram" href="index.html" aria-label="Олег Ухов, на главную" data-i18n-attr="aria-label:common.home"><svg class="monogram__svg" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg></a>
       <nav class="site-nav" id="site-nav" aria-label="Основная навигация" data-i18n-attr="aria-label:nav.label">
         <ul class="site-nav__list">
-        <li><a href="index.html"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
-        <li><a href="education.html"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
-        <li><a href="projects.html"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
-        <li><a href="activities.html" aria-current="page"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
-        <li><a href="plans-contact.html"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
+        <li><a href="index.html" data-frames="2"><span class="nav-num" aria-hidden="true">01</span><span data-i18n="nav.home">Главная</span></a></li>
+        <li><a href="education.html" data-frames="5"><span class="nav-num" aria-hidden="true">02</span><span data-i18n="nav.edu">Образование</span></a></li>
+        <li><a href="projects.html" data-frames="1"><span class="nav-num" aria-hidden="true">03</span><span data-i18n="nav.proj">Проекты</span></a></li>
+        <li><a href="activities.html" data-frames="8" aria-current="page"><span class="nav-num" aria-hidden="true">04</span><span data-i18n="nav.act">Увлечения</span></a></li>
+        <li><a href="plans-contact.html" data-frames="4"><span class="nav-num" aria-hidden="true">05</span><span data-i18n="nav.plans">Планы и контакты</span></a></li>
         </ul>
         <div class="site-nav__tools">
           <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-attr="aria-label:lang.label">
@@ -46,270 +47,286 @@
     </div>
   </header>
   <div class="i18n-notice" role="status" aria-live="polite" hidden></div>
-  <main id="main" class="page page--act">
-    <header class="page-head">
-      <p class="page-head__num" aria-hidden="true">04</p>
-      <h1 class="page-head__title" data-reveal="words" data-i18n="act.h1">Увлечения</h1>
-      <p class="page-head__intro" data-i18n="act.intro">Вечера, выходные и иногда ночи. Здесь то, что я делаю не по расписанию.</p>
-    </header>
-
-    <section class="section" aria-labelledby="journal-h">
-      <h2 class="section-title" id="journal-h"><span class="section-num" aria-hidden="true">01</span><span data-i18n="act.journal.h">Дневник в Obsidian</span></h2>
-      <div class="journal card card--accent" data-tilt>
-        <p data-i18n="act.journal.text">Веду около двух лет. Записываю игровые сессии, итоги дня, фильмы, занятия гитарой и результаты в monkeytype.</p>
-        <p class="journal__lead" data-i18n="act.journal.albums">Главное там — альбомы. На каждый отдельный файл: мысль, оценка и оформление обложки. С лета 2026, когда появились наушники, набралось около сотни.</p>
-        <p class="muted"><a href="projects.html" data-i18n="act.journal.plugins">Плагины для дневника пишу сам, о них в проектах.</a></p>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="music-h">
-      <h2 class="section-title" id="music-h"><span class="section-num" aria-hidden="true">02</span><span data-i18n="act.music.h">Музыка и гитара</span></h2>
-      <div class="prose">
-        <p data-i18n="act.music.guitar">На гитаре играю со второго класса. Была музыкальная школа, я ушёл на четвёртом году, а гитара осталась. Сейчас у меня Epiphone Les Paul Standard Pro (Blue, 2014), купил примерно полтора года назад. Импровизирую, удачное свожу в Cakewalk.</p>
-        <p data-i18n="act.music.headphones">Слушаю в Bose QuietComfort (2023). С ними музыки в жизни стало заметно больше.</p>
-        <p data-i18n="act.music.fav">Любимые группы: Twenty One Pilots и The Strokes. Возможно, ещё Djo.</p>
-      </div>
-      <h3 class="shelf-title" data-i18n="act.music.ten">10 из 10</h3>
-      <ul class="art-grid">
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/First_Impressions_of_Earth" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="fioe" data-art="stripes" data-palette="#1a0f14,#b3263a,#f2c14e" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">First Impressions of Earth</cite><span class="art-card__sub" lang="en" translate="no">The Strokes</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Kids_See_Ghosts_(album)" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="ksg" data-art="smoke" data-palette="#0c1210,#3b5f4a,#e6d9c3" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">KIDS SEE GHOSTS</cite><span class="art-card__sub" lang="en" translate="no">Kids See Ghosts</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/In_the_Aeroplane_Over_the_Sea" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="aeroplane" data-art="sea" data-palette="#2a1d12,#b98a4e,#efe2c2" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">In the Aeroplane Over the Sea</cite><span class="art-card__sub" lang="en" translate="no">Neutral Milk Hotel</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Random_Access_Memories" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="ram" data-art="chrome" data-palette="#0a0a0c,#6d6f78,#e9e6df" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">Random Access Memories</cite><span class="art-card__sub" lang="en" translate="no">Daft Punk</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Currents_(album)" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="currents" data-art="flow" data-palette="#1b0a2a,#c0392b,#f39c12" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">Currents</cite><span class="art-card__sub" lang="en" translate="no">Tame Impala</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Blurryface" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="blurryface" data-art="grid" data-palette="#141414,#c0392b,#e8e8e8" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">Blurryface</cite><span class="art-card__sub" lang="en" translate="no">Twenty One Pilots</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Imaginal_Disk" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="imaginal" data-art="disc" data-palette="#0b1d2b,#6fd3ff,#f6f1ff" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">Imaginal Disk</cite><span class="art-card__sub" lang="en" translate="no">Magdalena Bay</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Trench_(album)" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="trench" data-art="chevrons" data-palette="#2f3a22,#e8c62c,#111111" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">Trench</cite><span class="art-card__sub" lang="en" translate="no">Twenty One Pilots</span>
-              <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-      </ul>
-      <h3 class="shelf-title" data-i18n="act.music.nine">9 из 10, коротко</h3>
-      <ul class="nine-list">
-          <li data-work="abnormal" data-href="https://en.wikipedia.org/wiki/The_New_Abnormal"><cite lang="en" translate="no">The New Abnormal</cite> <span class="muted" lang="en" translate="no">The Strokes</span></li>
-          <li data-work="igor" data-href="https://en.wikipedia.org/wiki/Igor_(album)"><cite lang="en" translate="no">IGOR</cite> <span class="muted" lang="en" translate="no">Tyler, the Creator</span></li>
-          <li data-work="crux" data-href="https://en.wikipedia.org/wiki/The_Crux_(Djo_album)"><cite lang="en" translate="no">The Crux</cite> <span class="muted" lang="en" translate="no">Djo</span></li>
-          <li data-work="totbl" data-href="https://en.wikipedia.org/wiki/Turn_On_the_Bright_Lights"><cite lang="en" translate="no">Turn On the Bright Lights</cite> <span class="muted" lang="en" translate="no">Interpol</span></li>
-          <li data-work="atrocity" data-href="https://en.wikipedia.org/wiki/Atrocity_Exhibition_(album)"><cite lang="en" translate="no">Atrocity Exhibition</cite> <span class="muted" lang="en" translate="no">Danny Brown</span></li>
-          <li data-work="bonito" data-href="https://en.wikipedia.org/wiki/Bonito_Generation"><cite lang="en" translate="no">Bonito Generation</cite> <span class="muted" lang="en" translate="no">Kero Kero Bonito</span></li>
-          <li data-work="mountain" data-href="https://en.wikipedia.org/wiki/The_Mountain_(Gorillaz_album)"><cite lang="en" translate="no">The Mountain</cite> <span class="muted" lang="en" translate="no">Gorillaz</span></li>
-          <li data-work="twinfantasy" data-href="https://en.wikipedia.org/wiki/Twin_Fantasy"><cite lang="en" translate="no">Twin Fantasy</cite> <span class="muted" lang="en" translate="no">Car Seat Headrest</span></li>
-          <li data-work="clancy" data-href="https://en.wikipedia.org/wiki/Clancy_(album)"><cite lang="en" translate="no">Clancy</cite> <span class="muted" lang="en" translate="no">Twenty One Pilots</span></li>
-          <li data-work="holv" data-href="https://en.wikipedia.org/wiki/Heaven_or_Las_Vegas"><cite lang="en" translate="no">Heaven or Las Vegas</cite> <span class="muted" lang="en" translate="no">Cocteau Twins</span></li>
-      </ul>
-    </section>
-
-    <section class="section" aria-labelledby="games-h">
-      <h2 class="section-title" id="games-h"><span class="section-num" aria-hidden="true">03</span><span data-i18n="act.games.h">Игры</span></h2>
-      <div class="prose">
-        <p data-i18n="act.games.text">В основном 2D и без шутеров, хотя исключения случаются: Portal 2 и Left 4 Dead 2 никто не отменял. Любимая — Ori and the Will of the Wisps, отсюда и свет на этом сайте.</p>
-        <p class="highlight" data-i18n="act.games.full">Hollow Knight и Silksong пройдены на 100% достижений.</p>
-      </div>
-      <ul class="art-grid art-grid--games">
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Ori_and_the_Will_of_the_Wisps" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="oriwisps" data-art="glow" data-palette="#06121a,#2fa6a0,#e8ffb0" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">Ori and the Will of the Wisps</cite>
-              <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Hollow_Knight" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="hk" data-art="arches" data-palette="#070b14,#2a3d63,#dfe6f2" aria-hidden="true"></div><span class="art-card__badge" data-i18n="act.games.badge">100%</span>
-              <cite class="art-card__title" lang="en" translate="no">Hollow Knight</cite>
-              <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Hollow_Knight:_Silksong" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="silksong" data-art="threads" data-palette="#12070a,#9b1c2c,#f1d7c4" aria-hidden="true"></div><span class="art-card__badge" data-i18n="act.games.badge">100%</span>
-              <cite class="art-card__title" lang="en" translate="no">Hollow Knight: Silksong</cite>
-              <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-          <li class="art-card card" data-tilt>
-            <a class="art-card__link" href="https://en.wikipedia.org/wiki/Celeste_(video_game)" target="_blank" rel="noopener noreferrer">
-              <div class="art" data-work="celeste" data-art="peaks" data-palette="#1a1030,#6c5ce7,#ff8fb1" aria-hidden="true"></div>
-              <cite class="art-card__title" lang="en" translate="no">Celeste</cite>
-              <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
-            </a>
-          </li>
-      </ul>
-      <div class="shelves">
-        <div class="shelf">
-          <h3 class="shelf__title" data-i18n="act.games.fav.h">Любимые</h3>
-          <ul class="shelf__list">
-          <li data-work="oriwisps" data-href="https://en.wikipedia.org/wiki/Ori_and_the_Will_of_the_Wisps"><cite lang="en" translate="no">Ori and the Will of the Wisps</cite></li>
-          <li data-work="hk" data-href="https://en.wikipedia.org/wiki/Hollow_Knight"><cite lang="en" translate="no">Hollow Knight</cite></li>
-          <li data-work="silksong" data-href="https://en.wikipedia.org/wiki/Hollow_Knight:_Silksong"><cite lang="en" translate="no">Hollow Knight: Silksong</cite></li>
-          <li data-work="deadcells" data-href="https://en.wikipedia.org/wiki/Dead_Cells"><cite lang="en" translate="no">Dead Cells</cite></li>
-          <li data-work="celeste" data-href="https://en.wikipedia.org/wiki/Celeste_(video_game)"><cite lang="en" translate="no">Celeste</cite></li>
-          <li data-work="neva" data-href="https://en.wikipedia.org/wiki/Neva_(video_game)"><cite lang="en" translate="no">Neva</cite></li>
-          <li data-work="terraria" data-href="https://en.wikipedia.org/wiki/Terraria"><cite lang="en" translate="no">Terraria</cite></li>
-          </ul>
-        </div>
-        <div class="shelf">
-          <h3 class="shelf__title" data-i18n="act.games.now.h">Прохожу сейчас</h3>
-          <ul class="shelf__list">
-          <li data-work="rainworld" data-href="https://en.wikipedia.org/wiki/Rain_World"><cite lang="en" translate="no">Rain World</cite></li>
-          <li data-work="balatro" data-href="https://en.wikipedia.org/wiki/Balatro"><cite lang="en" translate="no">Balatro</cite></li>
-          <li data-work="nier" data-href="https://en.wikipedia.org/wiki/Nier:_Automata"><cite lang="en" translate="no">NieR:Automata</cite></li>
-          <li data-work="witcher3" data-href="https://en.wikipedia.org/wiki/The_Witcher_3:_Wild_Hunt"><cite lang="en" translate="no">The Witcher 3</cite></li>
-          <li data-work="drg" data-href="https://en.wikipedia.org/wiki/Deep_Rock_Galactic"><cite lang="en" translate="no">Deep Rock Galactic</cite></li>
-          <li data-work="sifu" data-href="https://en.wikipedia.org/wiki/Sifu_(video_game)"><cite lang="en" translate="no">Sifu</cite></li>
-          <li data-work="dst" data-href="https://en.wikipedia.org/wiki/Don%27t_Starve"><cite lang="en" translate="no">Don't Starve Together</cite></li>
-          </ul>
-        </div>
-        <div class="shelf">
-          <h3 class="shelf__title" data-i18n="act.games.done.h">Пройдено</h3>
-          <ul class="shelf__list">
-          <li data-work="seaofstars" data-href="https://en.wikipedia.org/wiki/Sea_of_Stars"><cite lang="en" translate="no">Sea of Stars</cite></li>
-          <li data-work="noita" data-href="https://en.wikipedia.org/wiki/Noita_(video_game)"><cite lang="en" translate="no">Noita</cite></li>
-          <li data-work="oriblind" data-href="https://en.wikipedia.org/wiki/Ori_and_the_Blind_Forest"><cite lang="en" translate="no">Ori and the Blind Forest</cite></li>
-          <li data-work="portal2" data-href="https://en.wikipedia.org/wiki/Portal_2"><cite lang="en" translate="no">Portal 2</cite></li>
-          <li data-work="l4d2" data-href="https://en.wikipedia.org/wiki/Left_4_Dead_2"><cite lang="en" translate="no">Left 4 Dead 2</cite></li>
-          <li data-work="kingdom" data-href="https://en.wikipedia.org/wiki/Kingdom_Two_Crowns"><cite lang="en" translate="no">Kingdom Two Crowns</cite></li>
-          <li data-work="dyinglight" data-href="https://en.wikipedia.org/wiki/Dying_Light"><cite lang="en" translate="no">Dying Light</cite></li>
-          <li data-work="beholder" data-href="https://en.wikipedia.org/wiki/Beholder_(video_game)"><cite lang="en" translate="no">Beholder</cite></li>
-          </ul>
+  <main id="main" class="page page--act" tabindex="-1">
+    <section class="frame frame--journal" id="journal" aria-labelledby="act-h">
+      <div class="frame__inner">
+        <header class="frame-head">
+          <p class="frame-head__num" aria-hidden="true">04</p>
+          <h1 class="frame-head__title" id="act-h" data-i18n="act.h1" data-letters>Увлечения</h1>
+          <p class="frame-head__intro" data-i18n="act.intro">То, что я делаю не по расписанию.</p>
+        </header>
+        <div class="journal card card--accent" data-tilt>
+          <h2 class="card-title" id="journal-h" data-i18n="act.journal.h" data-letters>Дневник в Obsidian</h2>
+          <p data-i18n="act.journal.text">Веду около двух лет: игры, итоги дня, фильмы, гитара, monkeytype.</p>
+          <p class="stat"><span class="stat__num">≈100</span> <span class="stat__label" data-i18n="act.journal.count">альбомов с лета 2026</span></p>
+          <p class="journal__lead" data-i18n="act.journal.albums">Главное там — альбомы: на каждый свой файл с мыслью, оценкой и обложкой.</p>
+          <p class="journal__more"><a class="arrow-link" href="projects.html"><span data-i18n="act.journal.plugins">Плагины для дневника пишу сам</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a></p>
         </div>
       </div>
     </section>
-
-    <section class="section" aria-labelledby="screen-h">
-      <h2 class="section-title" id="screen-h"><span class="section-num" aria-hidden="true">04</span><span data-i18n="act.screen.h">Аниме, манга, сериалы, фильмы, книги</span></h2>
-      <p class="section__intro" data-i18n="act.screen.note">Только избранное, не всё подряд.</p>
-      <div class="shelves shelves--screen">
-        <div class="shelf shelf--anime">
-          <h3 class="shelf__title" data-i18n="act.screen.anime">Аниме</h3>
-          <ul class="shelf__list">
-            <li data-work="onepiece" data-href="https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)" data-i18n="act.t.onepiece">Ван Пис</li>
-            <li data-work="vinland" data-href="https://en.wikipedia.org/wiki/Vinland_Saga" data-i18n="act.t.vinland">Сага о Винланде</li>
-            <li data-work="aot" data-href="https://en.wikipedia.org/wiki/Attack_on_Titan_(TV_series)" data-i18n="act.t.aot">Атака титанов</li>
-            <li data-work="fma" data-href="https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood" data-i18n="act.t.fma">Стальной алхимик (обе версии)</li>
-            <li data-work="monster" data-href="https://en.wikipedia.org/wiki/Monster_(manga)" data-i18n="act.t.monster">Монстр</li>
-          </ul>
-        </div>
-        <div class="shelf shelf--manga">
-          <h3 class="shelf__title" data-i18n="act.screen.manga">Манга</h3>
-          <ul class="shelf__list">
-            <li data-work="eri" data-href="https://en.wikipedia.org/wiki/Goodbye,_Eri" data-i18n="act.t.eri">Прощай, Эри</li>
-            <li data-work="climber" data-href="https://en.wikipedia.org/wiki/The_Climber_(manga)" data-i18n="act.t.climber">Скалолаз</li>
-            <li data-work="bluelock" data-href="https://en.wikipedia.org/wiki/Blue_Lock" data-i18n="act.t.bluelock">Блю Лок</li>
-            <li data-work="drstone" data-href="https://en.wikipedia.org/wiki/Dr._Stone" data-i18n="act.t.drstone">Доктор Стоун</li>
-          </ul>
-        </div>
-        <div class="shelf shelf--series">
-          <h3 class="shelf__title" data-i18n="act.screen.series">Сериалы</h3>
-          <ul class="shelf__list">
-            <li data-work="got" data-href="https://en.wikipedia.org/wiki/Game_of_Thrones" data-i18n="act.t.got">Игра престолов</li>
-            <li data-work="bb" data-href="https://en.wikipedia.org/wiki/Breaking_Bad" data-i18n="act.t.bb">Во все тяжкие</li>
-            <li data-work="crowded" data-href="https://en.wikipedia.org/wiki/The_Crowded_Room" data-i18n="act.t.crowded">Переполненная комната</li>
-            <li data-work="daredevil" data-href="https://en.wikipedia.org/wiki/Daredevil_(TV_series)" data-i18n="act.t.daredevil">Сорвиголова</li>
-          </ul>
-        </div>
-        <div class="shelf shelf--films">
-          <h3 class="shelf__title" data-i18n="act.screen.films">Фильмы</h3>
-          <ul class="shelf__list">
-            <li data-work="whale" data-href="https://en.wikipedia.org/wiki/The_Whale_(2022_film)" data-i18n="act.t.whale">Кит</li>
-            <li data-work="songsea" data-href="https://en.wikipedia.org/wiki/Song_of_the_Sea_(2014_film)" data-i18n="act.t.songsea">Песнь моря</li>
-            <li data-work="fightclub" data-href="https://en.wikipedia.org/wiki/Fight_Club" data-i18n="act.t.fightclub">Бойцовский клуб</li>
-            <li data-work="drive" data-href="https://en.wikipedia.org/wiki/Drive_(2011_film)" data-i18n="act.t.drive">Драйв</li>
-          </ul>
-        </div>
-        <div class="shelf shelf--books">
-          <h3 class="shelf__title" data-i18n="act.screen.books">Книги</h3>
-          <ul class="shelf__list">
-            <li data-work="lovecraft" data-href="https://en.wikipedia.org/wiki/The_Colour_Out_of_Space" data-i18n="act.t.lovecraft">Лавкрафт: «Дагон», «Цвет из иных миров»</li>
-          </ul>
+    <section class="frame frame--music" id="music" aria-labelledby="music-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="music-h"><span class="frame-title__num" aria-hidden="true">01</span><span data-i18n="act.music.h" data-letters>Музыка и гитара</span></h2>
+        <div class="music">
+          <div class="music__text">
+            <p data-i18n="act.music.guitar">Гитара со второго класса. Музыкалку бросил на четвёртом году, гитару нет. Сейчас у меня Epiphone Les Paul Standard Pro (Blue, 2014).</p>
+            <p data-i18n="act.music.headphones">Слушаю в Bose QuietComfort (2023): с ними музыки в жизни стало больше.</p>
+            <p class="highlight" data-i18n="act.music.fav">Любимые группы: Twenty One Pilots и The Strokes. Возможно, ещё Djo.</p>
+          </div>
+          <div class="vinyl" aria-hidden="true"><div class="vinyl__disc"><span class="vinyl__label"><svg viewBox="0 0 64 64" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg></span></div></div>
         </div>
       </div>
     </section>
-
-    <div class="duo">
-      <section class="section duo__item card" aria-labelledby="cook-h" data-tilt>
-        <h2 class="section-title" id="cook-h"><span class="section-num" aria-hidden="true">05</span><span data-i18n="act.cook.h">Кулинария</span></h2>
-        <p data-i18n="act.cook.text">Выпечка и мясо. Дома готовил часто. Одно из немногих хобби, результат которого можно съесть.</p>
-      </section>
-      <section class="section duo__item card" aria-labelledby="sys-h" data-tilt>
-        <h2 class="section-title" id="sys-h"><span class="section-num" aria-hidden="true">06</span><span data-i18n="act.sys.h">Системное администрирование</span></h2>
-        <p data-i18n="act.sys.text">Летом 2026 сам прошёл курсы по системному администрированию от Red Hat. Понравился Linux. Интересуюсь self-hosted инструментами вроде Syncthing: приятно, когда мои данные живут у меня.</p>
-      </section>
-    </div>
-
-    <section class="section" aria-labelledby="ach-h">
-      <h2 class="section-title" id="ach-h"><span class="section-num" aria-hidden="true">07</span><span data-i18n="act.ach.h">Достижения</span></h2>
-      <ol class="achievements">
-        <li data-i18n="act.ach.1">Первые места на школьных олимпиадах.</li>
-        <li data-i18n="act.ach.2">Курсы системного администрирования Red Hat, лето 2026, самостоятельно.</li>
-        <li data-i18n="act.ach.3">ООП-проект сделан в одиночку и сдан на максимум.</li>
-        <li data-i18n="act.ach.4">Около 100 альбомов, прослушанных и разобранных в дневнике с лета по осень 2026.</li>
-      </ol>
+    <section class="frame frame--albums" id="albums" aria-labelledby="albums-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="albums-h"><span class="frame-title__num" aria-hidden="true">02</span><span data-i18n="act.albums.h" data-letters>Лучшие альбомы</span></h2>
+        <h3 class="shelf-title" data-i18n="act.music.ten">10 из 10</h3>
+        <ul class="art-grid art-grid--albums">
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/First_Impressions_of_Earth" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="fioe" data-art="stripes" data-palette="#1a0f14,#b3263a,#f2c14e" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">First Impressions of Earth</cite><span class="art-card__sub" lang="en" translate="no">The Strokes</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Kids_See_Ghosts_(album)" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="ksg" data-art="smoke" data-palette="#0c1210,#3b5f4a,#e6d9c3" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">KIDS SEE GHOSTS</cite><span class="art-card__sub" lang="en" translate="no">Kids See Ghosts</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/In_the_Aeroplane_Over_the_Sea" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="aeroplane" data-art="sea" data-palette="#2a1d12,#b98a4e,#efe2c2" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">In the Aeroplane Over the Sea</cite><span class="art-card__sub" lang="en" translate="no">Neutral Milk Hotel</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Random_Access_Memories" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="ram" data-art="chrome" data-palette="#0a0a0c,#6d6f78,#e9e6df" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">Random Access Memories</cite><span class="art-card__sub" lang="en" translate="no">Daft Punk</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Currents_(album)" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="currents" data-art="flow" data-palette="#1b0a2a,#c0392b,#f39c12" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">Currents</cite><span class="art-card__sub" lang="en" translate="no">Tame Impala</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Blurryface" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="blurryface" data-art="grid" data-palette="#141414,#c0392b,#e8e8e8" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">Blurryface</cite><span class="art-card__sub" lang="en" translate="no">Twenty One Pilots</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Imaginal_Disk" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="imaginal" data-art="disc" data-palette="#0b1d2b,#6fd3ff,#f6f1ff" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">Imaginal Disk</cite><span class="art-card__sub" lang="en" translate="no">Magdalena Bay</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Trench_(album)" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="trench" data-art="chevrons" data-palette="#2f3a22,#e8c62c,#111111" aria-hidden="true"></div>
+                <cite class="art-card__title" lang="en" translate="no">Trench</cite><span class="art-card__sub" lang="en" translate="no">Twenty One Pilots</span>
+                <span class="sr-only"><span data-i18n="act.music.wiki">Об альбоме в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+        </ul>
+        <h3 class="shelf-title" data-i18n="act.music.nine">9 из 10, коротко</h3>
+        <ul class="nine-list">
+            <li data-work="abnormal" data-href="https://en.wikipedia.org/wiki/The_New_Abnormal"><cite lang="en" translate="no">The New Abnormal</cite> <span class="muted" lang="en" translate="no">The Strokes</span></li>
+            <li data-work="igor" data-href="https://en.wikipedia.org/wiki/Igor_(album)"><cite lang="en" translate="no">IGOR</cite> <span class="muted" lang="en" translate="no">Tyler, the Creator</span></li>
+            <li data-work="crux" data-href="https://en.wikipedia.org/wiki/The_Crux_(Djo_album)"><cite lang="en" translate="no">The Crux</cite> <span class="muted" lang="en" translate="no">Djo</span></li>
+            <li data-work="totbl" data-href="https://en.wikipedia.org/wiki/Turn_On_the_Bright_Lights"><cite lang="en" translate="no">Turn On the Bright Lights</cite> <span class="muted" lang="en" translate="no">Interpol</span></li>
+            <li data-work="atrocity" data-href="https://en.wikipedia.org/wiki/Atrocity_Exhibition_(album)"><cite lang="en" translate="no">Atrocity Exhibition</cite> <span class="muted" lang="en" translate="no">Danny Brown</span></li>
+            <li data-work="bonito" data-href="https://en.wikipedia.org/wiki/Bonito_Generation"><cite lang="en" translate="no">Bonito Generation</cite> <span class="muted" lang="en" translate="no">Kero Kero Bonito</span></li>
+            <li data-work="mountain" data-href="https://en.wikipedia.org/wiki/The_Mountain_(Gorillaz_album)"><cite lang="en" translate="no">The Mountain</cite> <span class="muted" lang="en" translate="no">Gorillaz</span></li>
+            <li data-work="twinfantasy" data-href="https://en.wikipedia.org/wiki/Twin_Fantasy"><cite lang="en" translate="no">Twin Fantasy</cite> <span class="muted" lang="en" translate="no">Car Seat Headrest</span></li>
+            <li data-work="clancy" data-href="https://en.wikipedia.org/wiki/Clancy_(album)"><cite lang="en" translate="no">Clancy</cite> <span class="muted" lang="en" translate="no">Twenty One Pilots</span></li>
+            <li data-work="holv" data-href="https://en.wikipedia.org/wiki/Heaven_or_Las_Vegas"><cite lang="en" translate="no">Heaven or Las Vegas</cite> <span class="muted" lang="en" translate="no">Cocteau Twins</span></li>
+        </ul>
+      </div>
     </section>
-
-    <section class="section" aria-labelledby="nexth-h">
-      <h2 class="section-title" id="nexth-h"><span class="section-num" aria-hidden="true">08</span><span data-i18n="act.next.h">Следующие хобби</span></h2>
-      <p class="prose" data-i18n="act.next.text">Вырастить бонсай и научиться играть на синтезаторе. Бонсай, говорят, учит терпению. Синтезатор его, видимо, проверяет.</p>
+    <section class="frame frame--games" id="games" aria-labelledby="games-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="games-h"><span class="frame-title__num" aria-hidden="true">03</span><span data-i18n="act.games.h" data-letters>Игры</span></h2>
+        <p class="frame-intro" data-i18n="act.games.text">В основном 2D и без шутеров. Любимая — Ori and the Will of the Wisps, отсюда и свет на этом сайте.</p>
+        <h3 class="shelf-title" data-i18n="act.games.full.h">Закрыто на 100%</h3>
+        <ul class="art-grid art-grid--games">
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Ori_and_the_Will_of_the_Wisps" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="oriwisps" data-art="glow" data-palette="#06121a,#2fa6a0,#e8ffb0" aria-hidden="true"></div><span class="art-card__badges"><span class="badge badge--fav" data-i18n="act.games.st.fav">любимая</span><span class="badge badge--full" data-i18n="act.games.badge">100%</span></span>
+                <cite class="art-card__title" lang="en" translate="no">Ori and the Will of the Wisps</cite>
+                <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Hollow_Knight" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="hk" data-art="arches" data-palette="#070b14,#2a3d63,#dfe6f2" aria-hidden="true"></div><span class="art-card__badges"><span class="badge badge--full" data-i18n="act.games.badge">100%</span></span>
+                <cite class="art-card__title" lang="en" translate="no">Hollow Knight</cite>
+                <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Hollow_Knight:_Silksong" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="silksong" data-art="threads" data-palette="#12070a,#9b1c2c,#f1d7c4" aria-hidden="true"></div><span class="art-card__badges"><span class="badge badge--full" data-i18n="act.games.badge">100%</span></span>
+                <cite class="art-card__title" lang="en" translate="no">Hollow Knight: Silksong</cite>
+                <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Celeste_(video_game)" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="celeste" data-art="peaks" data-palette="#1a1030,#6c5ce7,#ff8fb1" aria-hidden="true"></div><span class="art-card__badges"><span class="badge badge--full" data-i18n="act.games.badge">100%</span></span>
+                <cite class="art-card__title" lang="en" translate="no">Celeste</cite>
+                <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Neva_(video_game)" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="neva" data-art="glow" data-palette="#0e0a14,#c04848,#f0e8e0" aria-hidden="true"></div><span class="art-card__badges"><span class="badge badge--full" data-i18n="act.games.badge">100%</span></span>
+                <cite class="art-card__title" lang="en" translate="no">Neva</cite>
+                <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Terraria" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="terraria" data-art="peaks" data-palette="#5aa8e0,#4aa83a,#bfe4f4" aria-hidden="true"></div><span class="art-card__badges"><span class="badge badge--full" data-i18n="act.games.badge">100%</span></span>
+                <cite class="art-card__title" lang="en" translate="no">Terraria</cite>
+                <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+            <li class="art-card card" data-tilt>
+              <a class="art-card__link" href="https://en.wikipedia.org/wiki/Dead_Cells" target="_blank" rel="noopener noreferrer">
+                <div class="art" data-work="deadcells" data-art="glow" data-palette="#0a0c14,#3a8ad8,#ff5a3a" aria-hidden="true"></div><span class="art-card__badges"><span class="badge badge--full" data-i18n="act.games.badge">100%</span></span>
+                <cite class="art-card__title" lang="en" translate="no">Dead Cells</cite>
+                <span class="sr-only"><span data-i18n="act.games.wiki">Об игре в Википедии</span> <span data-i18n="common.newtab">(откроется в новой вкладке)</span></span>
+              </a>
+            </li>
+        </ul>
+      </div>
     </section>
-
-    <p class="next-link">
-      <a href="plans-contact.html"><span data-i18n="common.next">Дальше</span><span class="next-link__num" aria-hidden="true">05</span><span class="next-link__title" data-i18n="nav.plans">Планы и контакты</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
-    </p>
+    <section class="frame frame--games2" id="games-2" aria-labelledby="games2-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="games2-h"><span class="frame-title__num" aria-hidden="true">04</span><span data-i18n="act.games.more.h" data-letters>Сейчас и раньше</span></h2>
+        <div class="game-groups">
+          <div class="shelf shelf--now">
+            <h3 class="shelf__title" data-i18n="act.games.now.h">Прохожу сейчас</h3>
+            <ul class="shelf__list game-list">
+            <li data-work="rainworld" data-href="https://en.wikipedia.org/wiki/Rain_World"><cite lang="en" translate="no">Rain World</cite><span class="badge badge--progress" data-i18n="act.games.st.now">в процессе</span></li>
+            <li data-work="balatro" data-href="https://en.wikipedia.org/wiki/Balatro"><cite lang="en" translate="no">Balatro</cite><span class="badge badge--progress" data-i18n="act.games.st.now">в процессе</span></li>
+            <li data-work="nier" data-href="https://en.wikipedia.org/wiki/Nier:_Automata"><cite lang="en" translate="no">NieR:Automata</cite><span class="badge badge--progress" data-i18n="act.games.st.now">в процессе</span></li>
+            <li data-work="witcher3" data-href="https://en.wikipedia.org/wiki/The_Witcher_3:_Wild_Hunt"><cite lang="en" translate="no">The Witcher 3</cite><span class="badge badge--progress" data-i18n="act.games.st.now">в процессе</span></li>
+            <li data-work="drg" data-href="https://en.wikipedia.org/wiki/Deep_Rock_Galactic"><cite lang="en" translate="no">Deep Rock Galactic</cite><span class="badge badge--progress" data-i18n="act.games.st.now">в процессе</span></li>
+            <li data-work="sifu" data-href="https://en.wikipedia.org/wiki/Sifu_(video_game)"><cite lang="en" translate="no">Sifu</cite><span class="badge badge--progress" data-i18n="act.games.st.now">в процессе</span></li>
+            <li data-work="dst" data-href="https://en.wikipedia.org/wiki/Don%27t_Starve"><cite lang="en" translate="no">Don't Starve Together</cite><span class="badge badge--progress" data-i18n="act.games.st.now">в процессе</span></li>
+            </ul>
+          </div>
+          <div class="shelf shelf--played">
+            <h3 class="shelf__title" data-i18n="act.games.played.h">Играл, но не закрыл</h3>
+            <ul class="shelf__list game-list">
+            <li data-work="seaofstars" data-href="https://en.wikipedia.org/wiki/Sea_of_Stars"><cite lang="en" translate="no">Sea of Stars</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="noita" data-href="https://en.wikipedia.org/wiki/Noita_(video_game)"><cite lang="en" translate="no">Noita</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="oriblind" data-href="https://en.wikipedia.org/wiki/Ori_and_the_Blind_Forest"><cite lang="en" translate="no">Ori and the Blind Forest</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="portal2" data-href="https://en.wikipedia.org/wiki/Portal_2"><cite lang="en" translate="no">Portal 2</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="l4d2" data-href="https://en.wikipedia.org/wiki/Left_4_Dead_2"><cite lang="en" translate="no">Left 4 Dead 2</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="kingdom" data-href="https://en.wikipedia.org/wiki/Kingdom_Two_Crowns"><cite lang="en" translate="no">Kingdom Two Crowns</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="dyinglight" data-href="https://en.wikipedia.org/wiki/Dying_Light"><cite lang="en" translate="no">Dying Light</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="beholder" data-href="https://en.wikipedia.org/wiki/Beholder_(video_game)"><cite lang="en" translate="no">Beholder</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="peak" data-href="https://en.wikipedia.org/wiki/Peak_(video_game)"><cite lang="en" translate="no">Peak</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="ballxpit" data-href="https://en.wikipedia.org/wiki/Ball_x_Pit"><cite lang="en" translate="no">Ball x Pit</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            <li data-work="theforest" data-href="https://en.wikipedia.org/wiki/The_Forest_(video_game)"><cite lang="en" translate="no">The Forest</cite><span class="badge badge--played" data-i18n="act.games.st.played">играл</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="frame frame--screen" id="screen" aria-labelledby="screen-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="screen-h"><span class="frame-title__num" aria-hidden="true">05</span><span data-i18n="act.screen.h" data-letters>Аниме, манга, сериалы, фильмы</span></h2>
+        <p class="frame-intro" data-i18n="act.screen.note">Только избранное.</p>
+        <div class="shelves shelves--screen">
+          <div class="shelf shelf--anime">
+            <h3 class="shelf__title" data-i18n="act.screen.anime">Аниме</h3>
+            <ul class="shelf__list">
+              <li data-work="onepiece" data-href="https://en.wikipedia.org/wiki/One_Piece_(1999_TV_series)" data-i18n="act.t.onepiece">Ван Пис</li>
+              <li data-work="vinland" data-href="https://en.wikipedia.org/wiki/Vinland_Saga" data-i18n="act.t.vinland">Сага о Винланде</li>
+              <li data-work="aot" data-href="https://en.wikipedia.org/wiki/Attack_on_Titan_(TV_series)" data-i18n="act.t.aot">Атака титанов</li>
+              <li data-work="fma" data-href="https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood" data-i18n="act.t.fma">Стальной алхимик (обе версии)</li>
+              <li data-work="monster" data-href="https://en.wikipedia.org/wiki/Monster_(manga)" data-i18n="act.t.monster">Монстр</li>
+            </ul>
+          </div>
+          <div class="shelf shelf--manga">
+            <h3 class="shelf__title" data-i18n="act.screen.manga">Манга</h3>
+            <ul class="shelf__list">
+              <li data-work="eri" data-href="https://en.wikipedia.org/wiki/Goodbye,_Eri" data-i18n="act.t.eri">Прощай, Эри</li>
+              <li data-work="climber" data-href="https://en.wikipedia.org/wiki/The_Climber_(manga)" data-i18n="act.t.climber">Скалолаз</li>
+              <li data-work="bluelock" data-href="https://en.wikipedia.org/wiki/Blue_Lock" data-i18n="act.t.bluelock">Блю Лок</li>
+              <li data-work="drstone" data-href="https://en.wikipedia.org/wiki/Dr._Stone" data-i18n="act.t.drstone">Доктор Стоун</li>
+            </ul>
+          </div>
+          <div class="shelf shelf--series">
+            <h3 class="shelf__title" data-i18n="act.screen.series">Сериалы</h3>
+            <ul class="shelf__list">
+              <li data-work="got" data-href="https://en.wikipedia.org/wiki/Game_of_Thrones" data-i18n="act.t.got">Игра престолов</li>
+              <li data-work="bb" data-href="https://en.wikipedia.org/wiki/Breaking_Bad" data-i18n="act.t.bb">Во все тяжкие</li>
+              <li data-work="crowded" data-href="https://en.wikipedia.org/wiki/The_Crowded_Room" data-i18n="act.t.crowded">Переполненная комната</li>
+              <li data-work="daredevil" data-href="https://en.wikipedia.org/wiki/Daredevil_(TV_series)" data-i18n="act.t.daredevil">Сорвиголова</li>
+            </ul>
+          </div>
+          <div class="shelf shelf--films">
+            <h3 class="shelf__title" data-i18n="act.screen.films">Фильмы</h3>
+            <ul class="shelf__list">
+              <li data-work="whale" data-href="https://en.wikipedia.org/wiki/The_Whale_(2022_film)" data-i18n="act.t.whale">Кит</li>
+              <li data-work="songsea" data-href="https://en.wikipedia.org/wiki/Song_of_the_Sea_(2014_film)" data-i18n="act.t.songsea">Песнь моря</li>
+              <li data-work="fightclub" data-href="https://en.wikipedia.org/wiki/Fight_Club" data-i18n="act.t.fightclub">Бойцовский клуб</li>
+              <li data-work="drive" data-href="https://en.wikipedia.org/wiki/Drive_(2011_film)" data-i18n="act.t.drive">Драйв</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="frame frame--more" id="more" aria-labelledby="more-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="more-h"><span class="frame-title__num" aria-hidden="true">06</span><span data-i18n="act.more.h" data-letters>Кухня и Linux</span></h2>
+        <div class="duo">
+          <section class="duo__item card" aria-labelledby="cook-h" data-tilt>
+            <span class="duo__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M10 26h28v4a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z"/><path d="M6 26h36M18 20c0-4 4-4 4-8M26 20c0-4 4-4 4-8"/></svg></span>
+            <h3 class="duo__title" id="cook-h" data-i18n="act.cook.h">Кулинария</h3>
+            <p data-i18n="act.cook.text">Выпечка и мясо, дома готовил часто. Редкое хобби, результат которого можно съесть.</p>
+          </section>
+          <section class="duo__item card" aria-labelledby="sys-h" data-tilt>
+            <span class="duo__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><rect x="6" y="9" width="36" height="26" rx="3"/><path d="M13 18l5 4-5 4M22 27h9M18 41h12M24 35v6"/></svg></span>
+            <h3 class="duo__title" id="sys-h" data-i18n="act.sys.h">Системное администрирование</h3>
+            <p data-i18n="act.sys.text">Летом 2026 сам прошёл курсы Red Hat по администрированию. Понравились Linux и self-hosted вроде Syncthing: мои данные живут у меня.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section class="frame frame--ach" id="achievements" aria-labelledby="ach-h">
+      <div class="frame__inner">
+        <h2 class="frame-title" id="ach-h"><span class="frame-title__num" aria-hidden="true">07</span><span data-i18n="act.ach.h" data-letters>Достижения</span></h2>
+        <ol class="medals">
+          <li class="medal"><span class="medal__coin" aria-hidden="true"><span>01</span></span><span class="medal__text" data-i18n="act.ach.1">Первые места на школьных олимпиадах.</span></li>
+          <li class="medal"><span class="medal__coin" aria-hidden="true"><span>02</span></span><span class="medal__text" data-i18n="act.ach.2">Курсы системного администрирования Red Hat, лето 2026, самостоятельно.</span></li>
+          <li class="medal"><span class="medal__coin" aria-hidden="true"><span>03</span></span><span class="medal__text" data-i18n="act.ach.3">ООП-проект сделан в одиночку и сдан на максимум.</span></li>
+          <li class="medal"><span class="medal__coin" aria-hidden="true"><span>04</span></span><span class="medal__text" data-i18n="act.ach.4">Около 100 альбомов, разобранных в дневнике за лето и осень 2026.</span></li>
+        </ol>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <svg class="site-footer__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="22" cy="32" r="11"/><path d="M37 21v12a7.5 7.5 0 0 0 15 0V21"/></svg>
       <p class="site-footer__copy" data-i18n="footer.copy">© 2026 Олег Ухов. Код под лицензией MIT.</p>
       <p class="site-footer__credits" data-i18n="footer.credits">Шрифты Cormorant Garamond и Onest (SIL OFL). Всё остальное нарисовано и озвучено кодом.</p>
-      <p class="site-footer__links">
-        <a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a>
-        <a href="#top" data-i18n="footer.top">Наверх</a>
-      </p>
+      <p class="site-footer__links"><a href="plans-contact.html#privacy" data-i18n="footer.privacy">Приватность</a></p>
     </div>
   </footer>
 </body>

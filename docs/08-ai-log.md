@@ -64,3 +64,91 @@ Every meaningful exchange with an AI tool is recorded here. Full responses that 
   - Greps for TODO / lorem / secrets / phone numbers / grades over the site files: no real hits (only the CSS word "tokens" and a hash constant in `art.js`).
   - These are developer checks; the formal tests T-01…T-16 are run and recorded in phase 4.
 - **AI-style pass (§7.2 p.8):** yes. Stop-list grep over `i18n/*.json` (EN and RU lists): no hits; at most one long dash per Russian value (script check). Kazakh text still needs the student's proofreading (open item 4 in `03-ethics.md` §9).
+
+---
+
+### Exchange #4 · implementation, refactoring and debugging (redesign: game-style frames)
+- **Date:** 2026-12-05
+- **Tool / model (as shown in the interface):** Claude Code (CLI), model `claude-opus-5-5` (Opus 5.5), auto mode
+- **Context given:** the whole repository (pages, `css/styles.css`, all `js/` modules, `i18n/*.json`), `CLAUDE.md` (§3 student data, §6 visual concept, §7 writing rules), `docs/04-design.md` (D-3 multi-page decision), the check scripts in `tools/`.
+- **Exact prompt (Russian, original):**
+  > Новый круг редизайна — уровень интерактивности игры. Сначала коммит текущего состояния как rollback-point.
+  >
+  > 1. НАВИГАЦИЯ КАК В ИГРЕ (главное). Сайт перестаёт быть лентой со скроллом. Каждый раздел — один 
+  >    полноэкранный «кадр». Переходы между кадрами вместо скролла:
+  >    - кнопки < > ;
+  >    - стрелки клавиатуры ←/→;
+  >    - курсором: зоны у левого/правого края экрана (подсветка при приближении + клик/удержание), 
+  >      можно drag-перетаскивание кадра мышью;
+  >    - на мобильном: свайп.
+  >    Внутри кадра скролла нет — контент обязан влезать. Прогресс-индикатор (напр. 02/07) в HUD.
+  >
+  > 2. РАСПРЕДЕЛЕНИЕ И СОКРАЩЕНИЕ ТЕКСТА. Переразложи контент по кадрам: один кадр = одна мысль, 
+  >    всё влезает без скролла. Вырежи воду, повторы и украшательные абзацы, оставь тезисы. 
+  >    Обязательный контент задания сохранить полностью (образование, предметы, проекты, хобби, 
+  >    планы, контакт, privacy statement) — но сжатым. Правь значения в i18n, ключи синхронизируй 
+  >    во всех трёх файлах.
+  >
+  > 3. ФОН — ОБЛАКА. Движущиеся бесшовно: без видимых швов и «чанков», которые летают кусками. 
+  >    Непрерывный цикл (длинный слой, тайлинг, маска на краях).
+  >
+  > 4. ФОН — ДЕРЕВЬЯ. Нынешние мелкие и некрасивые. Нужен заметный масштабный силуэтный лес: 
+  >    многослойные контуры деревьев/ветвей на весь кадр, глубокий параллакс, белёное свечение 
+  >    по краям в духе Ori. Стилизованные силуэты, не «палочки».
+  >
+  > 5. КУРСОР-СВЕТЛЯК. Вместо системного курсора — светящийся спрайт с инерцией: 
+  >    - подсвечивает частицы и слои фона рядом с собой;
+  >    - на ссылках/карточках увеличивается/меняет форму;
+  >    - на тач-устройствах и при prefers-reduced-motion отключается.
+  >
+  > 6. РЕАКЦИЯ БУКВ НА КУРСОР. Проход по заголовкам/ссылкам — посимвольная волна/всплытие/свечение 
+  >    (буква за буквой, не блоком). Быстро (150–300ms), не мешает читать.
+  >
+  > 7. ВРАЩАЮЩИЕСЯ ИНТЕРАКТИВНЫЕ ЭЛЕМЕНТЫ. Больше «живых» компонентов в духе референса с книгами 
+  >    (корешки, поворот, раскрытие): 3D-поворот карточек при наведении, flip-карточки, 
+  >    вращающиеся медальоны/карты проектов, вращающаяся монограмма на главной. 
+  >    Выбери 2–3 места и сделай качественно, а не всё наполовину.
+  >
+  > 8. СЕКЦИЮ/БЛОК КНИГ — УДАЛИТЬ полностью: разметка, ключи в kk/ru/en, пункты навигации, маршруты.
+  >
+  > 9. ДАННЫЕ ПО ИГРАМ (правь во всех трёх словарях):
+  >    - 100% закрыты: Hollow Knight, Hollow Knight: Silksong, Ori and the Will of the Wisps, 
+  >      Celeste, Neva, Terraria, Dead Cells;
+  >    - любимая игра ОДНА: Ori and the Will of the Wisps — пометить как любимую;
+  >    - в процессе: Rain World, Balatro, Nier: Automata, The Witcher 3, Deep Rock Galactic, 
+  >      Sifu, Don't Starve Together;
+  >    - остальные (Sea of Stars, Noita, Ori and the Blind Forest, Portal 2, Left 4 Dead 2, 
+  >      Kingdom Two Crowns, Dying Light, Beholder, Peak, Ball x Pit, The Forest) — «играл», не закрыт.
+  >    Статусы — бейджами на карточках.
+  >
+  > ОГРАНИЧЕНИЯ:
+  > - vanilla HTML/CSS/JS, без библиотек и CDN;
+  > - без скролла сохранить: клавиатурную навигацию, фокус-менеджмент, Esc, свайп на 360px, 
+  >   переключатель языка на каждом кадре, reduced-motion;
+  > - 60fps, не более 2 тяжёлых эффектов на экран;
+  > - факты и тексты не выдумывать.
+  >
+  > ПОСЛЕ РАБОТЫ: повтори все проверки фазы 3 (check_i18n, html-validate, node --check, контраст, 
+  > стоп-лист), сними скриншоты всех кадров на 1440 и 360 плюс состояния переходов и курсора, 
+  > покажи мне. Отдельный коммит поверх rollback-point.
+- **First usable output:** an empty rollback commit `4e6f979` with the tag `rollback/pre-frames`, then a plan: keep the five pages (D-3) and turn their sections into frames on one global route of 20 frames; new modules `js/frames.js` (navigation) and `js/cursor.js` (firefly + letters); rewritten `js/effects.js` (clouds, forest, camera) and `js/ui.js`.
+- **Response (summary):** Texts in all three dictionaries shortened and regrouped (250 keys); pages regenerated; frame navigation with buttons, arrow keys, PageUp/PageDown/Home/End, edge zones with hold-to-repeat, mouse drag and touch swipe; HUD with counter, dots and route meter; cloud bands that loop without joins; three-layer forest with rim light; firefly cursor; letter reactions; 3D coin, subject flip cards, project book shelf; books removed; game statuses and three new game pictures; stylesheet rewritten for frames.
+- **Output used:** all of the above, after the fixes below.
+- **Problems found (debugging):**
+  1. All six project covers were visible at once: the CSS `display: grid` on `.book__cover` overrode the `hidden` attribute. Fixed with `.book__cover[hidden] { display: none; }`.
+  2. The first forest version covered the text: hanging vines read as "sticks with dots", the near layer had large black crowns in the middle of the screen. Vines removed, the near layer reduced to one giant per tile plus low bushes, rim light softened, a soft shade added behind frame content.
+  3. Three frames did not fit a 360 × 740 screen (subjects, projects, plans). Mobile spacing tightened and the flip card's back side made an overlay, so the card height comes from its front.
+  4. Frames were measured before `cursor.js` split headings into letters, so some frames were wrongly marked as overflowing. Measuring now uses the layout height and runs again after the other scripts (deferred refit).
+  5. The edge label showed the chapter name twice ("ПроектыПроекты"): it copied the text of a heading that had already been split into letters (screen-reader copy + letters). Now it reads the dictionary value.
+  6. A moved keyboard focus drew a large box around the frame heading; replaced by a quiet dashed outline (focus stays visible).
+- **Changes made:** see problems 1–6; requirement and backlog changes recorded in `01-requirements.md` (FR-08, FR-12) and `02-backlog.md` §5; decisions D-8 and D-9 in `04-design.md`; asset record A-08 updated in `03-ethics.md`.
+- **Verification:**
+  - `python tools/check_i18n.py`: 250 keys × 3 languages, all used, OK.
+  - `npx html-validate "*.html"`: exit code 0.
+  - `node --check` on all JS files: OK.
+  - Contrast of text tokens (computed): lowest 5.11:1 (muted text over the brightest forest colour).
+  - Stop-list grep over `i18n/*.json` (EN and RU lists): no hits; at most one long dash per Russian value.
+  - Headless Chrome (CDP script): screenshots of all 20 frames at 1440 × 900 and 360 × 740, plus transition, drag, edge-zone, hold, cursor, flip, coin, viewer, swipe and menu states; no console errors. Fit check in kk / ru / en at 1440 × 900, 1280 × 720 and 360 × 740: every frame fits (some scaled to 87–99 %), none falls back to scrolling.
+  - Reduced motion and no-JS modes checked by screenshots: no firefly or letter splitting under reduced motion; without JS the frames are ordinary stacked sections and flip cards show both sides.
+  - Not yet checked: real phones (iOS Safari, Android Chrome) and a second person; these remain T-10 and T-16.
+- **AI-style pass (§7.2 p.8):** yes for EN and RU (script). The shortened Kazakh texts need the student's proofreading.

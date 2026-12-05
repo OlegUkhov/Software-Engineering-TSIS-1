@@ -1,5 +1,5 @@
 /*
- * covers.js: hand-made 32x32 pixel pictures for albums, games, films and books.
+ * covers.js: hand-made 32x32 pixel pictures for albums, games, series and films.
  *
  * Each picture is drawn from scratch with simple shapes (rectangles, discs,
  * polygons, lines, dithered light) so that a fan recognises the work by its
@@ -848,6 +848,55 @@
     p.text(1, 1, "BEHOLDER", "#e8d8a8");
   };
 
+  R.peak = function (p) {
+    p.grad(["#8ec8f0", "#c8e4f4", "#f4dcc0"], 0, 24);
+    p.poly([[0, 32], [0, 24], [9, 13], [13, 16], [19, 4], [26, 14], [32, 10], [32, 32]], "#5a6478");
+    p.poly([[16, 8.5], [19, 4], [22, 9.5], [20, 8], [18, 10]], "#f4f8ff");
+    p.poly([[7, 15.5], [9, 13], [11, 15]], "#f4f8ff");
+    p.poly([[0, 32], [0, 27], [12, 22], [22, 25], [32, 20], [32, 32]], "#3a4256");
+    p.line(19, 6, 15, 18, "#e8c84a", 0.6);
+    p.line(15, 18, 10, 24, "#e8c84a", 0.6);
+    p.rect(14, 16, 2, 3, "#f0702a");
+    p.rect(14, 15, 2, 1, "#f0c8a8");
+    p.rect(10, 22, 2, 3, "#3a8ad8");
+    p.rect(10, 21, 2, 1, "#f0c8a8");
+    p.text(9, 27, "PEAK", "#ffffff", "#2a3040");
+  };
+
+  R.ballxpit = function (p) {
+    p.grad(["#140a1e", "#24123a", "#3a1a4a"]);
+    p.rect(0, 0, 3, 32, "#4a3a2a");
+    p.rect(29, 0, 3, 32, "#4a3a2a");
+    p.rect(0, 0, 3, 32, "#6a5038", 0.3);
+    p.rect(29, 0, 3, 32, "#6a5038", 0.3);
+    p.glow(9, 8, 5, "#ff5a8a", 0.5);
+    p.disc(9, 8, 1.6, "#ff8aaa");
+    p.glow(21, 12, 5, "#5ae0ff", 0.5);
+    p.disc(21, 12, 1.6, "#a8f4ff");
+    p.glow(14, 16, 4, "#ffd84a", 0.5);
+    p.disc(14, 16, 1.4, "#ffe88a");
+    p.line(9, 8, 14, 16, "#ffffff", 0.3);
+    p.line(14, 16, 21, 12, "#ffffff", 0.3);
+    p.rect(13, 21, 6, 3, "#c8d0e0");
+    p.rect(15, 19, 2, 2, "#f0c8a8");
+    p.text(0, 26, "BALLXPIT", "#ffd84a", "#3a1a2a");
+  };
+
+  R.theforest = function (p) {
+    p.grad(["#0a120e", "#14221a", "#1e3024"]);
+    [2, 7, 13, 24, 29].forEach(function (x, i) {
+      p.rect(x, 0, i % 2 ? 2 : 3, 26, "#060a08");
+    });
+    p.poly([[16, 26], [20, 15], [23, 15], [21, 26]], "#c8ccd0");
+    p.poly([[20, 15], [25, 11], [25, 14], [22, 16]], "#a8acb0");
+    p.rect(17, 21, 3, 1, "#c83a2a");
+    p.rect(0, 26, 32, 6, "#101a12");
+    p.glow(9, 25, 7, "#ff8a2a", 0.65);
+    p.poly([[8, 26], [9, 22], [10, 26]], "#ffd04a");
+    p.rect(6, 26, 6, 1, "#4a2a14");
+    p.text(1, 28, "FOREST", "#e8e0c8", "#0a120e");
+  };
+
   /* ---------- anime and manga */
   R.onepiece = function (p) {
     p.fill("#2e7fd4");
@@ -1095,26 +1144,6 @@
     p.ell(16, 12, 2, 3.4, "#a8845a", 0.5);
     p.ring(16, 31, 10, 1.4, "#0a0806");
     p.text(8, 23, "DRIVE", "#ff4fae", "#40102a");
-  };
-
-  /* ---------- books */
-  R.lovecraft = function (p) {
-    p.grad(["#08060e", "#140e22", "#1a1a1a"]);
-    p.rect(0, 24, 32, 8, "#1c1a14");
-    p.rect(0, 24, 32, 8, "#3a3426", 0.2);
-    p.glow(16, 18, 13, "#c83ad8", 0.6);
-    p.glow(16, 16, 8, "#3ae8d8", 0.7);
-    p.glow(16, 14, 4, "#f4d0ff", 0.9);
-    p.rect(12, 20, 8, 5, "#3a3632");
-    p.rect(12, 20, 8, 1, "#5a5650");
-    p.line(27, 24, 26, 8, "#0a0808", 1.1);
-    p.line(26, 12, 30, 7, "#0a0808", 0.8);
-    p.line(26, 14, 22, 9, "#0a0808", 0.8);
-    p.each(function (u, v) {
-      if (v < 12) return null;
-      var cx = 4 + 2 * Math.sin(v * 0.5);
-      return Math.abs(u - cx) < (32 - v) * 0.08 + 0.6 ? "#2a4a3a" : null;
-    });
   };
 
   /* ---------- public API */

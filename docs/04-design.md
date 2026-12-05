@@ -69,7 +69,7 @@ Depth is one level: every page is one click from Home and one click from any oth
 | `index.html` | Hero (name, one line, portrait, language selector) · 01–04 section previews · short "now" strip (current semester, Go pet project) | FR-05 |
 | `education.html` | 01 KBTU · 02 School timeline · 03 Subjects in five groups · 04 Project experience · 05 Languages | FR-06 |
 | `projects.html` | 01 In progress (Go calendar) · 02 Done (bot, OOP solo, Django + Angular, Obsidian plugins) · 03 For fun (Cakewalk sketches) | FR-07 |
-| `activities.html` | 01 Obsidian journal + plugins · 02 Music (guitar, albums, favourites) · 03 Games · 04 Screen and books · 05 Cooking · 06 System administration · 07 Achievements · 08 Next hobbies | FR-08 |
+| `activities.html` | 01 Obsidian journal + plugins · 02 Music (guitar, albums, favourites) · 03 Games · 04 Screen picks · 05 Cooking · 06 System administration · 07 Achievements (iteration 2: books and "next hobbies" removed, the goals live in Plans) | FR-08 |
 | `plans-contact.html` | 01 Study plans · 02 Career (serious goal + the joke) · 03 Small personal goals · 04 Contact (links + form) · 05 Privacy statement | FR-09, FR-10 |
 | `404.html` | Message, link home, header and language selector | FR-13 |
 
@@ -471,6 +471,8 @@ No purple-blue gradient hero, no three equal feature cards, no emoji icons, no s
 | D-5 | Six small classic scripts in one namespace instead of one `main.js` | Single `main.js`; ES modules | Each file has one job and can be explained separately at the defence; classic `defer` scripts work on any host without MIME issues | A few more requests (small files, cached) | NFR-07 |
 | D-6 | Dictionaries contain plain text only, applied with `textContent` | HTML inside translations applied with `innerHTML` | No HTML injection path, CSP can stay strict, translators cannot break markup | Sentences with inline links need several keys | NFR-05 |
 | D-7 | Works shown with original code-generated artwork | Official covers and posters | No copyright risk, consistent visual style, near-zero weight | Visitors do not see the real cover; each card links to a legitimate page instead | FR-08, CR-1 |
+| D-8 | Every section is a full-screen frame; navigation by buttons, keys, edge zones, drag and swipe (iteration 2) | Long scrolling pages (iterations 0–1) | Feels like a game, one thought per screen, a clear 05/20 position; texts had to become shorter | Content must fit a frame: frames scale down to 84 % at most, below that the frame scrolls by itself (large text zoom, WCAG 1.4.4) instead of hiding anything; without JS the frames are plain stacked sections | FR-01, FR-02, NFR-01, NFR-02 |
+| D-9 | Frames inside the existing five pages (global route of 20 frames, the last frame leads to the next page) | One single-page app with all frames | Keeps D-3: real URLs, a `<title>` per page, no-JS fallback, `#frame-id` links | Crossing a page boundary is a page load, softened by an exit slide and an entry slide | FR-01, D-3 |
 
 ## 10. Reused components and licences
 
@@ -499,3 +501,4 @@ Development tools (not shipped with the site): Mermaid CLI and PlantUML for diag
 |---|---|---|---|
 | 2026-12-05 | 1.0 | First design for checkpoint #02 | Phase 2 |
 | 2026-12-05 | 1.1 | Fonts confirmed (no fallback), implementation notes §10.1 | Phase 3 |
+| 2026-12-05 | 1.2 | Frame navigation (D-8, D-9), firefly cursor, letter reactions, looping clouds without joins, rim-lit forest, books removed | Student redesign request, see `02-backlog.md` §5 |
