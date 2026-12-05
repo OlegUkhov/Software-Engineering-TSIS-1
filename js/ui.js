@@ -76,7 +76,9 @@
     ["data-i18n", "lang", "translate"].forEach(function (attr) {
       if (src.hasAttribute(attr)) node.setAttribute(attr, src.getAttribute(attr));
     });
-    node.textContent = src.textContent.trim();
+    var key = src.getAttribute("data-i18n");
+    // translate again: the source may be a detached label from another language
+    node.textContent = (key && t(key)) || src.textContent.trim();
     return node;
   }
 
@@ -685,8 +687,22 @@
   }
 
   /* Turn a plain list item into a card on the shelf (button that opens the viewer) */
+  /* Link label for a shelf item, by section: "About the album/game on Wikipedia" */
+  var WIKI_KEYS = { "music-h": "act.music.wiki", "games-h": "act.games.wiki" };
+  function wikiText(li) {
+    var section = li.closest(".section");
+    var key = WIKI_KEYS[section && section.getAttribute("aria-labelledby")] || "act.screen.wiki";
+    var label = document.createElement("span");
+    i18nText(label, key);
+    var hint = document.createElement("span");
+    i18nText(hint, "common.newtab");
+    return [label, hint];
+  }
+
   function tile(li) {
     var key = li.getAttribute("data-i18n");
+    var work = li.getAttribute("data-work");
+    var href = li.getAttribute("data-href");
     var btn = make("button", "tile");
     btn.type = "button";
     btn.setAttribute("aria-haspopup", "dialog");
@@ -720,9 +736,12 @@
     }
     li.appendChild(btn);
     li.classList.add("tile-item");
-    var artKey = key || (titleEl ? titleEl.textContent.trim() : "");
+    var artKey = work || key || (titleEl ? titleEl.textContent.trim() : "");
     if (OU.art) OU.art.render(art, { key: artKey });
-    return { trigger: btn, card: li, art: art, title: titleEl, sub: subEl, artKey: artKey, palette: null };
+    return {
+      trigger: btn, card: li, art: art, title: titleEl, sub: subEl, artKey: artKey, palette: null,
+      href: href, linkText: href ? wikiText(li) : []
+    };
   }
 
   function openOnClick(trigger, group, index) {
@@ -758,7 +777,8 @@
           label: heading,
           href: link.href,
           linkText: sr ? Array.prototype.slice.call(sr.querySelectorAll("[data-i18n]")) : [],
-          artKey: (artEl.getAttribute("data-art") || "") + (artEl.getAttribute("data-palette") || ""),
+          artKey: artEl.getAttribute("data-work") ||
+            (artEl.getAttribute("data-art") || "") + (artEl.getAttribute("data-palette") || ""),
           palette: (artEl.getAttribute("data-palette") || "").split(",")
         };
         // The link now opens the card; the Wikipedia link moves into the spread.

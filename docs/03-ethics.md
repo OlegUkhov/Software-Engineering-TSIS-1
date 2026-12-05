@@ -75,6 +75,7 @@ Status values: `planned` (phase 1), `drafted` (phase 3, 2026-12-05: text written
 | A-05 | Interface sounds | Synthesized at runtime with the Web Audio API | student | MIT (code) | No audio files exist, so there is nothing to license. |
 | A-06 | Code (HTML, CSS, JS, scripts) | Written for this project with AI assistance, reviewed by the student | student | MIT | AI assistance logged in `08-ai-log.md`. |
 | A-07 | Favicon | SVG monogram "OU" made for the site | student | MIT | — |
+| A-08 | 58 pixel pictures of albums, games, series, films and books (`js/covers.js`) | Drawn from scratch as 32×32 code recipes (rectangles, discs, polygons, lines, dithered light). Composition and colours are a fan interpretation of each work, made while looking at the public Wikipedia article. | student (the pictures); the original covers and posters belong to their labels, studios and publishers | MIT for the code; the works themselves stay with their owners | No cover, poster or screenshot is downscaled, traced, embedded or stored in the repository; reference thumbnails were viewed in a temporary folder outside the repo and deleted with it. Each picture opens a card with a link to the work's Wikipedia article (58 links, checked through the Wikipedia API on 2026-12-05). Non-commercial personal site. |
 
 Rules that keep the register short:
 - **No album covers, game screenshots, film posters, KBTU logo or other trademarks** are copied or embedded. Works are represented by original artwork and a link to a legitimate page (official site, Steam, Bandcamp, Wikipedia or similar).
@@ -100,7 +101,7 @@ Rules that keep the register short:
 ### 6.2 Copyright
 | ID | What could go wrong | Decision / mitigation |
 |---|---|---|
-| CR-1 | Covers, posters or screenshots used to illustrate hobbies | Not allowed (EX-6); original code-generated artwork + links instead. |
+| CR-1 | Covers, posters or screenshots used to illustrate hobbies | Not allowed (EX-6). Works are shown as original pixel fan art drawn in code (A-08), recognisable by motif and colour but not copied from the image, plus a Wikipedia link for each. Residual risk: recognisable fan art is still inspired by protected designs; accepted for a non-commercial personal page, and any picture is replaced by the neutral template on request of a rights holder. |
 | CR-2 | Fonts with unclear licences or loaded from a CDN | Only OFL fonts, self-hosted, licence file shipped (A-02). |
 | CR-3 | AI-generated portrait with unclear usage rights | Tool identified: Google Gemini (A-01). Generated from the student's own photo, so no third-party likeness is involved; the student re-checks the current Google terms before launch. |
 | CR-4 | AI-generated code copying licensed snippets | Code is small and project-specific; reviewed by the student; no third-party libraries. |

@@ -168,6 +168,11 @@
    *   palette  array of hex colours, or null for a seeded accent
    */
   function paint(canvas, key, palette, w, h) {
+    // a hand-drawn picture of a known work (js/covers.js) wins over the template
+    if (OU.covers && OU.covers.has(key)) {
+      var drawn = OU.covers.draw(key, canvas);
+      if (drawn) return drawn;
+    }
     w = w || 32;
     h = h || 32;
     var r = rng(hash(key));
@@ -250,7 +255,7 @@
     if (!box || box.querySelector("canvas")) return;
     opts = opts || {};
     var palette = box.getAttribute("data-palette");
-    var key = opts.key || box.getAttribute("data-art-key") || (box.getAttribute("data-art") || "") + (palette || "");
+    var key = opts.key || box.getAttribute("data-work") || box.getAttribute("data-art-key") || (box.getAttribute("data-art") || "") + (palette || "");
     var canvas = document.createElement("canvas");
     canvas.className = "pixel";
     canvas.setAttribute("aria-hidden", "true");
