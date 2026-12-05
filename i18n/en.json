@@ -41,7 +41,7 @@
   "ui.details": "Open card",
   "footer.copy": "© 2026 Oleg Ukhov. Code under the MIT licence.",
   "footer.privacy": "Privacy",
-  "footer.credits": "Fonts: Cormorant Garamond and Onest (SIL OFL). Everything else is drawn and voiced by code.",
+  "footer.credits": "Fonts: Tektur and Onest (SIL OFL). Everything else is drawn and voiced by code.",
   "i18n.error": "Could not load the translation. Keeping the current language.",
 
   "home.hello": "Hi, I'm",

@@ -16,6 +16,8 @@
  *            firefly cursor (cursor.js).
  *   Small    card tilt, click ripple, language shimmer, the spinning coin on
  *            the home page.
+ *   Text     the clock of the living text: the phase --t on the frame on
+ *            screen, ten times a second (styles.css §21c).
  *
  * Rules: only transform and opacity move; one requestAnimationFrame loop;
  * the loop sleeps when the tab is hidden; under prefers-reduced-motion the
@@ -728,6 +730,23 @@
     });
   }
 
+  /* ============================================================ text light */
+  // One clock for the colour wave in the headings and the shine in the text.
+  // CSS derives both from --t, so only the active frame restyles, and only
+  // ten times a second. Paused while the tab is hidden or the viewer is open.
+  function textLight() {
+    var period = 8000;
+    var frame = document.querySelector(".frame.is-active");
+    document.addEventListener("ou:frame", function (event) {
+      frame = event.detail.frame;
+    });
+    window.setInterval(function () {
+      frame = frame || document.querySelector(".frame.is-active");
+      if (!frame || document.hidden || root.classList.contains("viewer-open")) return;
+      frame.style.setProperty("--t", ((performance.now() % period) / period).toFixed(3));
+    }, 100);
+  }
+
   /* ================================================================ start */
   buildBackground();
   buildCoin();
@@ -756,6 +775,7 @@
   pointerParallax();
   tilt();
   ripple();
+  textLight();
   wake();
 
   document.addEventListener("ou:langchange", function (event) {

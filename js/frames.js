@@ -189,9 +189,22 @@
   });
 
   /* -------------------------------------------------------------- fitting */
+  // A long word (a Kazakh compound, say) can be wider than its column in the
+  // display font. Such a heading is shrunk just enough to fit; nothing else is.
+  function fitWidths(frame) {
+    frame.querySelectorAll(".frame-head__title, .frame-title, .preview__title, .card-title").forEach(function (h) {
+      h.style.removeProperty("font-size");
+      if (h.scrollWidth > h.clientWidth + 1) {
+        var size = parseFloat(getComputedStyle(h).fontSize);
+        h.style.fontSize = Math.floor((size * h.clientWidth) / h.scrollWidth) + "px";
+      }
+    });
+  }
+
   function fit(frame) {
     var inner = frame.querySelector(".frame__inner");
     if (!inner) return;
+    fitWidths(frame);
     inner.style.removeProperty("--fit");
     frame.classList.remove("is-overflowing", "is-scaled");
     var avail = frame.clientHeight - parseFloat(getComputedStyle(frame).paddingTop) - parseFloat(getComputedStyle(frame).paddingBottom);

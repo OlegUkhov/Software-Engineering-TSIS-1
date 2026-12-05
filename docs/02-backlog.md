@@ -90,3 +90,12 @@ Rollback point: commit `4e6f979`, tag `rollback/pre-frames`.
 
 Effect on the plan: BL-13 now means "frame entry animations" instead of "reveal on scroll"; the AC that mention scrolling (AC-03, AC-04) are read as "visible on the first frame". No Must item was cut.
 
+### 2026-12-05 · Round "glass and living text" (student request)
+
+| ID | Item | Links | Priority | Size | Status |
+|---|---|---|---|---|---|
+| BL-34 | Glass cards: tinted pane, lit upper edge, iridescent rim (blue, violet, a little pink); every card grows on hover and its glow spills around it; no zoom under reduced motion | FR-12, NFR-02 | Should | M | done |
+| BL-35 | Achievement medals redrawn as glass lenses in the site palette (the gold coins did not fit) | FR-08 | Should | S | done |
+| BL-36 | Display font Tektur instead of Cormorant Garamond (student: "a more interesting Cyrillic"); Kazakh glyphs checked; long headings shrink to their column | FR-04, NFR-01 | Should | S | done |
+| BL-37 | Living text: a colour wave through the heading letters and an iridescent shine across all other text, driven by one 10 Hz clock; off under reduced motion | FR-12, NFR-06 | Could | M | done |
+

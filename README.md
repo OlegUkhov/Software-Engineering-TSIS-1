@@ -45,7 +45,7 @@ js/covers.js          60 hand-made 32x32 pixel pictures (albums, games, series, 
 js/art.js             Original SVG artwork for album/game cards
 js/main.js            Mobile menu, page transitions, contact form
 i18n/{kk,ru,en}.json  All text, identical key sets
-assets/fonts/         Cormorant Garamond + Onest (SIL OFL, licence files included)
+assets/fonts/         Tektur + Onest (SIL OFL, licence files included)
 assets/img/           Portrait (AI-stylised, own photo) and favicon
 tools/                Development scripts (not uploaded to the host)
 docs/                 Requirements, backlog, ethics, design, UML, tests, AI log, launch

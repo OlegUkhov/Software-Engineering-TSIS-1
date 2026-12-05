@@ -15,27 +15,27 @@
 
 /* 1. Fonts: self-hosted SIL OFL subsets (see assets/fonts/OFL-*.txt) ----- */
 @font-face {
-  font-family: "Cormorant Garamond";
+  font-family: "Tektur";
   font-style: normal;
-  font-weight: 500 600;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("../assets/fonts/cormorant-garamond-cyrillic-ext.woff2") format("woff2");
+  src: url("../assets/fonts/tektur-cyrillic-ext.woff2") format("woff2");
   unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
 }
 @font-face {
-  font-family: "Cormorant Garamond";
+  font-family: "Tektur";
   font-style: normal;
-  font-weight: 500 600;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("../assets/fonts/cormorant-garamond-cyrillic.woff2") format("woff2");
+  src: url("../assets/fonts/tektur-cyrillic.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 @font-face {
-  font-family: "Cormorant Garamond";
+  font-family: "Tektur";
   font-style: normal;
-  font-weight: 500 600;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("../assets/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  src: url("../assets/fonts/tektur-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -88,7 +88,7 @@
   --c-amber-ink: #1c1203;
   --c-error: #ff9e94;
 
-  --f-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --f-display: "Tektur", "Bahnschrift", "Segoe UI", sans-serif;
   --f-text: "Onest", "Segoe UI", system-ui, -apple-system, sans-serif;
   --f-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
@@ -130,6 +130,34 @@
     0 0 46px -14px rgba(108, 196, 255, 0.35);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Glass and iridescence: blue light with a little pink (section 21b) */
+  --iri-stops: #7fe0ff, #5b8cff, #a99bff, #ff9fd8, #8fe9ff, #6fc8ff, #7fe0ff;
+  --glass:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 34%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 150, 220, 0.1), transparent 55%),
+    radial-gradient(110% 90% at 0% 100%, rgba(90, 220, 255, 0.1), transparent 55%),
+    linear-gradient(170deg, rgba(30, 66, 160, 0.58), rgba(8, 22, 68, 0.84));
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 18px rgba(120, 200, 255, 0.06),
+    0 2px 6px rgba(1, 7, 28, 0.45),
+    0 22px 44px -18px var(--c-shade);
+  --iri-glow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 30px rgba(120, 210, 255, 0.1),
+    0 0 0 1px rgba(170, 230, 255, 0.25),
+    0 0 22px 0 rgba(80, 200, 255, 0.55),
+    -16px 12px 54px -6px rgba(80, 170, 255, 0.5),
+    18px -10px 56px -6px rgba(255, 110, 200, 0.55),
+    0 30px 56px -20px var(--c-shade);
+}
+
+/* the angle of the iridescent rim; animatable where @property is supported */
+@property --iri-a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
 /* 3. Base ----------------------------------------------------------------- */
@@ -1502,9 +1530,7 @@ html.i18n-pending .frame-hud {
   pointer-events: none;
 }
 
-/* HUD corner brackets */
-.card::after,
-.tile::after,
+/* HUD corner brackets (the card viewer's picture) */
 .viewer__art::after {
   content: "";
   position: absolute;
@@ -1533,14 +1559,12 @@ html.i18n-pending .frame-hud {
 }
 
 .card:hover::before,
-.card:focus-within::before,
-.card:hover::after,
-.card:focus-within::after {
+.card:focus-within::before {
   opacity: 1;
 }
 
 .card.is-tilting {
-  transition: transform 0.08s linear, box-shadow 0.35s, border-color 0.35s;
+  transition: transform 0.08s linear, scale 0.35s var(--ease-out), box-shadow 0.35s, border-color 0.35s;
 }
 
 .card--accent {
@@ -1608,7 +1632,6 @@ html.i18n-pending .frame-hud {
   font-family: var(--f-display);
   font-size: clamp(1.2rem, 1rem + 1vw, 1.8rem);
   color: var(--c-blue);
-  font-style: italic;
 }
 
 .hero__name {
@@ -1852,10 +1875,12 @@ html.i18n-pending .frame-hud {
   padding: 0;
 }
 
+/* picture and number on top, the title under them across the card */
 .preview__link {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
   grid-template-rows: auto auto 1fr auto;
+  align-content: start;
   column-gap: var(--s-3);
   row-gap: var(--s-1);
   width: 100%;
@@ -1870,14 +1895,13 @@ html.i18n-pending .frame-hud {
 }
 
 .preview__art {
-  grid-row: span 2;
   width: 40px;
   border: 1px solid var(--c-line-2);
   border-radius: var(--radius-sm);
 }
 
 .preview__num {
-  align-self: end;
+  align-self: center;
   font-family: var(--f-mono);
   font-size: var(--fs-hud);
   letter-spacing: 0.16em;
@@ -1885,6 +1909,8 @@ html.i18n-pending .frame-hud {
 }
 
 .preview__title {
+  grid-column: 1 / -1;
+  margin-top: var(--s-1);
   font-family: var(--f-display);
   font-size: 1.2rem;
   font-weight: 600;
@@ -2653,6 +2679,7 @@ html.i18n-pending .frame-hud {
 }
 
 .art-card__title {
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -2884,19 +2911,27 @@ html.i18n-pending .frame-hud {
   perspective: 500px;
 }
 
+/* a glass lens with an iridescent rim, the same light as the cards */
 .medal__coin {
+  position: relative;
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.85), transparent 24%),
-    radial-gradient(circle, #ffe3a8, #ffb84d 55%, #b06a14 90%);
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.3), inset 0 0 0 6px rgba(140, 80, 10, 0.4), 0 0 22px -4px rgba(255, 184, 77, 0.7);
-  font-family: var(--f-mono);
-  font-weight: 700;
-  color: #3a2004;
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 50% 50%, rgba(18, 44, 120, 0.94) 0 55%, rgba(18, 44, 120, 0) 57%),
+    conic-gradient(from 200deg, var(--iri-stops));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 0 22px -4px rgba(95, 214, 255, 0.75),
+    0 0 30px -8px rgba(255, 140, 210, 0.45);
+  font-family: var(--f-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #f4faff;
+  text-shadow: 0 0 10px rgba(127, 224, 255, 0.95), 0 0 18px rgba(255, 159, 216, 0.5);
   transition: transform 0.9s var(--ease-out);
 }
 
@@ -3178,7 +3213,6 @@ html.i18n-pending .frame-hud {
 
 .plan__joke {
   font-family: var(--f-display);
-  font-style: italic;
   font-size: 1.25rem;
   line-height: 1.25;
   color: var(--c-glow);
@@ -3717,7 +3751,213 @@ html.i18n-pending .frame-hud {
   cursor: none;
 }
 
+/* 21b. Glass and iridescence (after the components, so it wins) ------------
+   Every card is a pane of tinted glass: a light sheen from the top left,
+   a faint pink and cyan tint in the corners, a lit upper edge. Its rim is
+   an iridescent ring (conic gradient in blue, violet and a little pink,
+   masked to 1px). On hover the card grows a little, the rim lights up and
+   turns, and the glow spills around it. Only the hovered card animates. */
+.card,
+.tile,
+.timeline__item,
+.medal,
+.contact-link,
+.lang-levels li,
+.facts__item {
+  position: relative;
+  background: var(--glass);
+  border-color: rgba(150, 215, 255, 0.12);
+  box-shadow: var(--glass-shadow);
+}
+
+.flip__front {
+  background:
+    linear-gradient(90deg, var(--group, var(--c-blue)) 0 3px, transparent 3px),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(170deg, rgba(30, 66, 160, 0.62), rgba(8, 22, 68, 0.86));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.card::after,
+.tile::after,
+.flip__face::after,
+.timeline__item::after,
+.medal::after,
+.contact-link::after,
+.lang-levels li::after,
+.facts__item::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--iri-a), var(--iri-stops));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.4;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+/* the containers that grow: the card itself, or the box around a flip card */
+.card,
+.tile,
+.flip__card,
+.timeline__item,
+.medal,
+.contact-link,
+.lang-levels li,
+.facts__item {
+  --zoom: 1.05;
+  transition: scale 0.35s var(--ease-out), transform 0.35s var(--ease-out), box-shadow 0.35s, border-color 0.35s;
+}
+
+.card:hover,
+.tile:hover,
+.tile:focus-visible,
+.flip__card:hover,
+.flip__card:focus-visible,
+.timeline__item:hover,
+.medal:hover,
+.contact-link:hover,
+.lang-levels li:hover,
+.facts__item:hover {
+  z-index: 5;
+  scale: var(--zoom);
+  box-shadow: var(--iri-glow);
+}
+
+.card:hover::after,
+.tile:hover::after,
+.tile:focus-visible::after,
+.flip__card:hover .flip__face::after,
+.flip__card:focus-visible .flip__face::after,
+.timeline__item:hover::after,
+.medal:hover::after,
+.contact-link:hover::after,
+.lang-levels li:hover::after,
+.facts__item:hover::after {
+  opacity: 1;
+  animation: iri-turn 3.2s linear infinite;
+}
+
+@keyframes iri-turn {
+  to {
+    --iri-a: 360deg;
+  }
+}
+
+/* big blocks grow less; the form does not move under the typing hand */
+.frame--kbtu .card,
+.journal,
+.plan,
+.privacy,
+.duo__item,
+.exp {
+  --zoom: 1.02;
+}
+
+.contact-form {
+  --zoom: 1;
+}
+
+.art-card,
+.flip__card,
+.tile {
+  --zoom: 1.07;
+}
+
+/* 21c. Living text ------------------------------------------------------------
+   All text in the frame on screen breathes with the same blue light as the
+   cards. One clock drives it: effects.js writes the phase --t (0..1, one
+   cycle in 8 s) on the active frame ten times a second, and CSS derives
+   the colours from it. No CSS animations here on purpose: those would
+   restyle every letter sixty times a second.
+   Headings (split into letters by cursor.js): a colour wave runs through
+   the letters, cyan, then violet, then a touch of pink (sin/cos of the
+   phase, shifted per letter by --i).
+   Other text: an iridescent shine sweeps across every line (background
+   clipped to the glyphs, moved by --t).
+   Off under reduced motion (no .fx) and in forced-colours mode. The tints
+   are pastel on purpose: every one keeps at least 4.5:1 against the
+   brightest background measured behind the text (docs/08, exchange #6). */
+@supports (top: calc(sin(1deg) * 1px)) {
+  .fx .frame.is-active .ch {
+    --a: calc(var(--t, 0) * 360deg - var(--i, 0) * 9deg);
+    --w: clamp(0, sin(var(--a)) * 1.7 - 0.7, 1);
+    color: color-mix(in srgb, currentcolor calc(100% - var(--w) * 55%), hsl(calc(255 - cos(var(--a)) * 62) 100% 82%));
+  }
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) and (color: color-mix(in srgb, red, blue)) {
+  @media (forced-colors: none) {
+    .fx .frame.is-active :is(p, dd, figcaption, cite, .ticks li, .flip__name, .flip__desc, .tile__title, .art-card__title, .medal__text, .contact-link__value, .lang-levels__name, .lang-levels__level, .timeline__what, .exp__title, .duo__title, .plan__title, .book__title):not(.is-split, .stat, .highlight, .frame-hint, .frame-head__num, .timeline__when, .not-found__code, .form-summary, .field__error, .form-status) {
+      background-image: linear-gradient(100deg,
+        var(--tx, var(--c-ink)) 0%,
+        var(--tx, var(--c-ink)) 32%,
+        color-mix(in srgb, var(--tx, var(--c-ink)) 20%, #7fe4ff) 39%,
+        color-mix(in srgb, var(--tx, var(--c-ink)) 20%, #c6baff) 45%,
+        color-mix(in srgb, var(--tx, var(--c-ink)) 20%, #ffb0dc) 51%,
+        color-mix(in srgb, var(--tx, var(--c-ink)) 20%, #96ecff) 57%,
+        var(--tx, var(--c-ink)) 64%,
+        var(--tx, var(--c-ink)) 100%);
+      background-size: 300% 100%;
+      background-repeat: no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-position: calc(100% - var(--t, 0) * 100%) 0;
+    }
+
+    /* links and buttons inside keep their own colour and hover light */
+    .fx .frame.is-active :is(p, dd, figcaption) :is(a, button, .btn, .badge) {
+      -webkit-text-fill-color: currentcolor;
+    }
+  }
+}
+
+/* the base colour of each kind of text, used by the shine */
+.frame-head__intro,
+.frame-intro,
+.kbtu__text,
+.timeline__note,
+.exp p,
+.duo__item p,
+.lang-levels__level,
+.portrait__caption,
+.preview__text,
+.now-strip__text,
+.contact-form__hint,
+.privacy__credits,
+.not-found__text,
+.muted {
+  --tx: var(--c-ink-muted);
+}
+
+.hero__hello {
+  --tx: var(--c-blue);
+}
+
+.flip__desc,
+.plan__joke,
+.journal__lead {
+  --tx: var(--c-glow);
+}
+
+::selection {
+  -webkit-text-fill-color: var(--c-bg);
+}
+
 /* 22. Breakpoints ----------------------------------------------------------- */
+@media (min-width: 1100px) {
+  .preview-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+
 /* Phones: a little tighter, so every frame fits a 360 x 740 screen */
 @media (max-width: 559px) {
   .frame-head {
@@ -3830,7 +4070,6 @@ html.i18n-pending .frame-hud {
   }
 
   .preview-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--s-4);
   }
 
@@ -4035,7 +4274,7 @@ html.i18n-pending .frame-hud {
   .medal__coin {
     width: 76px;
     height: 76px;
-    font-size: 1.2rem;
+    font-size: 1.6rem;
   }
 
   .medal__text {
@@ -4411,6 +4650,11 @@ html.i18n-pending .frame-hud {
   .card.is-tilting,
   .portrait.is-tilting {
     transform: none;
+  }
+
+  /* cards light up on hover but do not grow */
+  :root :is(.card, .tile, .flip__card, .timeline__item, .medal, .contact-link, .lang-levels li, .facts__item) {
+    --zoom: 1;
   }
 
   .fx-light,

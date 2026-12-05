@@ -190,3 +190,27 @@ Every meaningful exchange with an AI tool is recorded here. Full responses that 
   - Contrast measured from screenshot pixels behind the text: muted text 5.05:1, light-blue labels 5.19:1 (both above 4.5:1).
   - `check_i18n`, `html-validate` and `node --check` all OK. Fit check in kk/ru/en at 1440 × 900, 1280 × 720 and 360 × 740: no frame overflows.
 - **AI-style pass (§7.2 p.8):** no new site text in this exchange.
+
+### Exchange #6 · implementation and debugging (glass cards, medals, display font, living text)
+- **Date:** 2026-12-05
+- **Tool / model (as shown in the interface):** Claude Code (CLI), model `claude-opus-5-5` (Opus 5.5), auto mode
+- **Context given:** the state after exchange #5 (commit `6b1a658`), `css/styles.css`, `js/effects.js`, `js/frames.js`, `i18n/*.json`, the font rules in `04-design.md` §7.2 (OFL, self-hosted, must contain ә ғ қ ң ө ұ ү һ і).
+- **Exact prompt (Russian, original):**
+  > отлично, гораздо плавнее. Сделай увеличение всех карточек и как-будто радужное, но в голубых тонах свечение. Возможно с небольшим розовым отливом. Должен получаться чуть стеклянный эффект. На слайде с достижениями эти монетки с цифрами не очень вписываются в окружение. Можешь еще сделать шрифт кириллицы поинтереснее. И добавить какой-то постоянный цикличный эффект всему тексту, не только заголовкам. Желательно тоже радужный как описано выше
+- **Response (summary):**
+  - Glass cards: a tinted pane with a light sheen and a lit upper edge; the rim is a 1 px conic gradient (blue, violet, a little pink) through a mask. On hover the card grows (5 %, small cards 7 %, big blocks 2 %, the form not at all), the rim lights up and turns, and a blue and pink glow spills around it.
+  - Medals: the gold coins became glass lenses with the same iridescent rim.
+  - Font: ten OFL families with Cyrillic were rendered side by side with the Kazakh letters. Unbounded, Philosopher, Jura and Handjet drew some Kazakh letters with a fallback font and were dropped; Tektur was chosen for the game-HUD look. Cormorant Garamond was removed (files, licence, credits in kk/ru/en).
+  - Living text: a colour wave through the letters of every heading and an iridescent shine across the other text.
+- **Problems found and fixed:**
+  1. **First version too slow.** It used CSS `@keyframes` with `steps()` on every letter and every line. A trace showed that Chrome still restyled them every frame: on the subjects frame about 5 800 letter and 6 500 line invalidations in 3 s, and style time roughly doubled. Rewritten so one 10 Hz timer writes a phase `--t` on the active frame and CSS derives the colours from it (`sin`/`cos` per letter, `background-position` for the shine). The invalidation count went back to the level before the effect (185 vs 182 style recalcs in 3 s). Decision D-11.
+  2. **The shine was invisible** in the first screenshots: light text mixed with light tints looks the same. The tints were made more saturated, then made lighter again after the contrast check below.
+  3. **Contrast.** With saturated tints the estimate fell to 3.0:1 on the brightest background behind text (98th percentile of the pixels measured in screenshots: rgb(45, 78, 138)). The tints were changed to pastel; every tint now keeps at least 4.6:1 for text and 4.96:1 for the heading wave on that background.
+  4. **Wider font broke two layouts** that a vertical fit check cannot see. A new horizontal check over all headings (kk/ru/en × 1440, 1280, 768, 360) found "Қызығушылықтар" running into the journal card, and chapter titles on Home squeezed into a 66–80 px column (that problem was already there with the old font, but smaller). Fixes: `frames.js` shrinks a heading only when a word is wider than its column; the Home cards put the title across the card and use four columns from 1100 px; album captions may break inside a word as a last resort.
+- **Verification:**
+  - `fontTools`: Tektur contains all of ә ғ қ ң ө ұ ү һ і and the capitals.
+  - Horizontal check: 0 overflowing headings in 3 languages × 4 sizes. Before the fixes it reported 32 findings; the same check on the previous commit (old font) reported 21.
+  - Fit check: no frame overflows; the smallest scale is 0.855, the minimum allowed is 0.84.
+  - Screenshots at fixed phases of the clock show the wave and the shine. Under reduced motion nothing moves and cards do not grow; without JavaScript the page shows plain text.
+  - `check_i18n`, `html-validate` and `node --check` all OK.
+- **AI-style pass (§7.2 p.8):** the only changed site text is the font credit line in kk/ru/en (font name only).
